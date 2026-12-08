@@ -4,32 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plus ou moins ?</title>
-<style>
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#1f3f7a,#0e1730 60%,#060a18);padding:16px;display:flex;flex-direction:column;align-items:center}
-  header{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
-  header a{color:#ffb703;text-decoration:none;font-weight:600}
-  main{width:100%;max-width:760px;text-align:center}
-  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;margin-bottom:14px}
-  .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .side{border-radius:22px;padding:22px 12px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-  .side.a{background:linear-gradient(160deg,#2f6fe0,#1b3b84)}
-  .side.b{background:linear-gradient(160deg,#e0527a,#7a2447)}
-  .nm{font-size:clamp(1.2rem,4.5vw,1.9rem);font-weight:800;margin-bottom:8px}
-  .val{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:900}
-  .unit{opacity:.8;font-size:.9rem}
-  .q{font-size:2.6rem}
-  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:12px 24px;background:#ffb703;color:#222;margin:4px}
-  button.alt{background:transparent;border:2px solid #fff;color:#fff}
-  .actions button{font-size:1.15rem;padding:14px 22px}
-  .more{background:#4ade80}.less{background:#fb7185}
-  .hide{display:none}
-  .stats{font-size:1.1rem}
-  .flash-ok{animation:ok .5s}.flash-ko{animation:ko .5s}
-  @keyframes ok{50%{box-shadow:0 0 0 6px #4ade80}}
-  @keyframes ko{50%{box-shadow:0 0 0 6px #ef4444}}
-  .big{font-size:3.2rem;font-weight:900}
-</style>
+<link rel="stylesheet" href="games/plusoumoins/plusoumoins.css">
 </head>
 <body>
 <header><a href="index.html">← Accueil</a><div>📈 PLUS OU MOINS ?</div><small class="stats">Série : <b id="s">0</b> · Record : <b id="r">0</b></small></header>
@@ -57,44 +32,7 @@
   </section>
 </main>
 
-<script>
-const T={
- pop:{t:"🌍 Population des pays",q:"a-t-il plus ou moins d'habitants que",u:"millions d'hab.",d:[["France",68],["Allemagne",84],["Italie",59],["Espagne",48],["Pologne",37],["Japon",124],["Brésil",216],["États-Unis",335],["Chine",1410],["Inde",1430],["Nigeria",224],["Canada",40],["Australie",26],["Belgique",11.7],["Suisse",8.8],["Norvège",5.5],["Islande",0.38],["Mexique",128],["Russie",144],["Égypte",112],["Turquie",85],["Royaume-Uni",67],["Portugal",10.4],["Argentine",46],["Maroc",37],["Irlande",5.1],["Grèce",10.4],["Pays-Bas",17.6]]},
- haut:{t:"🏔️ Hauteur de monuments et sommets",q:"est-il plus ou moins haut que",u:"mètres",d:[["Tour Eiffel",330],["Burj Khalifa",828],["Statue de la Liberté",93],["Big Ben",96],["Mont Blanc",4806],["Everest",8849],["Kilimandjaro",5895],["Cervin",4478],["Mont Fuji",3776],["Tour de Pise",56],["Arc de Triomphe",50],["Empire State Building",443],["Grande pyramide de Gizeh",139],["Tour CN (Toronto)",553],["Ben Nevis",1345],["Puy de Dôme",1465],["Tour Montparnasse",210],["Christ Rédempteur",38],["Aconcagua",6961],["Mont Olympe",2917]]},
- long:{t:"🌊 Longueur des fleuves",q:"est-il plus ou moins long que",u:"kilomètres",d:[["Nil",6650],["Amazone",6400],["Yangtsé",6300],["Mississippi",3730],["Danube",2860],["Loire",1006],["Seine",777],["Rhône",812],["Rhin",1230],["Garonne",575],["Volga",3530],["Congo",4700],["Tamise",346],["Meuse",950],["Tage",1007]]}
-};
-let th,seq,i,streak=0,best=+localStorage.getItem("pm_best")||0,locked=false;
-const $=id=>document.getElementById(id);
-const show=id=>["home","play","over"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-const fmt=v=>v.toLocaleString("fr-FR");
-$("r").textContent=best;
-$("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}">${T[k].t}</button>`).join("<br>");
-$("themes").onclick=e=>{const k=e.target.dataset.k;if(k)start(k)};
-function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
-function start(k){th=k;seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;show("play");render(false)}
-function render(){
-  const X=T[th],a=seq[i],b=seq[i+1];
-  $("thq").textContent=X.t;
-  $("an").textContent=a[0];$("av").textContent=fmt(a[1]);$("au").textContent=X.u;
-  $("bn").textContent=b[0];$("bv").textContent="?";$("bv").className="val q";$("bu").textContent="";
-  $("qq").innerHTML=`<b>${b[0]}</b> ${X.q} <b>${a[0]}</b> ?`;
-  $("act").classList.remove("hide");locked=false;
-}
-function guess(more){
-  if(locked)return;locked=true;
-  const a=seq[i],b=seq[i+1];
-  $("bv").textContent=fmt(b[1]);$("bv").className="val";$("bu").textContent=T[th].u;
-  const ok=b[1]===a[1]||(b[1]>a[1])===more;
-  $("B").classList.remove("flash-ok","flash-ko");void $("B").offsetWidth;$("B").classList.add(ok?"flash-ok":"flash-ko");
-  $("act").classList.add("hide");
-  setTimeout(()=>{
-    if(ok){streak++;$("s").textContent=streak;if(streak>best){best=streak;localStorage.setItem("pm_best",best);$("r").textContent=best}
-      i++;if(i+1>=seq.length){const last=seq[i];seq=[last,...shuffle(T[th].d.filter(x=>x!==last))];i=0}render()}
-    else{$("fs").textContent=streak;$("msg").textContent=streak===0?"Dommage, pas de chance !":streak>=best&&streak>0?"🏆 Nouveau record !":"Bien joué, essaie de battre ton record.";show("over")}
-  },1300);
-}
-$("more").onclick=()=>guess(true);$("less").onclick=()=>guess(false);
-$("again").onclick=()=>start(th);$("menu").onclick=()=>show("home");
-</script>
+<script src="shared/js/common.js"></script>
+<script src="games/plusoumoins/plusoumoins.js"></script>
 </body>
 </html>

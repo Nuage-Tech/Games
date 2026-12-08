@@ -1,0 +1,146 @@
+# Nuage Games — architecture
+
+Statut : **migration progressive**. Migrés : le pilote `pref.html`, le **lot B** (`plusoumoins`) et le **lot A** (`quidenous`, `intrus`, `bombe`,
+`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Restent inchangés : `cheveux`, `quiz`, `index`.
+
+## 1. Diagnostic initial (audit du dépôt)
+
+| Jeu | Fichier | Taille | Données intégrées au HTML | Volume |
+|---|---|---|---|---|
+| Haircut | `cheveux.html` | 27 Ko, 2 scripts | `PEOPLE` (nom, alias, 6 thèmes) | 100 personnes |
+| Tu préfères ? | `pref.html` | 17 Ko | `Q` | 100 questions (paires A/B) |
+| Qui de nous ? | `quidenous.html` | 6 Ko | `S` | 30 affirmations |
+| L'Intrus | `intrus.html` | 5 Ko | `W` | 36 mots |
+| La Bombe | `bombe.html` | 6 Ko | `C` | 35 catégories |
+| Mot interdit | `motinterdit.html` | 6 Ko | `D` | 35 cartes (1 mot + 5 interdits) |
+| 10 secondes chrono | `10secondes.html` | 5 Ko | `C` | 32 catégories |
+| Plus ou moins ? | `plusoumoins.html` | 7 Ko | `T` | 3 thèmes, 63 valeurs |
+| Le lien | `lelien.html` | 6 Ko | `D` | 24 énigmes (4 indices) |
+| Personnage mystère | `personnagemystere.html` | 6 Ko | `D` | 60 personnages (liste brute) |
+| Le Grand Défi | `quiz.html` | 79 Ko, 1 240 lignes | `RAW` | 360 questions (36 sujets x 10 niveaux) |
+| Accueil | `index.html` | 23 Ko | illustrations SVG animées | — |
+
+Constats :
+
+1. **Données dans le HTML** : 100 % des questions sont dans le JavaScript de chaque page. Total : environ 880 éléments de contenu.
+2. **Images Base64** : aucune (0 occurrence `data:image/...;base64`). Les illustrations sont des SVG inline.
+3. **Dépendances externes** (seulement `cheveux.html`) : `face-api.js` et ses modèles depuis `cdn.jsdelivr.net`, puis
+   l'API Wikipedia/Wikimedia Commons pour les photos. Ce jeu ne fonctionne donc pas hors connexion.
+4. **Fonctions dupliquées** : `shuffle` (5 copies : lelien, motinterdit, personnagemystere, plusoumoins, quidenous, et pref),
+   saisie des joueurs `chips` (3 copies : bombe, intrus, quidenous), bips WebAudio (bombe, quiz), compte à rebours (motinterdit, 10secondes, personnagemystere, pref).
+5. **CSS dupliqué** : les 8 jeux récents partagent le même squelette (`body`, `header`, `.card`, `button`, `input`, `.chips`, `.hide`) copié 8 fois (environ 25 lignes chacun).
+6. **Dépendances entre fichiers** : aucune entre jeux. `index.html` pointe vers 11 pages par des liens relatifs.
+7. **Persistance** : `localStorage` utilisé par `plusoumoins.html` (record) et `quiz.html` (partie, préférences). `pref.html` n'enregistre aucun score.
+8. **Risques de régression** : liens publics (`pref.html`, etc.) à conserver ; `fetch()` impossible en `file://` (voir 5) ;
+   chemins relatifs à respecter sur GitHub Pages (sous-dossier du dépôt) ; `quiz.html` volumineux, à migrer en dernier.
+
+## 2. Architecture cible
+
+```
+/
+├── index.html                  accueil (URL inchangée)
+├── pref.html, cheveux.html …   une page par jeu : URL publique conservée, simple coquille HTML
+├── games/<jeu>/<jeu>.js|.css   moteur et styles propres à un jeu
+├── data/<jeu>.json             questions / contenus, un fichier par jeu, schéma versionné
+├── shared/
+│   ├── js/common.js            fonctions communes (chargement JSON, erreurs) — shuffle, joueurs, sons à venir
+│   └── css/base.css            squelette CSS commun (à venir, après comparaison pixel par pixel)
+├── assets/<jeu>/               images, sons, icônes (aucune pour l'instant)
+├── tools/
+│   ├── validate-data.ps1       contrôle qualité des données
+│   ├── serve.ps1               serveur HTTP local (comme GitHub Pages)
+│   └── test-site.ps1           tests HTTP automatisés
+└── docs/                       cette documentation et le schéma des données
+```
+
+Principes : pas de backend, pas de base de données, pas de dépendance (ni npm ni CDN) ;
+chemins **relatifs** (compatible GitHub Pages sous `https://<user>.github.io/<repo>/`) ;
+une page HTML par jeu reste l'URL publique, seul son contenu est allégé.
+
+## 3. Schéma de données
+
+Chaque fichier `data/<jeu>.json` commence par `schema` (`nuage-games/<type>@<version>`) et `game` (= nom du fichier).
+Chaque élément a un `id` unique `<jeu>-NNN`. Détail et types prévus : `docs/data-schema.md`.
+
+## 4. Jeu pilote migré : `pref.html`
+
+| Avant | Après |
+|---|---|
+| `pref.html` : 325 lignes (HTML + CSS + JS + 100 questions) | `pref.html` : coquille HTML (~60 lignes) |
+| CSS en `<style>` | `games/pref/pref.css` (identique, ligne à ligne) |
+| JS en `<script>` | `games/pref/pref.js` (identique, sauf 2 changements ci-dessous) |
+| `const Q = [[a, b], …]` | `data/pref.json` (100 questions avec `id`), converties sans modification de texte |
+| — | `shared/js/common.js` : `NuageGames.loadJSON`, `NuageGames.showError` |
+
+Changements dans le JavaScript (les seuls) :
+
+1. `const Q = [...]` devient `let Q = []`, rempli après `fetch('data/pref.json')` ; `start()` est appelé à la fin du chargement.
+2. `choose()` ignore les clics tant que le jeu n'est pas chargé (`!deck.length`).
+3. En cas d'échec de chargement, un message lisible s'affiche au lieu d'une page vide.
+
+Règles, interface, animations, raccourcis clavier et URL (`pref.html`) sont inchangés.
+
+## 5. Tests
+
+Automatisés (`powershell -ExecutionPolicy Bypass -File tools\test-site.ps1`) :
+liens depuis `index.html` (11 pages en HTTP 200), `pref.html` et ses 4 ressources, types MIME,
+JSON valide à 100 questions, absence d'URL absolue, validation des données, autres jeux toujours servis.
+
+Validation des données (`tools\validate-data.ps1`) : JSON valide, schéma, `id` uniques et bien formés (dans le fichier et dans le dépôt),
+champs manquants, catégories invalides, niveaux hors 1..10, doublons de contenu, ressources inexistantes.
+
+Vérifications faites dans un navigateur pendant la migration (non automatisées dans le dépôt, pas de navigateur sans tête disponible) :
+empreinte identique (43 éléments, positions, tailles, styles calculés) entre l'ancienne et la nouvelle `pref.html` à 1 280 px et à 375 px,
+aucun message dans la console, choix / suivante / mélanger / clavier OK, 100 questions uniques dans le tirage, message d'erreur si le JSON est absent.
+
+**À vérifier manuellement** : rendu sur un vrai smartphone (tactile, orientation), Safari/iOS, publication réelle sur GitHub Pages
+(chemin du dépôt, cache), ouverture en `file://` (désormais impossible : utiliser `tools\serve.ps1`), animation d'éclairs.
+`pref.html` n'a pas de score à sauvegarder : ce point ne s'applique pas à ce jeu.
+
+## 5 bis. Lot A (7 jeux simples)
+
+Pour chaque jeu : `<jeu>.html` (URL conservée, coquille HTML), `games/<jeu>/<jeu>.css` (CSS identique), `games/<jeu>/<jeu>.js`,
+`data/<jeu>.json` (schéma `words@1`, id `<jeu>-NNN`). Le JS est l'original ; seul le tableau de données est remplacé par
+un chargement via `NuageGames.boot('data/<jeu>.json', …)` (la page reste invisible quelques millisecondes pendant le chargement ;ensuite tout est identique). Les 7 jeux : 252 éléments migrés sans modification de texte.
+
+| Jeu | Données | Champs JSON |
+|---|---|---|
+| quidenous | 30 | `text` |
+| intrus | 36 | `text` |
+| bombe | 35 | `text` |
+| 10secondes | 32 | `text`, `target` |
+| motinterdit | 35 | `text`, `forbidden` (5 mots) |
+| lelien | 24 | `title`, `clues` (4), `answer` |
+| personnagemystere | 60 | `text` (le doublon éventuel reste filtré par le JS, comme avant) |
+
+Vérification avant/après (navigateur, ancienne et nouvelle page chargées côte à côte avec le même `Math.random` initialisé) :
+données identiques (comparaison du tableau JS d'origine et du tableau chargé), mise en page et styles calculés identiques à 1 000 px et 375 px,
+parcours de jeu scripté identique étape par étape, aucune erreur JavaScript.
+
+## 5 ter. Lot B (`plusoumoins`)
+
+`plusoumoins.html` (URL conservée), `games/plusoumoins/plusoumoins.css|js`, `data/plusoumoins.json` (schéma `values@1` : 3 thèmes,
+63 valeurs `{id, name, value}` ; les clés `pop`/`haut`/`long` et l'ordre sont conservés). Le JS est l'original ; `T` est reconstruit à partir du JSON
+au chargement (`NuageGames.boot(…, 'themes')`). La clé `localStorage` `pm_best` (record) est inchangée : les records existants restent valables.
+Vérifié : tableau `T` identique à l'original, mise en page identique (1 000 px et 375 px), parcours scripté identique, aucune erreur JS, record écrit sous `pm_best`.
+Le validateur contrôle les clés de thème, les ids, les noms, les valeurs numériques positives et les doublons de nom.
+
+## 6. Problèmes restants / limites
+
+- **`file://`** : `pref.html`, `plusoumoins.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
+- Le validateur est en PowerShell (pas de Node ni Python sur le poste) : à porter en Node si une CI GitHub Actions est souhaitée.
+- `cheveux.html` dépend de CDN et d'API externes (hors connexion impossible).
+- Le CSS commun n'est pas encore extrait (voir plan).
+
+## 7. Plan de migration des autres jeux (après validation)
+
+| Lot | Jeux | Travail | Risque |
+|---|---|---|---|
+| A | `quidenous`, `intrus`, `bombe`, `10secondes`, `motinterdit`, `lelien`, `personnagemystere` | **Fait** (JSON, CSS et JS extraits). Reste à mutualiser `shuffle`, la saisie des joueurs et les sons dans `shared/` (lot C). | Faible |
+| B | `plusoumoins` | **Fait** (JSON `values@1`, clé `pm_best` conservée). | Faible |
+| C | `shared/css/base.css` | Extraire le squelette CSS commun des lots A/B, après comparaison d'empreinte visuelle jeu par jeu. | Moyen |
+| D | `quiz` | `RAW` (360 questions) vers `data/quiz.json` au schéma `quiz@1`, moteur dans `games/quiz/`. Garder la clé de sauvegarde `gd_*`. | Moyen |
+| E | `cheveux` | Données en JSON, images éventuelles dans `assets/cheveux/` ; décider du sort des CDN (embarquer `face-api` ou non). | Élevé |
+| F | `index.html` | Générer la grille depuis `data/games.json` (optionnel). | Faible |
+
+Chaque lot : branche dédiée, empreinte visuelle avant/après, `tools\test-site.ps1` et `tools\validate-data.ps1` au vert, aucune URL cassée.

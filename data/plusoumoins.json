@@ -1,0 +1,85 @@
+{
+  "schema": "nuage-games/values@1",
+  "game": "plusoumoins",
+  "title": "Plus ou moins ?",
+  "themes": [
+    {
+      "key": "pop", "title": "🌍 Population des pays", "question": "a-t-il plus ou moins d'habitants que", "unit": "millions d'hab.",
+      "items": [
+        {"id": "plusoumoins-001", "name": "France", "value": 68},
+        {"id": "plusoumoins-002", "name": "Allemagne", "value": 84},
+        {"id": "plusoumoins-003", "name": "Italie", "value": 59},
+        {"id": "plusoumoins-004", "name": "Espagne", "value": 48},
+        {"id": "plusoumoins-005", "name": "Pologne", "value": 37},
+        {"id": "plusoumoins-006", "name": "Japon", "value": 124},
+        {"id": "plusoumoins-007", "name": "Brésil", "value": 216},
+        {"id": "plusoumoins-008", "name": "États-Unis", "value": 335},
+        {"id": "plusoumoins-009", "name": "Chine", "value": 1410},
+        {"id": "plusoumoins-010", "name": "Inde", "value": 1430},
+        {"id": "plusoumoins-011", "name": "Nigeria", "value": 224},
+        {"id": "plusoumoins-012", "name": "Canada", "value": 40},
+        {"id": "plusoumoins-013", "name": "Australie", "value": 26},
+        {"id": "plusoumoins-014", "name": "Belgique", "value": 11.7},
+        {"id": "plusoumoins-015", "name": "Suisse", "value": 8.8},
+        {"id": "plusoumoins-016", "name": "Norvège", "value": 5.5},
+        {"id": "plusoumoins-017", "name": "Islande", "value": 0.38},
+        {"id": "plusoumoins-018", "name": "Mexique", "value": 128},
+        {"id": "plusoumoins-019", "name": "Russie", "value": 144},
+        {"id": "plusoumoins-020", "name": "Égypte", "value": 112},
+        {"id": "plusoumoins-021", "name": "Turquie", "value": 85},
+        {"id": "plusoumoins-022", "name": "Royaume-Uni", "value": 67},
+        {"id": "plusoumoins-023", "name": "Portugal", "value": 10.4},
+        {"id": "plusoumoins-024", "name": "Argentine", "value": 46},
+        {"id": "plusoumoins-025", "name": "Maroc", "value": 37},
+        {"id": "plusoumoins-026", "name": "Irlande", "value": 5.1},
+        {"id": "plusoumoins-027", "name": "Grèce", "value": 10.4},
+        {"id": "plusoumoins-028", "name": "Pays-Bas", "value": 17.6}
+      ]
+    },
+    {
+      "key": "haut", "title": "🏔️ Hauteur de monuments et sommets", "question": "est-il plus ou moins haut que", "unit": "mètres",
+      "items": [
+        {"id": "plusoumoins-029", "name": "Tour Eiffel", "value": 330},
+        {"id": "plusoumoins-030", "name": "Burj Khalifa", "value": 828},
+        {"id": "plusoumoins-031", "name": "Statue de la Liberté", "value": 93},
+        {"id": "plusoumoins-032", "name": "Big Ben", "value": 96},
+        {"id": "plusoumoins-033", "name": "Mont Blanc", "value": 4806},
+        {"id": "plusoumoins-034", "name": "Everest", "value": 8849},
+        {"id": "plusoumoins-035", "name": "Kilimandjaro", "value": 5895},
+        {"id": "plusoumoins-036", "name": "Cervin", "value": 4478},
+        {"id": "plusoumoins-037", "name": "Mont Fuji", "value": 3776},
+        {"id": "plusoumoins-038", "name": "Tour de Pise", "value": 56},
+        {"id": "plusoumoins-039", "name": "Arc de Triomphe", "value": 50},
+        {"id": "plusoumoins-040", "name": "Empire State Building", "value": 443},
+        {"id": "plusoumoins-041", "name": "Grande pyramide de Gizeh", "value": 139},
+        {"id": "plusoumoins-042", "name": "Tour CN (Toronto)", "value": 553},
+        {"id": "plusoumoins-043", "name": "Ben Nevis", "value": 1345},
+        {"id": "plusoumoins-044", "name": "Puy de Dôme", "value": 1465},
+        {"id": "plusoumoins-045", "name": "Tour Montparnasse", "value": 210},
+        {"id": "plusoumoins-046", "name": "Christ Rédempteur", "value": 38},
+        {"id": "plusoumoins-047", "name": "Aconcagua", "value": 6961},
+        {"id": "plusoumoins-048", "name": "Mont Olympe", "value": 2917}
+      ]
+    },
+    {
+      "key": "long", "title": "🌊 Longueur des fleuves", "question": "est-il plus ou moins long que", "unit": "kilomètres",
+      "items": [
+        {"id": "plusoumoins-049", "name": "Nil", "value": 6650},
+        {"id": "plusoumoins-050", "name": "Amazone", "value": 6400},
+        {"id": "plusoumoins-051", "name": "Yangtsé", "value": 6300},
+        {"id": "plusoumoins-052", "name": "Mississippi", "value": 3730},
+        {"id": "plusoumoins-053", "name": "Danube", "value": 2860},
+        {"id": "plusoumoins-054", "name": "Loire", "value": 1006},
+        {"id": "plusoumoins-055", "name": "Seine", "value": 777},
+        {"id": "plusoumoins-056", "name": "Rhône", "value": 812},
+        {"id": "plusoumoins-057", "name": "Rhin", "value": 1230},
+        {"id": "plusoumoins-058", "name": "Garonne", "value": 575},
+        {"id": "plusoumoins-059", "name": "Volga", "value": 3530},
+        {"id": "plusoumoins-060", "name": "Congo", "value": 4700},
+        {"id": "plusoumoins-061", "name": "Tamise", "value": 346},
+        {"id": "plusoumoins-062", "name": "Meuse", "value": 950},
+        {"id": "plusoumoins-063", "name": "Tage", "value": 1007}
+      ]
+    }
+  ]
+}

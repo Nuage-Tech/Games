@@ -1,0 +1,131 @@
+﻿<#
+  Validation des fichiers de données data\*.json (Nuage Games).
+  Aucune dépendance (PowerShell 5.1+). Code de sortie : 0 = OK, 1 = erreurs.
+
+  Usage :  powershell -ExecutionPolicy Bypass -File tools\validate-data.ps1 [-Root .] [-Strict]
+    -Strict : les avertissements (doublons de texte) deviennent des erreurs.
+
+  Contrôles :
+   - JSON valide, schéma connu ("nuage-games/<type>@<version>"), champ "game" cohérent avec le fichier
+   - identifiants uniques (dans le fichier ET dans tout le dépôt), au format <jeu>-NNN
+   - champs obligatoires présents et non vides, selon le type de jeu
+   - catégories valides (liste "categories" déclarée dans le fichier)
+   - niveaux de difficulté entiers entre 1 et "levels" (10 par défaut)
+   - doublons de contenu (texte normalisé, ordre indifférent pour "pref")
+   - ressources référencées (champs image / sound / icon) existantes dans le dépôt
+#>
+param([string]$Root = (Join-Path $PSScriptRoot '..'), [switch]$Strict)
+$ErrorActionPreference = 'Stop'
+$Root = (Resolve-Path $Root).Path
+$errors = New-Object System.Collections.ArrayList
+$warns  = New-Object System.Collections.ArrayList
+function Err($f,$m){ [void]$errors.Add("ERREUR  [$f] $m") }
+function Warn($f,$m){ [void]$warns.Add("AVERT.  [$f] $m") }
+function Norm([string]$s){
+  $d = $s.ToLowerInvariant().Normalize([Text.NormalizationForm]::FormD)
+  $sb = New-Object Text.StringBuilder
+  foreach($c in $d.ToCharArray()){ if([Globalization.CharUnicodeInfo]::GetUnicodeCategory($c) -ne 'NonSpacingMark'){ [void]$sb.Append($c) } }
+  return (($sb.ToString() -replace '[^a-z0-9]+',' ').Trim())
+}
+function IsText($v){ return ($v -is [string]) -and ($v.Trim().Length -gt 0) }
+
+# Champs obligatoires par type de jeu (schéma standardisé : voir docs/data-schema.md)
+$schemas = @{
+  'pref'  = @{ list='questions'; required=@('id','a','b') }
+  'quiz'  = @{ list='questions'; required=@('id','category','subject','level','question','answer'); categories=$true; levels=$true }
+  'words' = @{ list='items';     required=@('id','text') }
+  'people'= @{ list='items';     required=@('id','category','name'); categories=$true }
+  'values'= @{ list='themes';    required=@('key','title','question','unit') }
+}
+# Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
+$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target') }
+$gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 } }
+$allIds = @{}
+$files = Get-ChildItem (Join-Path $Root 'data') -Filter *.json -File -ErrorAction SilentlyContinue
+if(-not $files){ Err 'data' 'aucun fichier .json trouvé'; }
+foreach($file in $files){
+  $f = $file.Name
+  try { $doc = [IO.File]::ReadAllText($file.FullName,[Text.Encoding]::UTF8) | ConvertFrom-Json } catch { Err $f "JSON invalide : $($_.Exception.Message)"; continue }
+  if($doc.schema -notmatch '^nuage-games/([a-z]+)@(\d+)$'){ Err $f "champ 'schema' manquant ou mal formé (attendu : nuage-games/<type>@<n>)"; continue }
+  $type = $Matches[1]
+  if(-not $schemas.ContainsKey($type)){ Err $f "type de schéma inconnu : $type"; continue }
+  $sch = $schemas[$type]
+  $expected = [IO.Path]::GetFileNameWithoutExtension($f)
+  if($doc.game -ne $expected){ Err $f "champ 'game' ('$($doc.game)') différent du nom de fichier ('$expected')" }
+  if($type -eq 'values'){
+    # thèmes contenant des éléments { id, name, value } (jeu "Plus ou moins ?")
+    $themes = @($doc.themes); if(-not $themes.Count){ Err $f "liste 'themes' absente ou vide"; continue }
+    $keys = @{}; $vids = @{}; $total = 0
+    foreach($th in $themes){
+      foreach($r in $sch.required){ if(-not (IsText $th.$r)){ Err $f "thème '$($th.key)' : champ manquant ou vide '$r'" } }
+      if($th.key -and $keys.ContainsKey([string]$th.key)){ Err $f "clé de thème en double : $($th.key)" } else { $keys[[string]$th.key]=1 }
+      $its = @($th.items); if($its.Count -lt 2){ Err $f "thème '$($th.key)' : au moins 2 éléments requis" }
+      $names = @{}
+      foreach($it in $its){
+        $total++; $id=[string]$it.id; $w="thème '$($th.key)' ($id)"
+        if($id -notmatch "^$([regex]::Escape($expected))-\d{3,}$"){ Err $f "$w identifiant mal formé" }
+        if($vids.ContainsKey($id)){ Err $f "$w identifiant en double" } else { $vids[$id]=1 }
+        if($allIds.ContainsKey($id) -and $allIds[$id] -ne $f){ Err $f "$w identifiant déjà utilisé dans $($allIds[$id])" } else { $allIds[$id]=$f }
+        if(-not (IsText $it.name)){ Err $f "$w nom manquant ou vide" }
+        elseif($names.ContainsKey((Norm $it.name))){ $m="$w doublon de nom dans le thème"; if($Strict){ Err $f $m } else { Warn $f $m } } else { $names[(Norm $it.name)]=1 }
+        $v=$it.value
+        if(-not ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal])){ Err $f "$w valeur numérique manquante ou invalide : '$v'" }
+        elseif($v -lt 0){ Err $f "$w valeur négative : $v" }
+      }
+    }
+    Write-Host ("{0,-14} type={1,-6} éléments={2}" -f $f,$type,$total)
+    continue
+  }
+  $items = $doc.($sch.list)
+  if($null -eq $items -or @($items).Count -eq 0){ Err $f "liste '$($sch.list)' absente ou vide"; continue }
+  $cats = @(); if($sch.categories){ $cats = @($doc.categories); if(-not $cats.Count){ Err $f "liste 'categories' absente" } }
+  $maxLevel = 10; if($doc.levels){ $maxLevel = [int]$doc.levels }
+  $ids = @{}; $texts = @{}; $n = 0
+  foreach($it in @($items)){
+    $n++; $where = "#$n"
+    $req = $sch.required; if($gameReq.ContainsKey($expected)){ $req = $gameReq[$expected] }
+    foreach($r in $req){
+      $v = $it.$r
+      if($v -is [array]){ if($v.Count -eq 0 -or ($v | ? { -not (IsText $_) })){ Err $f "$where liste vide ou contenant une valeur vide : '$r'" } }
+      elseif($r -eq 'target'){ if(-not (($v -is [int] -or $v -is [long]) -and $v -ge 1)){ Err $f "$where objectif invalide : '$v' (entier >= 1 attendu)" } }
+      elseif(-not (IsText $v)){ Err $f "$where champ manquant ou vide : '$r'" }
+    }
+    if($gameShape.ContainsKey($expected)){ $sh = $gameShape[$expected]; $arr = @($it.($sh.field)); if($arr.Count -ne $sh.count){ Err $f "$where '$($sh.field)' doit contenir $($sh.count) éléments (trouvé : $($arr.Count))" } }
+    $id = [string]$it.id
+    if($id){
+      $where = "#$n ($id)"
+      if($id -notmatch "^$([regex]::Escape($expected))-\d{3,}$"){ Err $f "$where identifiant mal formé (attendu : $expected-NNN)" }
+      if($ids.ContainsKey($id)){ Err $f "$where identifiant en double" } else { $ids[$id]=1 }
+      if($allIds.ContainsKey($id) -and $allIds[$id] -ne $f){ Err $f "$where identifiant déjà utilisé dans $($allIds[$id])" } else { $allIds[$id]=$f }
+    }
+    if($sch.categories -and (IsText $it.category) -and ($cats -notcontains $it.category)){ Err $f "$where catégorie invalide : '$($it.category)'" }
+    if($sch.levels){
+      $lv = $it.level
+      if(-not (($lv -is [int] -or $lv -is [long]) -and $lv -ge 1 -and $lv -le $maxLevel)){ Err $f "$where niveau de difficulté invalide : '$lv' (attendu : entier 1..$maxLevel)" }
+    }
+    foreach($res in 'image','sound','icon'){
+      $p = $it.$res
+      if(IsText $p){ if(-not (Test-Path (Join-Path $Root $p) -PathType Leaf)){ Err $f "$where ressource inexistante ($res) : $p" } }
+    }
+    # doublons de contenu
+    $key = $null
+    if($type -eq 'pref' -and (IsText $it.a) -and (IsText $it.b)){
+      $pair = @((Norm $it.a),(Norm $it.b)) | Sort-Object
+      $key = $pair -join '|'
+      if((Norm $it.a) -eq (Norm $it.b)){ Err $f "$where les deux options sont identiques" }
+    } elseif($type -eq 'quiz' -and (IsText $it.question)){ $key = Norm $it.question }
+    elseif($type -eq 'words' -and (IsText $it.text)){ $key = Norm $it.text }
+    elseif($type -eq 'words' -and (IsText $it.title)){ $key = Norm $it.title }
+    elseif($type -eq 'people' -and (IsText $it.name)){ $key = Norm $it.name }
+    if($key){
+      if($texts.ContainsKey($key)){ $m = "$where doublon de contenu avec $($texts[$key])"; if($Strict){ Err $f $m } else { Warn $f $m } }
+      else { $texts[$key] = $id }
+    }
+  }
+  Write-Host ("{0,-14} type={1,-6} éléments={2}" -f $f,$type,@($items).Count)
+}
+$warns | % { Write-Host $_ -ForegroundColor Yellow }
+$errors | % { Write-Host $_ -ForegroundColor Red }
+if($errors.Count){ Write-Host "`nÉCHEC : $($errors.Count) erreur(s), $($warns.Count) avertissement(s)." -ForegroundColor Red; exit 1 }
+Write-Host "`nOK : aucune erreur ($($warns.Count) avertissement(s))." -ForegroundColor Green
+exit 0

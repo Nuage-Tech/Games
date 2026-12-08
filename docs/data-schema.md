@@ -1,0 +1,58 @@
+# Schéma des données Nuage Games
+
+Tous les fichiers `data/<jeu>.json` sont en UTF-8, sans BOM, et suivent cette enveloppe :
+
+```json
+{
+  "schema": "nuage-games/<type>@<version>",
+  "game": "<nom du fichier sans .json>",
+  "title": "Titre lisible",
+  "...": "liste d'éléments selon le type"
+}
+```
+
+Règles communes à tous les types :
+
+- chaque élément a un `id` **unique** au format `<jeu>-NNN` (3 chiffres minimum), stable : on ne renumérote jamais ;
+- les chemins de ressources (`image`, `sound`, `icon`) sont **relatifs à la racine du site** (ex. `assets/cheveux/messi.jpg`) et le fichier doit exister ;
+- aucun contenu n'est supprimé sans nécessité : pour retirer une question, ajouter `"disabled": true` plutôt que de la supprimer.
+
+## `pref@1` — Tu préfères ? (implémenté, `data/pref.json`)
+
+```json
+{ "schema": "nuage-games/pref@1", "game": "pref", "title": "Tu préfères ?",
+  "questions": [ { "id": "pref-001", "a": "Pouvoir voler", "b": "Être invisible" } ] }
+```
+Obligatoires : `id`, `a`, `b` (non vides, différents). Doublon détecté si la même paire existe (ordre indifférent).
+
+## `quiz@1` — Le Grand Défi (prévu, lot D)
+
+```json
+{ "schema": "nuage-games/quiz@1", "game": "quiz", "levels": 10,
+  "categories": ["geo", "hist", "..."],
+  "questions": [ { "id": "quiz-001", "category": "geo", "subtopic": "Capitales", "subject": "Capitales d'Europe",
+                   "level": 1, "question": "…", "answer": "…", "explanation": "…", "adult": false } ] }
+```
+Obligatoires : `id`, `category` (parmi `categories`), `subject`, `level` (entier 1..`levels`), `question`, `answer`.
+
+## `words@1` — listes de mots/catégories (prévu : intrus, bombe, 10secondes, quidenous)
+
+```json
+{ "schema": "nuage-games/words@1", "game": "intrus", "items": [ { "id": "intrus-001", "text": "Pizza" } ] }
+```
+Obligatoires : `id`, `text`. Champs optionnels par jeu (ex. `target` pour 10secondes, `forbidden` pour motinterdit, `clues` + `answer` pour lelien).
+
+## `people@1` — personnes et images (prévu : cheveux)
+
+```json
+{ "schema": "nuage-games/people@1", "game": "cheveux", "categories": ["Sport", "Politique"],
+  "items": [ { "id": "cheveux-001", "category": "Sport", "name": "Lionel Messi", "aliases": ["messi"], "image": "assets/cheveux/messi.jpg" } ] }
+```
+Obligatoires : `id`, `category`, `name`.
+
+## Contrôle
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\validate-data.ps1          # erreurs = code 1
+powershell -ExecutionPolicy Bypass -File tools\validate-data.ps1 -Strict  # les doublons deviennent des erreurs
+```

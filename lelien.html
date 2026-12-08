@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le lien</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#5a4a12,#241d0a 60%,#0d0a04);padding:16px;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
+  header a{color:#ffb703;text-decoration:none;font-weight:600}
+  main{width:100%;max-width:720px;text-align:center}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;margin-bottom:14px}
+  .clues{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .clue{min-height:110px;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:12px;font-size:clamp(1.2rem,4.5vw,1.8rem);font-weight:800;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.25);opacity:.9}
+  .clue.on{background:linear-gradient(160deg,#e0a82f,#8a5a0b);border:2px solid #ffe08a;animation:pop .35s}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:13px 24px;background:#ffb703;color:#222;margin:4px}
+  button.alt{background:transparent;border:2px solid #fff;color:#fff}
+  .pts{font-size:1.1rem;margin-bottom:10px;opacity:.9}
+  .ans{font-size:clamp(1.8rem,8vw,3rem);font-weight:900;color:#ffd166;margin:10px 0}
+  .hide{display:none}
+  .note{opacity:.75}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>🔗 LE LIEN</div><small>Score : <b id="sc">0</b></small></header>
+<main>
+  <div class="card note">Quel est le point commun entre ces quatre indices ? Moins il faut d'indices, plus on gagne de points !</div>
+  <div class="pts">Manche <b id="rd">1</b> · Vaut <b id="pts">4</b> pt(s)</div>
+  <div class="clues" id="clues"></div>
+
+  <div id="ctrl">
+    <button id="next">👁 Indice suivant</button>
+    <button id="show" class="alt">Voir la réponse</button>
+  </div>
+
+  <div id="reveal" class="card hide">
+    <div class="note">Le lien :</div>
+    <div class="ans" id="ans"></div>
+    <button id="won">✅ Trouvé !</button><button id="lost" class="alt">❌ Raté</button>
+  </div>
+
+  <div id="after" class="hide"><button id="newr">Manche suivante →</button></div>
+</main>
+
+<script>
+const D=[
+["Les planètes",["Mars","Mercure","Saturne","Vénus"],"Planètes du système solaire"],
+["Marque",["Le renard","La girafe","Le crocodile","Le cheval"],"Animaux utilisés comme logos de marques"],
+["Avec des touches",["Piano","Clavier","Calculatrice","Téléphone fixe"],"Des objets avec des touches"],
+["Anagramme",["Chien","Niche","Chine","Chiné"],"Des anagrammes"],
+["Pâtes",["Penne","Fusilli","Farfalle","Tagliatelle"],"Formes de pâtes"],
+["Cartes",["Roi","Dame","Valet","As"],"Les cartes à jouer"],
+["Lait",["Beurre","Fromage","Yaourt","Crème"],"Produits dérivés du lait"],
+["Rouge",["Tomate","Pompier","Coquelicot","Ferrari"],"Choses rouges"],
+["Cinéma",["Titanic","Avatar","Star Wars","Le Roi Lion"],"Films à gros succès"],
+["Monnaies",["Euro","Dollar","Yen","Livre"],"Monnaies du monde"],
+["Mer",["Rouge","Morte","Noire","Jaune"],"Des mers (ou des couleurs de mers)"],
+["Pirates",["Jack Sparrow","Barbe Noire","Crochet","Long John Silver"],"Pirates célèbres"],
+["Instruments",["Guitare","Violon","Violoncelle","Harpe"],"Instruments à cordes"],
+["Tour",["Eiffel","De Pise","Infernale","De contrôle"],"Différentes tours"],
+["Chaussures",["Basket","Mocassin","Escarpin","Tong"],"Types de chaussures"],
+["Mousquetaires",["Athos","Porthos","Aramis","D'Artagnan"],"Les héros des Trois Mousquetaires"],
+["Scintillant",["Étoile","Diamant","Paillette","Feu d'artifice"],"Choses qui brillent"],
+["Vins",["Bordeaux","Bourgogne","Champagne","Beaujolais"],"Régions viticoles françaises"],
+["Football",["Zidane","Mbappé","Griezmann","Platini"],"Joueurs français célèbres"],
+["Réseaux",["Instagram","TikTok","Snapchat","LinkedIn"],"Réseaux sociaux"],
+["Sucré",["Miel","Sucre","Confiture","Sirop d'érable"],"Choses sucrées qui se tartinent ou se versent"],
+["Océans",["Atlantique","Pacifique","Indien","Arctique"],"Les océans"],
+["Cheveux",["Brosse","Peigne","Sèche-cheveux","Ciseaux"],"Objets du coiffeur"],
+["Hiver",["Neige","Moufles","Cheminée","Vin chaud"],"Choses d'hiver"]
+];
+let order=[],p=0,clue=0,score=0,round=1,done=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function load(){
+  if(p>=order.length){order=shuffle(D.map((_,k)=>k));p=0}
+  const d=D[order[p]];clue=0;done=false;
+  $("clues").innerHTML=d[1].map(()=>`<div class="clue">?</div>`).join("");
+  $("reveal").classList.add("hide");$("after").classList.add("hide");$("ctrl").classList.remove("hide");
+  $("rd").textContent=round;nextClue();
+}
+function pts(){return Math.max(1,5-clue)}
+function nextClue(){
+  const d=D[order[p]];
+  if(clue>=4)return;
+  const el=$("clues").children[clue];el.textContent=d[1][clue];el.classList.add("on");clue++;
+  $("pts").textContent=clue>=4?1:5-clue;
+  if(clue>=4)$("next").classList.add("hide");else $("next").classList.remove("hide");
+}
+$("next").onclick=nextClue;
+$("show").onclick=()=>{$("ans").textContent=D[order[p]][2];$("ctrl").classList.add("hide");$("reveal").classList.remove("hide")};
+function end(win){
+  if(win){score+=clue>=4?1:5-clue;$("sc").textContent=score}
+  $("reveal").classList.add("hide");$("after").classList.remove("hide");
+  const d=D[order[p]];[...$("clues").children].forEach((c,i)=>{c.textContent=d[1][i];c.classList.add("on")});
+}
+$("won").onclick=()=>end(true);$("lost").onclick=()=>end(false);
+$("newr").onclick=()=>{p++;round++;load()};
+order=shuffle(D.map((_,k)=>k));load();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Intrus</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#5a1f3a,#1b0f20 60%,#0c0610);padding:16px;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:18px}
+  header a{color:#ffb703;text-decoration:none;font-weight:600}
+  main{width:100%;max-width:720px;text-align:center}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:24px;margin-bottom:16px}
+  h2{margin-bottom:12px}
+  .big{font-size:clamp(2rem,9vw,3.6rem);font-weight:900;margin:18px 0;word-break:break-word}
+  .intrus{color:#ff4d6d}
+  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:12px 24px;background:#ffb703;color:#222;margin:4px}
+  button.alt{background:transparent;border:2px solid #fff;color:#fff}
+  button.pl{background:#8a2f5c;color:#fff;min-width:120px}
+  input{font:inherit;padding:12px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;width:220px;margin:4px}
+  .chips span{display:inline-block;background:#8a2f5c;border-radius:999px;padding:6px 14px;margin:4px;cursor:pointer}
+  .hide{display:none}
+  .note{opacity:.75;font-size:.95rem}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>🕵️ L'INTRUS</div><small id="step"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui joue ? (3 à 12 joueurs)</h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
+    <button id="start" disabled>Nouvelle partie</button>
+  </section>
+
+  <section id="pass" class="card hide">
+    <h2 id="pname"></h2>
+    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <button id="show">👁️ Voir mon mot</button>
+    <div id="word" class="hide"><div class="big" id="w"></div><button id="hidebtn">J'ai compris, suivant</button></div>
+  </section>
+
+  <section id="talk" class="card hide">
+    <h2>Tour de table</h2>
+    <p>Chacun donne <b>un indice</b> sur le mot, sans le dire.<br>L'intrus essaie de passer inaperçu !</p>
+    <p class="big" id="first"></p>
+    <p class="note">commence. Puis discutez et votez à la fois, 3… 2… 1… montrez du doigt !</p>
+    <button id="reveal">Révéler l'intrus</button>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2>L'intrus était…</h2>
+    <div class="big intrus" id="who"></div>
+    <p>Le mot était : <b id="rw"></b></p>
+    <p class="note">L'intrus gagne s'il n'est pas démasqué, ou s'il devine le mot !</p>
+    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+  </section>
+</main>
+
+<script>
+const W=["Pizza","Plage","Guitare","Bibliothèque","Éléphant","Aéroport","Football","Chocolat","Montagne","Cinéma","Hôpital","Volcan","Piscine","Château","Pirate","Dentiste","Camping","Neige","Robot","Cirque","Boulangerie","Sous-marin","Karaoké","Marché de Noël","Parachute","Musée","Tour Eiffel","Barbecue","Train","Casino","Zoo","Discothèque","Cuisine","Spaghetti","Mariage","Fusée"];
+let P=[],word,intr,idx,first;
+const $=id=>document.getElementById(id);
+const show=id=>["setup","pass","talk","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+function chips(){$("chips").innerHTML=P.map((p,i)=>`<span data-i="${i}">${p} ✕</span>`).join("");$("start").disabled=P.length<3}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();
+  if(v&&P.length<12&&!P.includes(v)){P.push(v);chips()}$("name").value="";$("name").focus()};
+$("chips").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){P.splice(+i,1);chips()}};
+function newGame(){
+  word=W[Math.floor(Math.random()*W.length)];intr=Math.floor(Math.random()*P.length);
+  first=P[Math.floor(Math.random()*P.length)];idx=0;turn();
+}
+function turn(){
+  show("pass");$("pname").textContent=P[idx];$("show").classList.remove("hide");$("word").classList.add("hide");
+  $("step").textContent=(idx+1)+"/"+P.length;
+}
+$("start").onclick=newGame;$("again").onclick=newGame;
+$("menu").onclick=()=>{show("setup");$("step").textContent=""};
+$("show").onclick=()=>{
+  const isI=idx===intr;
+  $("w").textContent=isI?"🕵️ Tu es l'intrus !":word;$("w").className="big"+(isI?" intrus":"");
+  $("show").classList.add("hide");$("word").classList.remove("hide");
+};
+$("hidebtn").onclick=()=>{idx++;if(idx<P.length)turn();else{show("talk");$("first").textContent=first;$("step").textContent=""}};
+$("reveal").onclick=()=>{show("end");$("who").textContent=P[intr];$("rw").textContent=word};
+</script>
+</body>
+</html>

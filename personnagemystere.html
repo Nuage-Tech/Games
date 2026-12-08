@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personnage mystère</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#3a2a7a,#150f30 60%,#080616);padding:16px;display:flex;flex-direction:column;align-items:center;transition:background .3s}
+  body.good{background:#15803d}body.pass{background:#b45309}
+  header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
+  header a{color:#ffb703;text-decoration:none;font-weight:600}
+  main{width:100%;max-width:720px;text-align:center;flex:1;display:flex;flex-direction:column}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;margin-bottom:14px}
+  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:14px 26px;background:#ffb703;color:#222;margin:4px}
+  button.alt{background:transparent;border:2px solid #fff;color:#fff}
+  .hide{display:none}
+  .note{opacity:.8;line-height:1.5}
+  .time{font-size:clamp(3rem,14vw,5rem);font-weight:900;line-height:1}
+  #play{flex:1;flex-direction:column;justify-content:center}
+  #play:not(.hide){display:flex}
+  .name{font-size:clamp(2.4rem,11vw,5rem);font-weight:900;margin:auto 0;word-break:break-word;color:#ffe08a}
+  .row{display:flex;gap:10px;justify-content:center;padding-bottom:10px}
+  .row button{flex:1;max-width:260px;font-size:1.3rem;padding:20px}
+  .ok{background:#4ade80}.skip{background:#fbbf24}
+  .big{font-size:4rem;font-weight:900;color:#ffd166}
+  .cnt{font-size:9rem;font-weight:900;margin:auto 0}
+  ul{list-style:none;padding:0;text-align:left;max-height:30vh;overflow:auto;margin:10px 0}
+  li{padding:4px 0}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>🎭 PERSONNAGE MYSTÈRE</div><small>Score : <b id="sc">0</b></small></header>
+<main>
+  <section id="home" class="card">
+    <h2 style="margin-bottom:10px">Qui suis-je ?</h2>
+    <p class="note">Le joueur place le téléphone <b>sur son front</b>, écran tourné vers les autres.<br>
+    Il pose des questions auxquelles on répond <b>oui</b> ou <b>non</b> pour deviner le personnage.<br>
+    Les autres valident avec ✅ ou passent avec ⏭ — 60 secondes !</p>
+    <button id="go">▶ Démarrer</button>
+  </section>
+
+  <section id="count" class="hide"><div class="cnt" id="cn">3</div><p class="note">Mets le téléphone sur ton front !</p></section>
+
+  <section id="play" class="hide">
+    <div class="time" id="t">60</div>
+    <div class="name" id="nm"></div>
+    <div class="row"><button class="skip" id="skip">⏭ Passer</button><button class="ok" id="ok">✅ Trouvé</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2>Temps écoulé !</h2>
+    <div class="big" id="final"></div>
+    <ul id="log"></ul>
+    <button id="again">Joueur suivant</button>
+  </section>
+</main>
+
+<script>
+const D=["Harry Potter","Spider-Man","Napoléon","Mickey Mouse","Cléopâtre","Albert Einstein","Batman","Shrek","Zinédine Zidane","Beyoncé","Le Petit Prince","Dark Vador","Astérix","Jeanne d'Arc","Lara Croft","Mario","Pikachu","Elsa (La Reine des neiges)","Sherlock Holmes","Marilyn Monroe","Superman","Cristiano Ronaldo","Le Père Noël","Barbie","Simba","James Bond","Elvis Presley","Tintin","Gandalf","Wonder Woman","Taylor Swift","Mozart","Homer Simpson","Bob l'éponge","Lionel Messi","Louis XIV","Indiana Jones","Cendrillon","Michael Jackson","Iron Man","Obélix","Mona Lisa","Le Joker","Winnie l'ourson","Leonardo DiCaprio","Mbappé","Napoléon Bonaparte","Hercule Poirot","Rocky Balboa","Yoda","Edith Piaf","Charlie Chaplin","Snoopy","Nemo","Aladdin","Kylian Mbappé","Lucky Luke","Pinocchio","Santa Claus","Captain America"].filter((x,i,a)=>a.indexOf(x)===i);
+let order=[],i=0,score=0,t=60,timer,log=[],armed=false,tilt=0,found=0;
+const $=id=>document.getElementById(id);
+const show=id=>["home","count","play","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function cur(){if(i>=order.length){order=shuffle(D.map((_,k)=>k));i=0}return D[order[i]]}
+function show1(){$("nm").textContent=cur()}
+function mark(ok){
+  log.push((ok?"✅ ":"⏭ ")+cur());if(ok){score++;found++;$("sc").textContent=score}
+  document.body.className=ok?"good":"pass";setTimeout(()=>document.body.className="",350);
+  i++;show1();
+}
+$("ok").onclick=()=>mark(true);$("skip").onclick=()=>mark(false);
+function begin(){
+  if(!order.length)order=shuffle(D.map((_,k)=>k));
+  log=[];found=0;let c=3;$("cn").textContent=c;show("count");
+  const x=setInterval(()=>{c--;if(c>0)$("cn").textContent=c;else{clearInterval(x);run()}},900);
+}
+function run(){
+  t=60;$("t").textContent=t;show("play");show1();
+  clearInterval(timer);timer=setInterval(()=>{t--;$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},1000);
+}
+function finish(){$("final").textContent=found+" trouvé"+(found>1?"s":"");
+  $("log").innerHTML=log.map(l=>`<li>${l}</li>`).join("");show("end")}
+$("go").onclick=begin;$("again").onclick=begin;
+
+/* Bonus : inclinaison du téléphone (bas = trouvé, haut = passer), si disponible */
+let lock=false;
+window.addEventListener("deviceorientation",e=>{
+  if($("play").classList.contains("hide")||e.gamma==null)return;
+  const g=e.beta;/* 90 = vertical */
+  if(lock){if(g>60&&g<120)lock=false;return}
+  if(g>=120){lock=true;mark(true)}else if(g<=45){lock=true;mark(false)}
+});
+</script>
+</body>
+</html>

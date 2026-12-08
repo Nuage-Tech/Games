@@ -23,6 +23,8 @@
   .label span{color:var(--mute);font-size:.95rem}
   .label .go{color:#222;font-size:1rem}
   .go{display:inline-block;margin-top:10px;background:var(--acc);color:#222;font-weight:700;padding:8px 22px;border-radius:999px}
+  .ico{position:absolute;top:0;left:0;right:0;height:240px;display:flex;align-items:center;justify-content:center;font-size:7rem;transition:transform .3s}
+  .game.emo:hover .ico{transform:scale(1.15) rotate(-6deg)}
   /* animations */
   .hg{transform-box:fill-box;transform-origin:50% 100%}
   .hg.pop{animation:pop .35s ease-out}
@@ -79,6 +81,40 @@
         </g>
       </svg>
       <div class="label"><b>Tu préfères ?</b><span>Choisis entre deux options</span><br><span class="go">Jouer</span></div>
+    </a>
+
+    <!-- Nouveaux jeux -->
+    <a class="game emo" style="background:linear-gradient(160deg,#6d4cc9,#241a4d)" href="quidenous.html" aria-label="Jouer à Qui de nous ?">
+      <div class="ico">🫵</div>
+      <div class="label"><b>Qui de nous ?</b><span>Chacun désigne la personne qui correspond le mieux</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#a8325f,#2a0f20)" href="intrus.html" aria-label="Jouer à L'Intrus">
+      <div class="ico">🕵️</div>
+      <div class="label"><b>L'Intrus</b><span>Un seul ne connaît pas le mot… démasque-le</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#c2461f,#2b100a)" href="bombe.html" aria-label="Jouer à La Bombe">
+      <div class="ico">💣</div>
+      <div class="label"><b>La Bombe</b><span>Une réponse avant que ça explose</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#b02a2a,#2a0d0d)" href="motinterdit.html" aria-label="Jouer à Mot interdit">
+      <div class="ico">🚫</div>
+      <div class="label"><b>Mot interdit</b><span>Fais deviner sans les mots interdits, en 30 s</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#12896f,#0a2622)" href="10secondes.html" aria-label="Jouer à 10 secondes chrono">
+      <div class="ico">⏱️</div>
+      <div class="label"><b>10 secondes chrono</b><span>Cite un max d'éléments d'une catégorie</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#2f6fe0,#0e1a3a)" href="plusoumoins.html" aria-label="Jouer à Plus ou moins ?">
+      <div class="ico">📈</div>
+      <div class="label"><b>Plus ou moins ?</b><span>Plus grand ou plus petit ? Enchaîne sans erreur</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#c9961f,#2c2208)" href="lelien.html" aria-label="Jouer à Le lien">
+      <div class="ico">🔗</div>
+      <div class="label"><b>Le lien</b><span>Trouve le point commun entre 4 indices</span><br><span class="go">Jouer</span></div>
+    </a>
+    <a class="game emo" style="background:linear-gradient(160deg,#5b3fd0,#150f34)" href="personnagemystere.html" aria-label="Jouer à Personnage mystère">
+      <div class="ico">🎭</div>
+      <div class="label"><b>Personnage mystère</b><span>Téléphone sur le front, devine par oui/non</span><br><span class="go">Jouer</span></div>
     </a>
   </div>
 </main>

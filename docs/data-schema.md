@@ -45,6 +45,15 @@ Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs 
 - `motinterdit` : `forbidden` (exactement 5 mots) ;
 - `lelien` : `title`, `clues` (exactement 4 indices), `answer`.
 
+## `values@1` — valeurs numériques à comparer (implémenté : plusoumoins)
+
+```json
+{ "schema": "nuage-games/values@1", "game": "plusoumoins", "themes": [
+  { "key": "pop", "title": "Population des pays", "question": "a-t-il plus ou moins d'habitants que", "unit": "millions d'hab.",
+    "items": [ { "id": "plusoumoins-001", "name": "France", "value": 68 } ] } ] }
+```n
+Obligatoires par thème : `key` (unique), `title`, `question`, `unit`, au moins 2 `items` ; par élément : `id` unique, `name`, `value` (nombre >= 0).
+
 ## `people@1` — personnes et images (prévu : cheveux)
 
 ```json

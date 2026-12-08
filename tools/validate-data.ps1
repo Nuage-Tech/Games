@@ -35,6 +35,7 @@ $schemas = @{
   'quiz'  = @{ list='questions'; required=@('id','category','subject','level','question','answer'); categories=$true; levels=$true }
   'words' = @{ list='items';     required=@('id','text') }
   'people'= @{ list='items';     required=@('id','category','name'); categories=$true }
+  'values'= @{ list='themes';    required=@('key','title','question','unit') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
 $gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target') }
@@ -51,6 +52,30 @@ foreach($file in $files){
   $sch = $schemas[$type]
   $expected = [IO.Path]::GetFileNameWithoutExtension($f)
   if($doc.game -ne $expected){ Err $f "champ 'game' ('$($doc.game)') différent du nom de fichier ('$expected')" }
+  if($type -eq 'values'){
+    # thèmes contenant des éléments { id, name, value } (jeu "Plus ou moins ?")
+    $themes = @($doc.themes); if(-not $themes.Count){ Err $f "liste 'themes' absente ou vide"; continue }
+    $keys = @{}; $vids = @{}; $total = 0
+    foreach($th in $themes){
+      foreach($r in $sch.required){ if(-not (IsText $th.$r)){ Err $f "thème '$($th.key)' : champ manquant ou vide '$r'" } }
+      if($th.key -and $keys.ContainsKey([string]$th.key)){ Err $f "clé de thème en double : $($th.key)" } else { $keys[[string]$th.key]=1 }
+      $its = @($th.items); if($its.Count -lt 2){ Err $f "thème '$($th.key)' : au moins 2 éléments requis" }
+      $names = @{}
+      foreach($it in $its){
+        $total++; $id=[string]$it.id; $w="thème '$($th.key)' ($id)"
+        if($id -notmatch "^$([regex]::Escape($expected))-\d{3,}$"){ Err $f "$w identifiant mal formé" }
+        if($vids.ContainsKey($id)){ Err $f "$w identifiant en double" } else { $vids[$id]=1 }
+        if($allIds.ContainsKey($id) -and $allIds[$id] -ne $f){ Err $f "$w identifiant déjà utilisé dans $($allIds[$id])" } else { $allIds[$id]=$f }
+        if(-not (IsText $it.name)){ Err $f "$w nom manquant ou vide" }
+        elseif($names.ContainsKey((Norm $it.name))){ $m="$w doublon de nom dans le thème"; if($Strict){ Err $f $m } else { Warn $f $m } } else { $names[(Norm $it.name)]=1 }
+        $v=$it.value
+        if(-not ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal])){ Err $f "$w valeur numérique manquante ou invalide : '$v'" }
+        elseif($v -lt 0){ Err $f "$w valeur négative : $v" }
+      }
+    }
+    Write-Host ("{0,-14} type={1,-6} éléments={2}" -f $f,$type,$total)
+    continue
+  }
   $items = $doc.($sch.list)
   if($null -eq $items -or @($items).Count -eq 0){ Err $f "liste '$($sch.list)' absente ou vide"; continue }
   $cats = @(); if($sch.categories){ $cats = @($doc.categories); if(-not $cats.Count){ Err $f "liste 'categories' absente" } }

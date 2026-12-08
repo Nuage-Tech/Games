@@ -1,7 +1,7 @@
 # Nuage Games — architecture
 
-Statut : **migration progressive**. Migrés : le pilote `pref.html` et le **lot A** (`quidenous`, `intrus`, `bombe`,
-`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Restent inchangés : `plusoumoins`, `cheveux`, `quiz`, `index`.
+Statut : **migration progressive**. Migrés : le pilote `pref.html`, le **lot B** (`plusoumoins`) et le **lot A** (`quidenous`, `intrus`, `bombe`,
+`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Restent inchangés : `cheveux`, `quiz`, `index`.
 
 ## 1. Diagnostic initial (audit du dépôt)
 
@@ -117,9 +117,17 @@ Vérification avant/après (navigateur, ancienne et nouvelle page chargées côt
 données identiques (comparaison du tableau JS d'origine et du tableau chargé), mise en page et styles calculés identiques à 1 000 px et 375 px,
 parcours de jeu scripté identique étape par étape, aucune erreur JavaScript.
 
+## 5 ter. Lot B (`plusoumoins`)
+
+`plusoumoins.html` (URL conservée), `games/plusoumoins/plusoumoins.css|js`, `data/plusoumoins.json` (schéma `values@1` : 3 thèmes,
+63 valeurs `{id, name, value}` ; les clés `pop`/`haut`/`long` et l'ordre sont conservés). Le JS est l'original ; `T` est reconstruit à partir du JSON
+au chargement (`NuageGames.boot(…, 'themes')`). La clé `localStorage` `pm_best` (record) est inchangée : les records existants restent valables.
+Vérifié : tableau `T` identique à l'original, mise en page identique (1 000 px et 375 px), parcours scripté identique, aucune erreur JS, record écrit sous `pm_best`.
+Le validateur contrôle les clés de thème, les ids, les noms, les valeurs numériques positives et les doublons de nom.
+
 ## 6. Problèmes restants / limites
 
-- **`file://`** : `pref.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
+- **`file://`** : `pref.html`, `plusoumoins.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
 - Le validateur est en PowerShell (pas de Node ni Python sur le poste) : à porter en Node si une CI GitHub Actions est souhaitée.
 - `cheveux.html` dépend de CDN et d'API externes (hors connexion impossible).
 - Le CSS commun n'est pas encore extrait (voir plan).
@@ -129,7 +137,7 @@ parcours de jeu scripté identique étape par étape, aucune erreur JavaScript.
 | Lot | Jeux | Travail | Risque |
 |---|---|---|---|
 | A | `quidenous`, `intrus`, `bombe`, `10secondes`, `motinterdit`, `lelien`, `personnagemystere` | **Fait** (JSON, CSS et JS extraits). Reste à mutualiser `shuffle`, la saisie des joueurs et les sons dans `shared/` (lot C). | Faible |
-| B | `plusoumoins` | Données en JSON (3 thèmes, valeurs numériques), `localStorage` conservé avec la même clé. | Faible |
+| B | `plusoumoins` | **Fait** (JSON `values@1`, clé `pm_best` conservée). | Faible |
 | C | `shared/css/base.css` | Extraire le squelette CSS commun des lots A/B, après comparaison d'empreinte visuelle jeu par jeu. | Moyen |
 | D | `quiz` | `RAW` (360 questions) vers `data/quiz.json` au schéma `quiz@1`, moteur dans `games/quiz/`. Garder la clé de sauvegarde `gd_*`. | Moyen |
 | E | `cheveux` | Données en JSON, images éventuelles dans `assets/cheveux/` ; décider du sort des CDN (embarquer `face-api` ou non). | Élevé |

@@ -17,16 +17,17 @@
   };
 
   /**
-   * Charge data/<jeu>.json (schéma à liste "items") puis appelle onData(doc).
+   * Charge data/<jeu>.json (liste "items" par défaut, ou la clé listKey) puis appelle onData(doc).
    * La page reste invisible pendant le chargement (quelques millisecondes) pour qu'aucun bouton
    * ne soit utilisable avant que les données soient prêtes ; elle est toujours réaffichée ensuite.
    */
-  NG.boot = function (url, onData) {
+  NG.boot = function (url, onData, listKey) {
+    const key = listKey || 'items';
     const root = document.documentElement;
     root.style.visibility = 'hidden';
     return NG.loadJSON(url)
       .then(function (d) {
-        if (!d || !Array.isArray(d.items) || !d.items.length) throw new Error('Fichier de données vide ou invalide : ' + url);
+        if (!d || !Array.isArray(d[key]) || !d[key].length) throw new Error('Fichier de données vide ou invalide : ' + url);
         onData(d);
       })
       .catch(function (err) { NG.showError('Impossible de charger les contenus du jeu.', err); })

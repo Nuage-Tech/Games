@@ -25,6 +25,36 @@
   .go{display:inline-block;margin-top:10px;background:var(--acc);color:#222;font-weight:700;padding:8px 22px;border-radius:999px}
   .ico{position:absolute;top:0;left:0;right:0;height:240px;display:flex;align-items:center;justify-content:center;font-size:7rem;transition:transform .3s}
   .game.emo:hover .ico{transform:scale(1.15) rotate(-6deg)}
+  .game.emo svg{position:absolute;inset:0;width:100%;height:100%}
+  .crown{animation:crown 3s infinite}
+  @keyframes crown{0%,28%{transform:translate(90px,128px)}33%,61%{transform:translate(200px,128px)}66%,95%{transform:translate(310px,128px)}100%{transform:translate(90px,128px)}}
+  .qm{animation:blink 1.5s infinite}@keyframes blink{50%{opacity:.35}}
+  .odd{transform-box:fill-box;transform-origin:50% 100%;animation:wob .8s ease-in-out infinite}
+  @keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .lens{animation:lens 4s ease-in-out infinite}
+  @keyframes lens{0%,100%{transform:translate(70px,150px)}25%{transform:translate(150px,150px)}50%{transform:translate(230px,150px)}75%{transform:translate(310px,150px)}}
+  .shake{transform-box:fill-box;transform-origin:50% 50%;animation:shk .4s infinite}
+  @keyframes shk{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(-3px,2px) scale(1.03)}75%{transform:translate(3px,-2px) scale(.98)}}
+  .spark{transform-box:fill-box;transform-origin:50% 50%;animation:spk .35s infinite alternate}
+  @keyframes spk{from{transform:scale(.7) rotate(0)}to{transform:scale(1.25) rotate(25deg)}}
+  .tk{animation:blink .5s infinite}
+  .card{transform-box:fill-box;transform-origin:50% 50%;animation:cw 3s ease-in-out infinite}
+  @keyframes cw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .ban{transform-box:fill-box;transform-origin:50% 50%;animation:bn 1s ease-in-out infinite}
+  @keyframes bn{50%{transform:scale(1.18)}}
+  .hand{transform-origin:200px 142px;animation:spin 10s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .up{animation:upd 1.4s infinite}.dn{animation:upd 1.4s infinite reverse}
+  @keyframes upd{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(10px);opacity:.3}}
+  .cardb{transform-box:fill-box;transform-origin:50% 50%;animation:flip 3s ease-in-out infinite}
+  @keyframes flip{0%,40%{transform:scaleX(1)}50%{transform:scaleX(.05)}60%,100%{transform:scaleX(1)}}
+  .n1,.n2,.n3,.n4{transform-box:fill-box;transform-origin:50% 50%;animation:nd 4s infinite}
+  .n2{animation-delay:1s}.n3{animation-delay:2s}.n4{animation-delay:3s}
+  @keyframes nd{0%,20%{transform:scale(1.3);filter:brightness(1.4)}30%,100%{transform:scale(1);filter:none}}
+  .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bobk 2.4s ease-in-out infinite}
+  @keyframes bobk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .phone{transform-box:fill-box;transform-origin:50% 50%;animation:ph 1.2s ease-in-out infinite}
+  @keyframes ph{50%{transform:scale(1.08)}}
   /* animations */
   .hg{transform-box:fill-box;transform-origin:50% 100%}
   .hg.pop{animation:pop .35s ease-out}
@@ -85,35 +115,35 @@
 
     <!-- Nouveaux jeux -->
     <a class="game emo" style="background:linear-gradient(160deg,#6d4cc9,#241a4d)" href="quidenous.html" aria-label="Jouer à Qui de nous ?">
-      <div class="ico">🫵</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(90 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#7c5cff"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(200 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff5d8f"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(310 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="crown"><path d="M-22 0 L-22 -26 L-10 -12 L0 -32 L10 -12 L22 -26 L22 0Z" fill="#ffb703" stroke="#fff3c4" stroke-width="2"/></g><text class="qm" x="200" y="60" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="system-ui">Qui ?</text></svg>
       <div class="label"><b>Qui de nous ?</b><span>Chacun désigne la personne qui correspond le mieux</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#a8325f,#2a0f20)" href="intrus.html" aria-label="Jouer à L'Intrus">
-      <div class="ico">🕵️</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(80 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(160 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="odd"><g transform="translate(240 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff4d6d"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g></g><g transform="translate(320 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="lens"><circle r="34" fill="rgba(255,255,255,.18)" stroke="#ffe08a" stroke-width="7"/><path d="M24 24 L52 52" stroke="#ffe08a" stroke-width="9" stroke-linecap="round"/></g></svg>
       <div class="label"><b>L'Intrus</b><span>Un seul ne connaît pas le mot… démasque-le</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#c2461f,#2b100a)" href="bombe.html" aria-label="Jouer à La Bombe">
-      <div class="ico">💣</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="shake"><circle cx="190" cy="165" r="78" fill="#222" stroke="#555" stroke-width="4"/><ellipse cx="162" cy="135" rx="20" ry="12" fill="#777" opacity=".6"/><rect x="176" y="72" width="28" height="22" rx="5" fill="#888"/><path d="M196 72 Q230 40 262 58" stroke="#c9a15a" stroke-width="6" fill="none"/><g class="spark"><circle cx="266" cy="58" r="11" fill="#ffb703"/><circle cx="266" cy="58" r="5" fill="#fff"/><path d="M266 36V28M288 58H296M282 42L288 36M250 42L244 36" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></g><text x="190" y="190" text-anchor="middle" font-size="64" font-weight="900" fill="#ff5d4d" font-family="system-ui" class="tk">!</text></g></svg>
       <div class="label"><b>La Bombe</b><span>Une réponse avant que ça explose</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#b02a2a,#2a0d0d)" href="motinterdit.html" aria-label="Jouer à Mot interdit">
-      <div class="ico">🚫</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="card"><rect x="110" y="40" width="180" height="200" rx="18" fill="#fff"/><text x="200" y="90" text-anchor="middle" font-size="30" font-weight="800" fill="#222" font-family="system-ui">PIZZA</text><g fill="#c0392b" font-family="system-ui" font-size="18" font-weight="700" text-anchor="middle"><text x="200" y="130">fromage</text><text x="200" y="160">tomate</text><text x="200" y="190">four</text><text x="200" y="220">Italie</text></g></g><g class="ban"><circle cx="290" cy="70" r="46" fill="rgba(255,255,255,.12)" stroke="#ff3b3b" stroke-width="12"/><path d="M257 103 L323 37" stroke="#ff3b3b" stroke-width="12" stroke-linecap="round"/></g></svg>
       <div class="label"><b>Mot interdit</b><span>Fais deviner sans les mots interdits, en 30 s</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#12896f,#0a2622)" href="10secondes.html" aria-label="Jouer à 10 secondes chrono">
-      <div class="ico">⏱️</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect x="184" y="28" width="32" height="18" rx="5" fill="#d9c27a"/><circle cx="200" cy="142" r="92" fill="#f4f1ff" stroke="#2dd4a7" stroke-width="12"/><g stroke="#333" stroke-width="5" stroke-linecap="round"><path d="M200 66V80M200 204V218M124 142H138M262 142H276"/></g><path class="arc" d="M200 142 L200 142" /><g class="hand"><path d="M200 142 L200 82" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></g><circle cx="200" cy="142" r="9" fill="#333"/><text x="200" y="196" text-anchor="middle" font-size="24" font-weight="900" fill="#333" font-family="system-ui">10 s</text></svg>
       <div class="label"><b>10 secondes chrono</b><span>Cite un max d'éléments d'une catégorie</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#2f6fe0,#0e1a3a)" href="plusoumoins.html" aria-label="Jouer à Plus ou moins ?">
-      <div class="ico">📈</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(60 90)"><rect width="110" height="130" rx="16" fill="#2f6fe0"/><text x="55" y="78" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" font-family="system-ui">68</text></g><g class="cardb"><g transform="translate(230 90)"><rect width="110" height="130" rx="16" fill="#e0527a"/><text class="qq" x="55" y="80" text-anchor="middle" font-size="52" font-weight="900" fill="#fff" font-family="system-ui">?</text></g></g><g class="up"><path d="M200 70 L225 40 L175 40Z" fill="#4ade80" transform="translate(0 -4)"/></g><g class="dn"><path d="M200 240 L225 270 L175 270Z" fill="#fb7185"/></g></svg>
       <div class="label"><b>Plus ou moins ?</b><span>Plus grand ou plus petit ? Enchaîne sans erreur</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#c9961f,#2c2208)" href="lelien.html" aria-label="Jouer à Le lien">
-      <div class="ico">🔗</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g stroke="#ffe08a" stroke-width="4" opacity=".6"><path d="M200 140L90 70M200 140L310 70M200 140L90 210M200 140L310 210"/></g><circle cx="200" cy="140" r="38" fill="#ffb703"/><text x="200" y="152" text-anchor="middle" font-size="34" font-weight="900" fill="#222" font-family="system-ui">?</text><circle class="n1" cx="90" cy="70" r="30" fill="#7c5cff"/><circle class="n2" cx="310" cy="70" r="30" fill="#ff5d8f"/><circle class="n3" cx="310" cy="210" r="30" fill="#3cb6f0"/><circle class="n4" cx="90" cy="210" r="30" fill="#2dd4a7"/><g fill="#fff" font-family="system-ui" font-size="26" font-weight="800" text-anchor="middle"><text x="90" y="79">1</text><text x="310" y="79">2</text><text x="310" y="219">3</text><text x="90" y="219">4</text></g></svg>
       <div class="label"><b>Le lien</b><span>Trouve le point commun entre 4 indices</span><br><span class="go">Jouer</span></div>
     </a>
     <a class="game emo" style="background:linear-gradient(160deg,#5b3fd0,#150f34)" href="personnagemystere.html" aria-label="Jouer à Personnage mystère">
-      <div class="ico">🎭</div>
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="bob"><path d="M124 270 Q130 204 200 198 Q270 204 276 270Z" fill="#4f46e5"/><rect x="186" y="170" width="28" height="36" rx="8" fill="#e2a47c"/><ellipse cx="200" cy="120" rx="52" ry="58" fill="#f6c6a0"/><path d="M148 100 Q150 56 200 52 Q250 56 252 100 Q230 74 200 76 Q170 74 148 100Z" fill="#3a2a1f"/><g class="phone"><rect x="166" y="64" width="68" height="48" rx="8" fill="#111" stroke="#ffe08a" stroke-width="3"/><text x="200" y="100" text-anchor="middle" font-size="32" font-weight="900" fill="#ffe08a" font-family="system-ui">?</text></g><circle cx="180" cy="134" r="4" fill="#2b1b12"/><circle cx="220" cy="134" r="4" fill="#2b1b12"/><path d="M182 160 Q200 172 218 160" stroke="#b5483a" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>
       <div class="label"><b>Personnage mystère</b><span>Téléphone sur le front, devine par oui/non</span><br><span class="go">Jouer</span></div>
     </a>
   </div>

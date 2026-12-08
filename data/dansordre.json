@@ -1,0 +1,33 @@
+{
+  "schema": "nuage-games/order@1",
+  "game": "dansordre",
+  "title": "Dans l'ordre",
+  "items": [
+    {"id": "dansordre-001", "title": "Monuments", "order": "du plus petit au plus haut", "unit": "m", "items": [
+      {"name": "Statue de la Liberté (sans piédestal)", "value": 46}, {"name": "Tours de Notre-Dame de Paris", "value": 69}, {"name": "Big Ben (tour Elizabeth)", "value": 96}, {"name": "Tour Eiffel", "value": 330}, {"name": "Burj Khalifa", "value": 828}]},
+    {"id": "dansordre-002", "title": "Planètes", "order": "de la plus proche à la plus lointaine du Soleil", "unit": "millions de km du Soleil", "items": [
+      {"name": "Mercure", "value": 58}, {"name": "Terre", "value": 150}, {"name": "Mars", "value": 228}, {"name": "Jupiter", "value": 778}, {"name": "Neptune", "value": 4495}]},
+    {"id": "dansordre-003", "title": "Vitesses", "order": "du plus lent au plus rapide (vitesse maximale, environ)", "unit": "km/h", "items": [
+      {"name": "Escargot", "value": 0.05}, {"name": "Sprinteur humain", "value": 44}, {"name": "Cheval au galop", "value": 70}, {"name": "Guépard", "value": 110}, {"name": "Faucon pèlerin en piqué", "value": 320}]},
+    {"id": "dansordre-004", "title": "Animaux", "order": "du plus léger au plus lourd (adulte, environ)", "unit": "kg", "items": [
+      {"name": "Chat", "value": 4}, {"name": "Labrador", "value": 30}, {"name": "Lion", "value": 190}, {"name": "Girafe", "value": 1200}, {"name": "Éléphant d'Afrique", "value": 6000}]},
+    {"id": "dansordre-005", "title": "Inventions", "order": "de la plus ancienne à la plus récente", "format": "year", "unit": "", "items": [
+      {"name": "Imprimerie de Gutenberg", "value": 1450}, {"name": "Machine à vapeur de Watt", "value": 1769}, {"name": "Téléphone", "value": 1876}, {"name": "Premier vol des frères Wright", "value": 1903}, {"name": "Web", "value": 1991}]},
+    {"id": "dansordre-006", "title": "Fleuves", "order": "du plus court au plus long", "unit": "km", "items": [
+      {"name": "Seine", "value": 777}, {"name": "Loire", "value": 1006}, {"name": "Rhin", "value": 1230}, {"name": "Danube", "value": 2850}, {"name": "Nil", "value": 6650}]},
+    {"id": "dansordre-007", "title": "Montagnes", "order": "de la plus basse à la plus haute", "unit": "m", "items": [
+      {"name": "Puy de Dôme", "value": 1465}, {"name": "Mont Ventoux", "value": 1912}, {"name": "Mont Blanc", "value": 4806}, {"name": "Kilimandjaro", "value": 5895}, {"name": "Everest", "value": 8849}]},
+    {"id": "dansordre-008", "title": "Villes de France", "order": "de la moins peuplée à la plus peuplée (environ)", "unit": "milliers d'habitants", "items": [
+      {"name": "Strasbourg", "value": 290}, {"name": "Nice", "value": 340}, {"name": "Lyon", "value": 520}, {"name": "Marseille", "value": 870}, {"name": "Paris", "value": 2100}]},
+    {"id": "dansordre-009", "title": "Aliments", "order": "du moins calorique au plus calorique (pour 100 g, environ)", "unit": "kcal", "items": [
+      {"name": "Concombre", "value": 15}, {"name": "Pomme", "value": 52}, {"name": "Riz cuit", "value": 130}, {"name": "Pain", "value": 265}, {"name": "Beurre", "value": 745}]},
+    {"id": "dansordre-010", "title": "Pays", "order": "du plus petit au plus grand (superficie)", "unit": "milliers de km²", "items": [
+      {"name": "Luxembourg", "value": 2.6}, {"name": "Belgique", "value": 30.5}, {"name": "Allemagne", "value": 357}, {"name": "France métropolitaine", "value": 551}, {"name": "Canada", "value": 9985}]},
+    {"id": "dansordre-011", "title": "Durées de vie", "order": "de la plus courte à la plus longue (environ)", "unit": "ans", "items": [
+      {"name": "Hamster", "value": 2.5}, {"name": "Chien", "value": 12}, {"name": "Cheval", "value": 28}, {"name": "Éléphant", "value": 65}, {"name": "Tortue géante des Galápagos", "value": 150}]},
+    {"id": "dansordre-012", "title": "Océans", "order": "du plus petit au plus grand", "unit": "millions de km²", "items": [
+      {"name": "océan Arctique", "value": 14}, {"name": "océan Austral", "value": 20}, {"name": "océan Indien", "value": 70}, {"name": "océan Atlantique", "value": 85}, {"name": "océan Pacifique", "value": 165}]},
+    {"id": "dansordre-013", "title": "Planètes", "order": "de la plus petite à la plus grande (diamètre)", "unit": "km", "items": [
+      {"name": "Mercure", "value": 4879}, {"name": "Mars", "value": 6779}, {"name": "Terre", "value": 12742}, {"name": "Neptune", "value": 49244}, {"name": "Jupiter", "value": 139820}]}
+  ]
+}

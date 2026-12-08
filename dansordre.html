@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dans l'ordre</title>
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/dansordre/dansordre.css">
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>↕️ DANS L'ORDRE</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui joue ? (1 à 6 joueurs)</h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
+    <button id="start" disabled>Jouer</button>
+  </section>
+
+  <section id="pass" class="card hide">
+    <h2 id="pname"></h2>
+    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <button id="ready">👁️ Je suis prêt</button>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="card">
+      <div class="theme" id="theme"></div>
+      <div class="crit" id="crit"></div>
+      <div class="time" id="time" aria-hidden="true"></div>
+    </div>
+    <ol id="list"></ol>
+    <button id="ok">✅ Valider mon classement</button>
+  </section>
+
+  <section id="reveal" class="card hide">
+    <h2>Le bon ordre</h2>
+    <ol id="good"></ol>
+    <div id="rows"></div>
+    <button id="next">Manche suivante →</button>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2>🏆 Résultat final</h2>
+    <div id="rank"></div>
+    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/dansordre/dansordre.js"></script>
+</body>
+</html>

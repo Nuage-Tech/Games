@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À la louche</title>
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/alouche/alouche.css">
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>🥄 À LA LOUCHE</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui joue ? (2 à 6 joueurs)</h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
+    <button id="start" disabled>Jouer</button>
+  </section>
+
+  <section id="pass" class="card hide">
+    <h2 id="pname"></h2>
+    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <button id="ready">👁️ Je suis prêt</button>
+  </section>
+
+  <section id="guess" class="hide">
+    <div class="card"><div class="q" id="q"></div></div>
+    <div class="card">
+      <div class="val"><b id="v"></b> <span id="u"></span></div>
+      <div class="slide">
+        <button class="alt step" id="minus" aria-label="Diminuer">−</button>
+        <input type="range" id="rng" aria-labelledby="q">
+        <button class="alt step" id="plus" aria-label="Augmenter">+</button>
+      </div>
+      <div class="bounds"><span id="lo"></span><span id="hi"></span></div>
+    </div>
+    <button id="ok">✅ Valider ma réponse</button>
+  </section>
+
+  <section id="reveal" class="card hide">
+    <div class="note">La réponse était</div>
+    <div class="big" id="ans"></div>
+    <p class="note" id="expl"></p>
+    <div id="rows"></div>
+    <button id="next">Question suivante →</button>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2>🏆 Résultat final</h2>
+    <div id="rank"></div>
+    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/alouche/alouche.js"></script>
+</body>
+</html>

@@ -70,6 +70,32 @@ Obligatoires par thème : `key` (unique), `title`, `question`, `unit`, au moins 
 Obligatoires : `id`, `category` (parmi `categories`), `name`, `aliases` (liste, éventuellement vide), et au moins une source de photo : `wikipedia` (titre de page Wikipédia EN) ou `commons` (fichier Wikimedia Commons, commençant par `File:`).
 Si un jour les photos sont stockées dans le dépôt, le champ facultatif `image` (chemin relatif à la racine, fichier existant) est déjà contrôlé par le validateur.
 
+## `estimate@1` — estimations chiffrées (implémenté : alouche, « À la louche »)
+
+```json
+{ "schema": "nuage-games/estimate@1", "game": "alouche", "items": [
+  { "id": "alouche-001", "question": "Quelle est la hauteur de la tour Eiffel ?", "unit": "m",
+    "min": 100, "max": 600, "step": 5, "answer": 330, "note": "Environ 330 m avec les antennes." } ] }
+```
+Obligatoires : `id`, `question`, `unit`, `min` < `max`, `step` > 0, `answer` dans [`min` ; `max`] ; `note` facultative.
+
+## `order@1` — classements (implémenté : dansordre, « Dans l'ordre »)
+
+```json
+{ "schema": "nuage-games/order@1", "game": "dansordre", "items": [
+  { "id": "dansordre-001", "title": "Fleuves", "order": "du plus court au plus long", "unit": "km",
+    "items": [ { "name": "Seine", "value": 777 }, "… 5 éléments au total" ] } ] }
+```
+Obligatoires : `id`, `title`, `order` (consigne affichée), exactement 5 `items` avec `name` unique et `value` numérique, toutes les valeurs différentes. `unit` peut être vide ; `"format": "year"` affiche la valeur comme une année (sans séparateur de milliers).
+
+## `timeline@1` — événements datés (implémenté : frise, « La Frise express »)
+
+```json
+{ "schema": "nuage-games/timeline@1", "game": "frise", "items": [
+  { "id": "frise-001", "text": "Prise de la Bastille", "year": 1789, "explanation": "Le 14 juillet 1789 débute la Révolution française." } ] }
+```
+Obligatoires : `id`, `text`, `explanation`, `year` (entier ; négatif = avant J.-C., unique dans le fichier). Le jeu tire 4 événements dont les dates sont espacées d'au moins 10 ans. Les dates sont des repères courants ; aucune source par événement n'est enregistrée.
+
 ## Contrôle
 
 ```powershell

@@ -36,7 +36,7 @@ try {
 
   Write-Host "`n[2] Jeux migrés (page + CSS + JS + données JSON)"
   # jeu = nombre d'éléments attendus dans data/<jeu>.json (liste "questions" pour pref, "items" pour les autres)
-  $migrated = [ordered]@{ pref=100; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=63; quiz=360; cheveux=100 }
+  $migrated = [ordered]@{ pref=100; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=63; quiz=360; cheveux=100; alouche=18; dansordre=13; frise=47 }
   foreach($g in $migrated.Keys){
     Write-Host "  -- $g"
     $p = Get-Http "$g.html"

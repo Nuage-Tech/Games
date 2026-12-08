@@ -179,13 +179,19 @@ Le validateur contrÃ´le les clÃ©s de thÃ¨me, les ids, les noms, les valeurs numÃ
 
 Chaque lot : branche dÃ©diÃ©e, empreinte visuelle avant/aprÃ¨s, `tools\test-site.ps1` et `tools\validate-data.ps1` au vert, aucune URL cassÃ©e.
 
-## Fonctions communes ajoutées (amélioration Top 10)
+## Nouveaux jeux (alouche, dansordre, frise)
 
-`shared/js/common.js` fournit désormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :
+Trois jeux issus des propositions de l'audit suivent la mÃªme architecture que les autres : coquille `<jeu>.html` (`alouche.html`, `dansordre.html`, `frise.html`), `games/<jeu>/<jeu>.css|js`, donnÃ©es dans `data/<jeu>.json`
+(schÃ©mas `estimate@1`, `order@1`, `timeline@1`, voir `docs/data-schema.md`), `base.css` et `common.js` partagÃ©s (saisie des joueurs, panneau Â« Aide et rÃ©glages Â»), mise en page compacte en paysage, carte animÃ©e sur `index.html`.
+Le validateur (`tools/validate-data.ps1`) et les tests (`tools/test-site.ps1`) les couvrent.
 
-- `NuageGames.panel({rules, options, onChange})` : bouton « ? » flottant ouvrant « Aide et réglages » (règles du jeu, réglages propres au jeu, son et vibration, grands caractères). Les réglages sont enregistrés dans `localStorage` (clés `ng.*`) ; `NuageGames.opt(id, défaut)` lit un réglage de jeu.
-- `NuageGames.signal(texte)` : signal de fin de chrono (bandeau, annonce pour lecteur d'écran, bips, vibration) ; `NuageGames.beep`, `NuageGames.announce`, `NuageGames.soundOn`.
-- `NuageGames.keepAwake(true|false)` : empêche la mise en veille pendant une manche (Wake Lock, repli silencieux).
-- `playerSetup` rend les pastilles de joueurs accessibles au clavier et étiquette le champ « Prénom ».
+## Fonctions communes ajoutÃ©es (amÃ©lioration Top 10)
 
-`shared/css/base.css` contient la mise en page compacte pour smartphone en paysage (hauteur = 520 px) ; chaque jeu complète avec son propre bloc `@media` en fin de fichier CSS.
+`shared/js/common.js` fournit dÃ©sormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :
+
+- `NuageGames.panel({rules, options, onChange})` : bouton Â« ? Â» flottant ouvrant Â« Aide et rÃ©glages Â» (rÃ¨gles du jeu, rÃ©glages propres au jeu, son et vibration, grands caractÃ¨res). Les rÃ©glages sont enregistrÃ©s dans `localStorage` (clÃ©s `ng.*`) ; `NuageGames.opt(id, dÃ©faut)` lit un rÃ©glage de jeu.
+- `NuageGames.signal(texte)` : signal de fin de chrono (bandeau, annonce pour lecteur d'Ã©cran, bips, vibration) ; `NuageGames.beep`, `NuageGames.announce`, `NuageGames.soundOn`.
+- `NuageGames.keepAwake(true|false)` : empÃªche la mise en veille pendant une manche (Wake Lock, repli silencieux).
+- `playerSetup` rend les pastilles de joueurs accessibles au clavier et Ã©tiquette le champ Â« PrÃ©nom Â».
+
+`shared/css/base.css` contient la mise en page compacte pour smartphone en paysage (hauteur = 520 px) ; chaque jeu complÃ¨te avec son propre bloc `@media` en fin de fichier CSS.

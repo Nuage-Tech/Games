@@ -36,6 +36,9 @@ $schemas = @{
   'words' = @{ list='items';     required=@('id','text') }
   'people'= @{ list='items';     required=@('id','category','name'); categories=$true }
   'values'= @{ list='themes';    required=@('key','title','question','unit') }
+  'estimate'= @{ list='items';   required=@('id','question','unit') }
+  'order'   = @{ list='items';   required=@('id','title','order') }
+  'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
 $gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target') }
@@ -80,7 +83,7 @@ foreach($file in $files){
   if($null -eq $items -or @($items).Count -eq 0){ Err $f "liste '$($sch.list)' absente ou vide"; continue }
   $cats = @(); if($sch.categories){ $cats = @($doc.categories); if(-not $cats.Count){ Err $f "liste 'categories' absente" } }
   $maxLevel = 10; if($doc.levels){ $maxLevel = [int]$doc.levels }
-  $ids = @{}; $texts = @{}; $n = 0; $subjects = @{}
+  $ids = @{}; $texts = @{}; $n = 0; $subjects = @{}; $years = @{}
   if($type -eq 'quiz'){
     # categoryDefs : une définition (id, name, icon, color) par catégorie déclarée
     $defIds = @($doc.categoryDefs | % { $_.id })
@@ -127,7 +130,32 @@ foreach($file in $files){
       if($it.commons -and $it.commons -notmatch '^File:'){ Err $f "$where 'commons' doit commencer par 'File:'" }
       if($null -eq $it.aliases){ Err $f "$where champ 'aliases' absent (liste, éventuellement vide)" }
     }
-    foreach($res in 'image','sound','icon'){
+    if($type -eq 'estimate'){
+      # À la louche : bornes du curseur cohérentes et réponse dans l'intervalle
+      $nums = $true; foreach($k in 'min','max','step','answer'){ if(-not ($it.$k -is [int] -or $it.$k -is [long] -or $it.$k -is [double] -or $it.$k -is [decimal])){ Err $f "$where champ numérique manquant ou invalide : '$k'"; $nums=$false } }
+      if($nums){
+        if($it.min -ge $it.max){ Err $f "$where 'min' doit être inférieur à 'max'" }
+        if($it.step -le 0){ Err $f "$where 'step' doit être positif" }
+        if($it.answer -lt $it.min -or $it.answer -gt $it.max){ Err $f "$where la réponse ($($it.answer)) est hors de l'intervalle [$($it.min) ; $($it.max)]" }
+      }
+    }
+    if($type -eq 'order'){
+      # Dans l'ordre : exactement 5 éléments nommés, valeurs numériques toutes différentes
+      $oi = @($it.items)
+      if($oi.Count -ne 5){ Err $f "$where 'items' doit contenir 5 éléments (trouvé : $($oi.Count))" }
+      $vals=@{}; $nms=@{}
+      foreach($o in $oi){
+        if(-not (IsText $o.name)){ Err $f "$where élément sans nom" }
+        elseif($nms.ContainsKey((Norm $o.name))){ Err $f "$where nom en double : $($o.name)" } else { $nms[(Norm $o.name)]=1 }
+        if(-not ($o.value -is [int] -or $o.value -is [long] -or $o.value -is [double] -or $o.value -is [decimal])){ Err $f "$where valeur invalide pour '$($o.name)'" }
+        elseif($vals.ContainsKey([string]$o.value)){ Err $f "$where deux éléments ont la même valeur ($($o.value)) : classement ambigu" } else { $vals[[string]$o.value]=1 }
+      }
+    }
+    if($type -eq 'timeline'){
+      # La Frise express : année entière, unique dans le fichier
+      if(-not ($it.year -is [int] -or $it.year -is [long])){ Err $f "$where 'year' doit être un entier" }
+      elseif($years.ContainsKey([string]$it.year)){ Err $f "$where année en double : $($it.year)" } else { $years[[string]$it.year]=1 }
+    }    foreach($res in 'image','sound','icon'){
       $p = $it.$res
       if(IsText $p){ if(-not (Test-Path (Join-Path $Root $p) -PathType Leaf)){ Err $f "$where ressource inexistante ($res) : $p" } }
     }
@@ -141,6 +169,9 @@ foreach($file in $files){
     elseif($type -eq 'words' -and (IsText $it.text)){ $key = Norm $it.text }
     elseif($type -eq 'words' -and (IsText $it.title)){ $key = Norm $it.title }
     elseif($type -eq 'people' -and (IsText $it.name)){ $key = Norm $it.name }
+    elseif($type -eq 'estimate' -and (IsText $it.question)){ $key = Norm $it.question }
+    elseif($type -eq 'order' -and (IsText $it.title)){ $key = (Norm $it.title)+'|'+(Norm $it.order) }
+    elseif($type -eq 'timeline' -and (IsText $it.text)){ $key = Norm $it.text }
     if($key){
       if($texts.ContainsKey($key)){ $m = "$where doublon de contenu avec $($texts[$key])"; if($Strict){ Err $f $m } else { Warn $f $m } }
       else { $texts[$key] = $id }

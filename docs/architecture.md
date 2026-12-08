@@ -179,6 +179,21 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 
 Chaque lot : branche dédiée, empreinte visuelle avant/après, `tools\test-site.ps1` et `tools\validate-data.ps1` au vert, aucune URL cassée.
 
+## Nouveaux jeux (alouche, dansordre, frise)
+
+Trois jeux issus des propositions de l'audit suivent la même architecture que les autres : coquille `<jeu>.html` (`alouche.html`, `dansordre.html`, `frise.html`), `games/<jeu>/<jeu>.css|js`, données dans `data/<jeu>.json`
+(schémas `estimate@1`, `order@1`, `timeline@1`, voir `docs/data-schema.md`), `base.css` et `common.js` partagés (saisie des joueurs, panneau « Aide et réglages »), mise en page compacte en paysage, carte animée sur `index.html`.
+Le validateur (`tools/validate-data.ps1`) et les tests (`tools/test-site.ps1`) les couvrent.
+
+## Fonctions communes ajoutées (amélioration Top 10)
+
+`shared/js/common.js` fournit désormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :
+
+- `NuageGames.panel({rules, options, onChange})` : bouton « ? » flottant ouvrant « Aide et réglages » (règles du jeu, réglages propres au jeu, son et vibration, grands caractères). Les réglages sont enregistrés dans `localStorage` (clés `ng.*`) ; `NuageGames.opt(id, défaut)` lit un réglage de jeu.
+- `NuageGames.signal(texte)` : signal de fin de chrono (bandeau, annonce pour lecteur d'écran, bips, vibration) ; `NuageGames.beep`, `NuageGames.announce`, `NuageGames.soundOn`.
+- `NuageGames.keepAwake(true|false)` : empêche la mise en veille pendant une manche (Wake Lock, repli silencieux).
+- `playerSetup` rend les pastilles de joueurs accessibles au clavier et étiquette le champ « Prénom ».
+
 ## Fonctions communes ajoutées (amélioration Top 10)
 
 `shared/js/common.js` fournit désormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :

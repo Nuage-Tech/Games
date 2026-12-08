@@ -1,0 +1,61 @@
+let Q = [];  /* chargé depuis data/alouche.json */
+let P=[],order=[],qi=0,pi=0,guesses=[],scores={},cur,ROUNDS=5;
+const $=id=>document.getElementById(id);
+const show=id=>["setup","pass","guess","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+const esc=NuageGames.esc;
+const fmt=(v,step)=>v.toLocaleString("fr-FR",{maximumFractionDigits:step<1?1:0});
+NuageGames.playerSetup({players:P,min:2,max:6,onAdd:p=>scores[p]=0});
+
+function newGame(){
+  ROUNDS=Math.min(NuageGames.opt("rounds",5),Q.length);
+  P.forEach(p=>scores[p]=0);
+  order=NuageGames.shuffle(Q.map((_,i)=>i)).slice(0,ROUNDS);
+  qi=0;question();
+}
+function question(){
+  cur=Q[order[qi]];pi=0;guesses=[];
+  $("info").textContent="Question "+(qi+1)+"/"+ROUNDS;
+  turn();
+}
+function turn(){$("pname").textContent=P[pi];show("pass")}
+function setVal(v){
+  const r=$("rng");v=Math.min(+r.max,Math.max(+r.min,v));
+  r.value=v;$("v").textContent=fmt(+r.value,cur.step);
+}
+$("ready").onclick=()=>{
+  $("q").textContent=cur.question;$("u").textContent=cur.unit;
+  const r=$("rng");r.min=cur.min;r.max=cur.max;r.step=cur.step;
+  $("lo").textContent=fmt(cur.min,cur.step);$("hi").textContent=fmt(cur.max,cur.step);
+  show("guess");setVal(Math.round((cur.min+cur.max)/2/cur.step)*cur.step);
+  NuageGames.announce(cur.question);
+};
+$("rng").oninput=()=>setVal(+$("rng").value);
+$("minus").onclick=()=>setVal(+$("rng").value-cur.step);
+$("plus").onclick=()=>setVal(+$("rng").value+cur.step);
+$("ok").onclick=()=>{guesses.push(+$("rng").value);pi++;if(pi<P.length)turn();else reveal()};
+
+function reveal(){
+  const gaps=guesses.map(g=>Math.abs(g-cur.answer)),best=Math.min.apply(null,gaps);
+  $("ans").textContent=fmt(cur.answer,cur.step)+" "+cur.unit;$("expl").textContent=cur.note||"";
+  $("rows").innerHTML=P.map((p,i)=>{
+    const w=gaps[i]===best;if(w)scores[p]++;
+    return `<div class="r ${w?'win':''}"><span>${w?'👑 ':''}${esc(p)}<small>a répondu ${fmt(guesses[i],cur.step)}</small></span><span>écart ${fmt(gaps[i],cur.step)}</span></div>`;
+  }).join("");
+  $("next").textContent=qi+1<ROUNDS?"Question suivante →":"Voir le résultat final";
+  show("reveal");
+  NuageGames.announce("La réponse était "+$("ans").textContent);
+}
+$("next").onclick=()=>{qi++;if(qi<ROUNDS)question();else finish()};
+function finish(){
+  const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
+  $("rank").innerHTML=rk.map(p=>`<div class="rk ${scores[p]===top?'first':''}"><span>${scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
+  $("info").textContent="";show("end");
+}
+$("start").onclick=newGame;$("again").onclick=newGame;
+$("menu").onclick=()=>{show("setup");$("info").textContent=""};
+
+NuageGames.panel({
+  rules:'Une question chiffrée s’affiche. Chacun, à tour de rôle et en secret, règle le curseur sur son estimation puis valide. La réponse est révélée : le plus proche gagne un point (égalité : le point est partagé). Pas besoin de culture générale, juste du bon sens !',
+  options:[{id:'rounds',label:'Nombre de questions',def:5,choices:[[3,'3 questions'],[5,'5 questions'],[8,'8 questions']]}]
+});
+NuageGames.boot('data/alouche.json', function(d){ Q = d.items.map(function(i){return {question:i.question,unit:i.unit,min:i.min,max:i.max,step:i.step,answer:i.answer,note:i.note}}); });

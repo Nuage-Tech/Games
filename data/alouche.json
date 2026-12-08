@@ -1,0 +1,25 @@
+{
+  "schema": "nuage-games/estimate@1",
+  "game": "alouche",
+  "title": "À la louche",
+  "items": [
+    {"id": "alouche-001", "question": "Quelle est la hauteur de la tour Eiffel, antennes comprises ?", "unit": "m", "min": 100, "max": 600, "step": 5, "answer": 330, "note": "Environ 330 m avec les antennes."},
+    {"id": "alouche-002", "question": "Combien d'os compte le squelette d'un adulte ?", "unit": "os", "min": 50, "max": 500, "step": 2, "answer": 206, "note": "Un adulte a 206 os (un bébé en a davantage, qui se soudent en grandissant)."},
+    {"id": "alouche-003", "question": "Combien de pays compte l'Union européenne ?", "unit": "pays", "min": 10, "max": 50, "step": 1, "answer": 27, "note": "27 pays depuis le départ du Royaume-Uni en 2020."},
+    {"id": "alouche-004", "question": "Combien de touches compte un piano standard ?", "unit": "touches", "min": 40, "max": 150, "step": 1, "answer": 88, "note": "52 touches blanches et 36 touches noires."},
+    {"id": "alouche-005", "question": "Combien de dents compte un adulte avec toutes ses dents de sagesse ?", "unit": "dents", "min": 10, "max": 60, "step": 1, "answer": 32, "note": "32 dents, dents de sagesse comprises."},
+    {"id": "alouche-006", "question": "Quelle est l'altitude du mont Blanc ?", "unit": "m", "min": 1000, "max": 9000, "step": 50, "answer": 4806, "note": "Environ 4 806 m : le sommet varie légèrement selon la neige et les mesures."},
+    {"id": "alouche-007", "question": "Combien pèse une baguette tradition, environ ?", "unit": "g", "min": 50, "max": 800, "step": 10, "answer": 250, "note": "Environ 250 g (entre 250 et 280 g selon les boulangeries)."},
+    {"id": "alouche-008", "question": "Combien de marches faut-il monter pour atteindre le sommet de la tour Eiffel ?", "unit": "marches", "min": 200, "max": 4000, "step": 25, "answer": 1665, "note": "1 665 marches jusqu'au sommet."},
+    {"id": "alouche-009", "question": "Quelle est la longueur habituelle d'un terrain de football professionnel ?", "unit": "m", "min": 50, "max": 200, "step": 1, "answer": 105, "note": "Environ 105 m dans les grands stades (entre 100 et 110 m)."},
+    {"id": "alouche-010", "question": "Quel âge a la Terre, environ ?", "unit": "milliards d'années", "min": 0, "max": 14, "step": 0.1, "answer": 4.5, "note": "Environ 4,5 milliards d'années."},
+    {"id": "alouche-011", "question": "À quelle vitesse voyage la lumière dans le vide ?", "unit": "milliers de km/s", "min": 10, "max": 1000, "step": 5, "answer": 300, "note": "Environ 300 000 km par seconde."},
+    {"id": "alouche-012", "question": "Combien d'États sont membres de l'ONU ?", "unit": "États", "min": 50, "max": 300, "step": 1, "answer": 193, "note": "193 États membres."},
+    {"id": "alouche-013", "question": "Combien d'habitants compte la France, environ ?", "unit": "millions d'habitants", "min": 20, "max": 120, "step": 1, "answer": 68, "note": "Environ 68 millions d'habitants (France entière, début 2024)."},
+    {"id": "alouche-014", "question": "Quelle est la hauteur de la statue de la Liberté, sans son piédestal ?", "unit": "m", "min": 10, "max": 200, "step": 1, "answer": 46, "note": "Environ 46 m du pied à la torche, sans le piédestal."},
+    {"id": "alouche-015", "question": "Combien de pièces compte un jeu d'échecs au départ (les deux camps) ?", "unit": "pièces", "min": 10, "max": 100, "step": 1, "answer": 32, "note": "16 pièces par camp, soit 32."},
+    {"id": "alouche-016", "question": "Combien de petites faces colorées compte un Rubik's Cube 3×3 ?", "unit": "faces", "min": 10, "max": 120, "step": 1, "answer": 54, "note": "6 faces de 9 carrés, soit 54."},
+    {"id": "alouche-017", "question": "Combien de minutes dure un match de rugby, sans les arrêts ?", "unit": "minutes", "min": 20, "max": 150, "step": 1, "answer": 80, "note": "2 mi-temps de 40 minutes."},
+    {"id": "alouche-018", "question": "Quelle distance sépare la Terre de la Lune, en moyenne ?", "unit": "milliers de km", "min": 50, "max": 1000, "step": 5, "answer": 384, "note": "Environ 384 000 km en moyenne."}
+  ]
+}

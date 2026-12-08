@@ -10,3 +10,14 @@
   .big{font-size:3.4rem;font-weight:900}
   .win{color:#4ade80}.lose{color:#ff4d6d}
   .note{opacity:.75}
+
+/* Smartphone en paysage : compteur et bouton +1 côte à côte, tout reste visible */
+@media (orientation:landscape) and (max-height:520px){
+  .cat{margin:2px 0;font-size:1.4rem}
+  .timer{font-size:clamp(2.4rem,20vh,4.5rem)}
+  .big{font-size:2.4rem}
+  #play:not(.hide){display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center}
+  #play .card{grid-column:1;grid-row:1}
+  #play .note{grid-column:1;grid-row:2;margin:0}
+  #tap{grid-column:2;grid-row:1 / span 2;width:min(55vh,200px);height:min(55vh,200px);font-size:2.6rem;margin:0}
+}

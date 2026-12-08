@@ -30,6 +30,7 @@ function guess(more){
 }
 $("more").onclick=()=>guess(true);$("less").onclick=()=>guess(false);
 $("again").onclick=()=>start(th);$("menu").onclick=()=>show("home");
+NuageGames.panel({rules:'Choisis un thème. Pour chaque duel, devine si le second élément a une valeur plus grande ou plus petite que le premier. Chaque bonne réponse prolonge ta série ; ton record est conservé sur cet appareil.'});
 NuageGames.boot('data/plusoumoins.json', function(d){
   d.themes.forEach(function(th){ T[th.key] = { t: th.title, q: th.question, u: th.unit, d: th.items.map(function(i){ return [i.name, i.value]; }) }; });
   $("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}">${T[k].t}</button>`).join("<br>");

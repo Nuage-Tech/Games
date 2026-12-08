@@ -20,4 +20,5 @@ $("show").onclick=()=>{
 };
 $("hidebtn").onclick=()=>{idx++;if(idx<P.length)turn();else{show("talk");$("first").textContent=first;$("step").textContent=""}};
 $("reveal").onclick=()=>{show("end");$("who").textContent=P[intr];$("rw").textContent=word};
+NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot, sauf l\u2019intrus qui ne le connaît pas. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.'});
 NuageGames.boot('data/intrus.json', function(d){ W = d.items.map(function(i){return i.text}) });

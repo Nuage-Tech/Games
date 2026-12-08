@@ -13,15 +13,19 @@ function mark(ok){
 $("ok").onclick=()=>mark(true);$("skip").onclick=()=>mark(false);
 function begin(){
   if(!order.length)order=shuffle(D.map((_,k)=>k));
+  /* iOS 13+ : l'accès à l'inclinaison exige une autorisation, demandée ici (geste de l'utilisateur) */
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){try{DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}}
   log=[];found=0;let c=3;$("cn").textContent=c;show("count");
   const x=setInterval(()=>{c--;if(c>0)$("cn").textContent=c;else{clearInterval(x);run()}},900);
 }
 function run(){
-  t=60;$("t").textContent=t;show("play");show1();
-  clearInterval(timer);timer=setInterval(()=>{t--;$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},1000);
+  const DUR=NuageGames.opt("duree",60);t=DUR;$("t").textContent=t;show("play");show1();NuageGames.keepAwake(true);
+  /* décompte calculé sur l'horloge (Date.now) : exact même si le navigateur ralentit les minuteurs */
+  const end=Date.now()+DUR*1000;
+  clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},200);
 }
-function finish(){$("final").textContent=found+" trouvé"+(found>1?"s":"");
-  $("log").innerHTML=log.map(l=>`<li>${l}</li>`).join("");show("end")}
+function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");$("final").textContent=found+" trouvé"+(found>1?"s":"");
+  $("log").innerHTML=log.map(l=>`<li>${NuageGames.esc(l)}</li>`).join("");show("end")}
 $("go").onclick=begin;$("again").onclick=begin;
 
 /* Bonus : inclinaison du téléphone (bas = trouvé, haut = passer), si disponible */
@@ -32,4 +36,10 @@ window.addEventListener("deviceorientation",e=>{
   if(lock){if(g>60&&g<120)lock=false;return}
   if(g>=120){lock=true;mark(true)}else if(g<=45){lock=true;mark(false)}
 });
+NuageGames.panel({
+  rules:'Le joueur place le téléphone sur son front, écran tourné vers les autres, et pose des questions auxquelles on répond oui ou non. Les autres valident (Trouvé) ou passent. Sur téléphone, incliner vers le bas valide, vers le haut passe (autorisation demandée sur iPhone).',
+  options:[{id:'duree',label:'Durée du tour',def:60,choices:[[45,'45 secondes'],[60,'60 secondes'],[90,'90 secondes']]}],
+  onChange:function(id,v){ $('dur').textContent=v; }
+});
+$('dur').textContent=NuageGames.opt('duree',60);
 NuageGames.boot('data/personnagemystere.json', function(d){ D = d.items.map(function(i){return i.text}).filter(function(x,i,a){return a.indexOf(x)===i}) });

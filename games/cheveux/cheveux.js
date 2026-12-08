@@ -1,6 +1,7 @@
 /* Haircut : logique du jeu. Les personnages viennent de data/cheveux.json (schÃ©ma people@1).
    Les photos sont rÃ©cupÃ©rÃ©es via les API WikipÃ©dia / Wikimedia Commons, et le dÃ©tecteur de visage
    (face-api) est chargÃ© depuis jsDelivr : voir docs/architecture.md. */
+NuageGames.panel({rules:'Des photos de personnes célèbres apparaissent avec le visage masqué : devine qui se cache derrière la coupe de cheveux, puis saisis le nom. Les photos viennent de Wikipédia (connexion Internet nécessaire).'});
 NuageGames.boot('data/cheveux.json', function (D) {
 /* [catÃ©gorie, nom affichÃ©, titre WikipÃ©dia (EN) ou null, alias acceptÃ©s, fichier Wikimedia Commons ou null] */
 const PEOPLE = D.items.map(function(p){ return [p.category, p.name, p.wikipedia, p.aliases, p.commons]; });

@@ -3,7 +3,9 @@
   html,body{height:100%;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;overflow:hidden}
   body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#2a2f6b 0%,#14173a 55%,#0a0b1f 100%)}
   header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-weight:800;letter-spacing:1px}
-  header small{opacity:.7;font-weight:500}
+  header small{opacity:.7;font-weight:500;font-size:.875rem}
+  header a{color:#ffb703;text-decoration:none;font-weight:600;display:inline-block;min-width:44px;min-height:44px;line-height:20px;padding:12px;margin:-12px 0 -12px -12px}
+  button.ctl{min-height:44px}
   .bar{height:4px;background:rgba(255,255,255,.12)}.bar i{display:block;height:100%;width:0;background:#e9c46a;transition:width .3s}
   main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 
@@ -34,7 +36,7 @@
   .chain line{stroke:#e0bb55;stroke-width:2;vector-effect:non-scaling-stroke}
   .opt{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;
     min-height:calc(var(--W)*.15);padding:calc(var(--W)*.015);border:0;border-radius:14px;color:#fff;cursor:pointer;
-    font-weight:800;font-size:clamp(.72rem,calc(var(--W)*.024),1.5rem);line-height:1.25;font-family:inherit;
+    font-weight:800;font-size:clamp(.875rem,calc(var(--W)*.024),1.5rem);line-height:1.25;font-family:inherit;
     box-shadow:0 8px 20px rgba(0,0,0,.4);transition:transform .5s,filter .5s,box-shadow .5s}
   .opt::after{content:'';position:absolute;left:-5%;right:-5%;bottom:-9px;height:10px;border-radius:6px;
     background:linear-gradient(#f4d98a,#b8860b)}
@@ -55,7 +57,7 @@
   @media(max-width:640px){
     .stage{--W:96vw;height:calc(var(--W)*.9)}
     .hang{width:calc(var(--W)*.38);margin-left:calc(var(--W)*-.19)}
-    .opt{min-height:calc(var(--W)*.3);font-size:.78rem}
+    .opt{min-height:calc(var(--W)*.3);font-size:.875rem}
     .chain{height:calc(var(--W)*.1)}
     .person{height:calc(var(--W)*.42);width:calc(var(--W)*.168);margin-left:calc(var(--W)*-.084)}
     .pole{height:calc(var(--W)*.3)}

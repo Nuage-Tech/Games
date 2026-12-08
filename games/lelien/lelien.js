@@ -26,4 +26,5 @@ function end(win){
 }
 $("won").onclick=()=>end(true);$("lost").onclick=()=>end(false);
 $("newr").onclick=()=>{p++;round++;load()};
+NuageGames.panel({rules:'Quatre indices cachés ont un point commun. Révélez-les un par un : moins il en faut, plus la manche rapporte de points (4 points avec un seul indice, 1 point avec les quatre).'});
 NuageGames.boot('data/lelien.json', function(d){ D = d.items.map(function(i){return [i.title,i.clues,i.answer]}); order=shuffle(D.map((_,k)=>k));load(); });

@@ -7,3 +7,11 @@
   .pts{font-size:1.1rem;margin-bottom:10px;opacity:.9}
   .ans{font-size:clamp(1.8rem,8vw,3rem);font-weight:900;color:#ffd166;margin:10px 0}
   .note{opacity:.75}
+
+/* Smartphone en paysage : les quatre indices sur une ligne, boutons visibles */
+@media (orientation:landscape) and (max-height:520px){
+  .clues{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+  .clue{min-height:64px;font-size:1.1rem;padding:6px}
+  .pts{margin-bottom:4px}
+  .ans{margin:2px 0;font-size:1.8rem}
+}

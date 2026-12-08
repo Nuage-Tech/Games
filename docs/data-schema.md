@@ -59,13 +59,16 @@ Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs 
 
 Obligatoires par thème : `key` (unique), `title`, `question`, `unit`, au moins 2 `items` ; par élément : `id` unique, `name`, `value` (nombre >= 0).
 
-## `people@1` — personnes et images (prévu : cheveux)
+## `people@1` — personnes et photos (implémenté : cheveux)
 
 ```json
-{ "schema": "nuage-games/people@1", "game": "cheveux", "categories": ["Sport", "Politique"],
-  "items": [ { "id": "cheveux-001", "category": "Sport", "name": "Lionel Messi", "aliases": ["messi"], "image": "assets/cheveux/messi.jpg" } ] }
+{ "schema": "nuage-games/people@1", "game": "cheveux", "categories": ["Sport", "Fiction"],
+  "themes": [ { "category": "Sport", "icon": "⚽" } ],
+  "items": [ { "id": "cheveux-001", "category": "Sport", "name": "Lionel Messi", "aliases": ["messi", "leo messi"],
+               "wikipedia": "Lionel Messi", "commons": null } ] }
 ```
-Obligatoires : `id`, `category`, `name`.
+Obligatoires : `id`, `category` (parmi `categories`), `name`, `aliases` (liste, éventuellement vide), et au moins une source de photo : `wikipedia` (titre de page Wikipédia EN) ou `commons` (fichier Wikimedia Commons, commençant par `File:`).
+Si un jour les photos sont stockées dans le dépôt, le champ facultatif `image` (chemin relatif à la racine, fichier existant) est déjà contrôlé par le validateur.
 
 ## Contrôle
 

@@ -121,6 +121,12 @@ foreach($file in $files){
         if($sj.levels.ContainsKey([int]$it.level)){ Err $f "$where niveau $($it.level) en double dans le sujet $($it.subjectId)" } else { $sj.levels[[int]$it.level] = 1 }
       }
     }
+    if($expected -eq 'cheveux'){
+      # chaque personnage doit avoir une source de photo (titre Wikipédia ou fichier Commons) et des alias en liste
+      if(-not ((IsText $it.wikipedia) -or (IsText $it.commons))){ Err $f "$where ni 'wikipedia' ni 'commons' : aucune photo possible" }
+      if($it.commons -and $it.commons -notmatch '^File:'){ Err $f "$where 'commons' doit commencer par 'File:'" }
+      if($null -eq $it.aliases){ Err $f "$where champ 'aliases' absent (liste, éventuellement vide)" }
+    }
     foreach($res in 'image','sound','icon'){
       $p = $it.$res
       if(IsText $p){ if(-not (Test-Path (Join-Path $Root $p) -PathType Leaf)){ Err $f "$where ressource inexistante ($res) : $p" } }

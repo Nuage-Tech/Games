@@ -36,20 +36,23 @@ try {
 
   Write-Host "`n[2] Jeux migrés (page + CSS + JS + données JSON)"
   # jeu = nombre d'éléments attendus dans data/<jeu>.json (liste "questions" pour pref, "items" pour les autres)
-  $migrated = [ordered]@{ pref=100; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=63; quiz=360 }
+  $migrated = [ordered]@{ pref=100; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=63; quiz=360; cheveux=100 }
   foreach($g in $migrated.Keys){
     Write-Host "  -- $g"
     $p = Get-Http "$g.html"
     Check "$g.html répond 200 (URL publique conservée)" ((Status $p) -eq 200)
     Check "$g.html sans <style> ni script inline" (($p.Content -notmatch '<style') -and ($p.Content -notmatch '<script>\s*\S'))
     $refs = [regex]::Matches($p.Content,'(?:src|href)="([^"]+\.(?:css|js))"') | % { $_.Groups[1].Value }
-    foreach($r in $refs){ Check "ressource $r" ((Status (Get-Http $r)) -eq 200) }
+    foreach($r in $refs){
+      if($r -match '^https://cdn\.jsdelivr\.net/'){ Write-Host "  (info)  dépendance externe connue, non testée : $r" -ForegroundColor DarkGray; continue }
+      Check "ressource $r" ((Status (Get-Http $r)) -eq 200)
+    }
     if($p.Content -match 'shared/css/base\.css'){ $b = Get-Http 'shared/css/base.css'; Check 'base.css en text/css' ((Status $b) -eq 200 -and $b.Headers['Content-Type'] -like 'text/css*') }
     $css = Get-Http "games/$g/$g.css"; Check 'CSS en text/css' ($css.Headers['Content-Type'] -like 'text/css*')
     $js  = Get-Http "games/$g/$g.js";  Check 'JS en text/javascript' ($js.Headers['Content-Type'] -like 'text/javascript*')
     $dj  = Get-Http "data/$g.json";    Check 'JSON en application/json' ($dj.Headers['Content-Type'] -like 'application/json*')
     $doc = $null; try { $doc = $dj.Content | ConvertFrom-Json } catch {}
-    $list = if($doc.questions){ $doc.questions } elseif($doc.themes){ $doc.themes | % { $_.items } } else { $doc.items }
+    $list = if($doc.questions){ $doc.questions } elseif($doc.items){ $doc.items } else { $doc.themes | % { $_.items } }
     Check "data/$g.json valide avec $($migrated[$g]) éléments" ($doc -and @($list).Count -eq $migrated[$g])
     Check 'le JS référence son fichier de données' ($js.Content -match "data/$g\.json")
     Check 'aucune URL absolue' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
@@ -58,10 +61,6 @@ try {
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'validate-data.ps1') | Out-Host
   Check 'validate-data.ps1 : code de sortie 0' ($LASTEXITCODE -eq 0)
 
-  Write-Host "`n[4] Jeux non migrés : toujours servis"
-  foreach($g in 'cheveux'){
-    Check "$g.html répond 200" ((Status (Get-Http "$g.html")) -eq 200)
-  }
 } finally {
   if($srv -and -not $srv.HasExited){ Stop-Process -Id $srv.Id -Force }
 }

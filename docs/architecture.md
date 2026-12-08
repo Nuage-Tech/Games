@@ -1,7 +1,7 @@
 # Nuage Games — architecture
 
 Statut : **migration progressive**. Migrés : le pilote `pref.html`, le **lot B** (`plusoumoins`), le **lot C** (CSS et fonctions communes) et le **lot A** (`quidenous`, `intrus`, `bombe`,
-`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Le **lot D** (`quiz`) est fait. Restent inchangés : `cheveux`, `index`.
+`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Les **lots D** (`quiz`) et **E** (`cheveux`) sont faits. Reste inchangé : `index`.
 
 ## 1. Diagnostic initial (audit du dépôt)
 
@@ -148,6 +148,17 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 - Le validateur contrôle en plus : sujet rattaché à chaque question, 10 niveaux distincts par sujet, définition de chaque catégorie, 10 noms de niveaux, défis présents. Il corrige au passage un contrôle `level` qui exigeait un texte au lieu d'un entier.
 - Vérification : anciennes et nouvelles pages côte à côte (générateur aléatoire fixé) : données identiques (catégories, 360 questions, défis, niveaux), parcours scripté identique pour les 5 modes, mise en page et styles identiques à 1 000 px et 375 px, aucune erreur JS.
 
+## 5 sexies. Lot E (cheveux / Haircut)
+
+- `cheveux.html` devient une coquille ; CSS dans `games/cheveux/cheveux.css`, logique dans `games/cheveux/cheveux.js` (code repris à l'identique, enveloppé dans `NuageGames.boot`).
+- `data/cheveux.json` (schéma `people@1`) : 100 personnages (`id` `cheveux-NNN`, `category`, `name`, `aliases`, `wikipedia` = titre de page Wikipédia EN ou `null`,
+  `commons` = fichier Wikimedia Commons ou `null`) et 6 `themes` (catégorie + icône). Les photos ne sont pas stockées dans le dépôt : elles sont récupérées à l'exécution, comme avant.
+- **Décision CDN : conservée.** `face-api` (et ses modèles) reste chargé depuis `cdn.jsdelivr.net` : l'embarquer ajouterait plusieurs Mo de fichiers tiers au dépôt et modifierait
+  le comportement de chargement, ce qui sort du périmètre « sans changement ». À reconsidérer si le jeu doit fonctionner hors connexion ou si la disponibilité du CDN devient un risque (voir limites).
+- Le validateur exige pour chaque personnage une source de photo (`wikipedia` ou `commons`), un `commons` commençant par `File:` et une liste `aliases`. `test-site.ps1` ne teste pas la disponibilité du CDN.
+- Vérification : données identiques (100 personnages, 6 thèmes) ; accueil et écran des thèmes identiques à 1 000 px et 375 px ; partie réelle jouée sur l'ancienne et la nouvelle page
+  (photos chargées, détection de visage, réponse acceptée, score 1/1, aucune erreur JS). Les API Wikimedia limitent parfois les requêtes rapprochées : un message d'erreur « Impossible de charger les photos » peut alors apparaître, sur l'ancienne comme sur la nouvelle page.
+
 ## 6. Problèmes restants / limites
 
 - **`file://`** : `pref.html`, `plusoumoins.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
@@ -163,7 +174,7 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 | B | `plusoumoins` | **Fait** (JSON `values@1`, clé `pm_best` conservée). | Faible |
 | C | `shared/css/base.css` | **Fait** (voir 5 quater). | Moyen |
 | D | `quiz` | **Fait** (voir 5 quinquies). | Moyen |
-| E | `cheveux` | Données en JSON, images éventuelles dans `assets/cheveux/` ; décider du sort des CDN (embarquer `face-api` ou non). | Élevé |
+| E | `cheveux` | **Fait** (voir 5 sexies). Décision CDN : `face-api` et les API Wikimedia sont conservés (voir limites). | Élevé |
 | F | `index.html` | Générer la grille depuis `data/games.json` (optionnel). | Faible |
 
 Chaque lot : branche dédiée, empreinte visuelle avant/après, `tools\test-site.ps1` et `tools\validate-data.ps1` au vert, aucune URL cassée.

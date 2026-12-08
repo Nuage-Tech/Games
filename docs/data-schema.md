@@ -25,15 +25,19 @@ Règles communes à tous les types :
 ```
 Obligatoires : `id`, `a`, `b` (non vides, différents). Doublon détecté si la même paire existe (ordre indifférent).
 
-## `quiz@1` — Le Grand Défi (prévu, lot D)
+## `quiz@1` — Le Grand Défi (implémenté, `data/quiz.json`)
 
 ```json
 { "schema": "nuage-games/quiz@1", "game": "quiz", "levels": 10,
+  "levelNames": ["Débutant", "..."],
   "categories": ["geo", "hist", "..."],
-  "questions": [ { "id": "quiz-001", "category": "geo", "subtopic": "Capitales", "subject": "Capitales d'Europe",
-                   "level": 1, "question": "…", "answer": "…", "explanation": "…", "adult": false } ] }
+  "categoryDefs": [ { "id": "geo", "name": "Géographie", "icon": "🌍", "color": "#1e90ff", "fun": 0 } ],
+  "challenges": ["Imite un animal pendant 10 secondes", "..."],
+  "questions": [ { "id": "quiz-001", "subjectId": "geo-01", "category": "geo", "subtopic": "Capitales", "subject": "Capitales d'Europe",
+                   "adult": false, "level": 1, "question": "…", "answer": "…", "explanation": "…" } ] }
 ```
-Obligatoires : `id`, `category` (parmi `categories`), `subject`, `level` (entier 1..`levels`), `question`, `answer`.
+Obligatoires : `id`, `subjectId`, `category` (parmi `categories`), `subject`, `level` (entier 1..`levels`), `question`, `answer` ; `explanation` facultative.
+`subjectId` regroupe les 10 niveaux d'un sujet (1 à 10, sans doublon) et reprend l'identifiant interne historique (`<catégorie>-NN`) pour ne pas invalider les sauvegardes. Chaque catégorie a une définition dans `categoryDefs`.
 
 ## `words@1` — listes de mots/catégories/cartes (implémenté : quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere)
 

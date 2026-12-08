@@ -1,7 +1,7 @@
 # Nuage Games — architecture
 
 Statut : **migration progressive**. Migrés : le pilote `pref.html`, le **lot B** (`plusoumoins`), le **lot C** (CSS et fonctions communes) et le **lot A** (`quidenous`, `intrus`, `bombe`,
-`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Restent inchangés : `cheveux`, `quiz`, `index`.
+`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Le **lot D** (`quiz`) est fait. Restent inchangés : `cheveux`, `index`.
 
 ## 1. Diagnostic initial (audit du dépôt)
 
@@ -134,10 +134,19 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 - `NuageGames.shuffle` remplace 6 copies de la fonction (même algorithme, même résultat avec le même générateur aléatoire).
 - `NuageGames.playerSetup` remplace 3 copies de la saisie des joueurs (quidenous, intrus, bombe). Seul changement de comportement : les prénoms sont
   désormais échappés avant d'être insérés dans la page (un prénom contenant du HTML ne peut plus casser l'affichage).
-- Non mutualisé : les bips audio (seul `bombe` les utilise parmi les jeux migrés ; `quiz` en a une autre version, à fusionner au lot D)
+- Non mutualisé : les bips audio (seul `bombe` les utilise parmi les jeux migrés ; `quiz` en a une autre version, non fusionnée au lot D : le code de `quiz` est repris à l'identique)
   et les comptes à rebours (4 variantes différentes de rythme et d'affichage).
 - Vérification : les 9 jeux concernés, ancienne page (branche `main`) et nouvelle page côte à côte : mise en page et styles calculés identiques à 1 000 px et 375 px,
   données identiques, parcours scripté identique, aucune erreur JS.
+
+## 5 quinquies. Lot D (quiz)
+
+- `quiz.html` devient une coquille (en-tête, structure de la page, 2 scripts). CSS dans `games/quiz/quiz.css`, moteur dans `games/quiz/quiz.js` (code repris à l'identique, simplement enveloppé dans `NuageGames.boot`).
+- `data/quiz.json` (schéma `quiz@1`) : 360 questions à plat (`id` `quiz-NNN`, `subjectId`, `category`, `subtopic`, `subject`, `adult`, `level`, `question`, `answer`, `explanation` facultative),
+  plus `categoryDefs` (18 catégories : nom, icône, couleur, drapeau « fun »), `challenges` (12 défis) et `levelNames` (10 niveaux).
+- `subjectId` conserve les anciens identifiants internes (`geo-01`, …) : les parties sauvegardées (`gd_save`) et l'historique (`gd_seen`) restent valides. Les clés `gd_*` sont inchangées.
+- Le validateur contrôle en plus : sujet rattaché à chaque question, 10 niveaux distincts par sujet, définition de chaque catégorie, 10 noms de niveaux, défis présents. Il corrige au passage un contrôle `level` qui exigeait un texte au lieu d'un entier.
+- Vérification : anciennes et nouvelles pages côte à côte (générateur aléatoire fixé) : données identiques (catégories, 360 questions, défis, niveaux), parcours scripté identique pour les 5 modes, mise en page et styles identiques à 1 000 px et 375 px, aucune erreur JS.
 
 ## 6. Problèmes restants / limites
 
@@ -153,7 +162,7 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 | A | `quidenous`, `intrus`, `bombe`, `10secondes`, `motinterdit`, `lelien`, `personnagemystere` | **Fait** (JSON, CSS et JS extraits). Reste à mutualiser `shuffle`, la saisie des joueurs et les sons dans `shared/` (lot C). | Faible |
 | B | `plusoumoins` | **Fait** (JSON `values@1`, clé `pm_best` conservée). | Faible |
 | C | `shared/css/base.css` | **Fait** (voir 5 quater). | Moyen |
-| D | `quiz` | `RAW` (360 questions) vers `data/quiz.json` au schéma `quiz@1`, moteur dans `games/quiz/`. Garder la clé de sauvegarde `gd_*`. | Moyen |
+| D | `quiz` | **Fait** (voir 5 quinquies). | Moyen |
 | E | `cheveux` | Données en JSON, images éventuelles dans `assets/cheveux/` ; décider du sort des CDN (embarquer `face-api` ou non). | Élevé |
 | F | `index.html` | Générer la grille depuis `data/games.json` (optionnel). | Faible |
 

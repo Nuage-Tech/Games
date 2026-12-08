@@ -1,16 +1,9 @@
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#5a4a12,#241d0a 60%,#0d0a04);padding:16px;display:flex;flex-direction:column;align-items:center}
-  header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
-  header a{color:#ffb703;text-decoration:none;font-weight:600}
-  main{width:100%;max-width:720px;text-align:center}
-  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;margin-bottom:14px}
+:root{--btn-pad:13px 24px}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#5a4a12,#241d0a 60%,#0d0a04);padding:16px;display:flex;flex-direction:column;align-items:center}
   .clues{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
   .clue{min-height:110px;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:12px;font-size:clamp(1.2rem,4.5vw,1.8rem);font-weight:800;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.25);opacity:.9}
   .clue.on{background:linear-gradient(160deg,#e0a82f,#8a5a0b);border:2px solid #ffe08a;animation:pop .35s}
   @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
-  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:13px 24px;background:#ffb703;color:#222;margin:4px}
-  button.alt{background:transparent;border:2px solid #fff;color:#fff}
   .pts{font-size:1.1rem;margin-bottom:10px;opacity:.9}
   .ans{font-size:clamp(1.8rem,8vw,3rem);font-weight:900;color:#ffd166;margin:10px 0}
-  .hide{display:none}
   .note{opacity:.75}

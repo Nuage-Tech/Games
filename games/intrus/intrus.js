@@ -2,10 +2,7 @@ let W = [];  /* chargé depuis data/intrus.json */
 let P=[],word,intr,idx,first;
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","talk","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-function chips(){$("chips").innerHTML=P.map((p,i)=>`<span data-i="${i}">${p} ✕</span>`).join("");$("start").disabled=P.length<3}
-$("f").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();
-  if(v&&P.length<12&&!P.includes(v)){P.push(v);chips()}$("name").value="";$("name").focus()};
-$("chips").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){P.splice(+i,1);chips()}};
+NuageGames.playerSetup({players:P,min:3});
 function newGame(){
   word=W[Math.floor(Math.random()*W.length)];intr=Math.floor(Math.random()*P.length);
   first=P[Math.floor(Math.random()*P.length)];idx=0;turn();

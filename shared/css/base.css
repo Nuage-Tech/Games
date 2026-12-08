@@ -1,0 +1,18 @@
+/*
+ * Nuage Games - styles communs des mini-jeux "arcade"
+ * (quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere, plusoumoins).
+ * Les variantes propres à un jeu se règlent par variables CSS, définies dans le CSS du jeu :
+ *   --w         largeur max de la colonne (720px par défaut)
+ *   --hdr-gap   marge sous l'en-tête (14px)
+ *   --card-pad  marge interne des cartes (22px)      --card-gap  marge sous les cartes (14px)
+ *   --btn-pad   marge interne des boutons (12px 24px)
+ */
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff}
+header{width:100%;max-width:var(--w,720px);display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:var(--hdr-gap,14px)}
+header a{color:#ffb703;text-decoration:none;font-weight:600}
+main{width:100%;max-width:var(--w,720px);text-align:center}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:var(--card-pad,22px);margin-bottom:var(--card-gap,14px)}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:var(--btn-pad,12px 24px);background:#ffb703;color:#222;margin:4px}
+button.alt{background:transparent;border:2px solid #fff;color:#fff}
+.hide{display:none}

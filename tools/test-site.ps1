@@ -44,6 +44,7 @@ try {
     Check "$g.html sans <style> ni script inline" (($p.Content -notmatch '<style') -and ($p.Content -notmatch '<script>\s*\S'))
     $refs = [regex]::Matches($p.Content,'(?:src|href)="([^"]+\.(?:css|js))"') | % { $_.Groups[1].Value }
     foreach($r in $refs){ Check "ressource $r" ((Status (Get-Http $r)) -eq 200) }
+    if($p.Content -match 'shared/css/base\.css'){ $b = Get-Http 'shared/css/base.css'; Check 'base.css en text/css' ((Status $b) -eq 200 -and $b.Headers['Content-Type'] -like 'text/css*') }
     $css = Get-Http "games/$g/$g.css"; Check 'CSS en text/css' ($css.Headers['Content-Type'] -like 'text/css*')
     $js  = Get-Http "games/$g/$g.js";  Check 'JS en text/javascript' ($js.Headers['Content-Type'] -like 'text/javascript*')
     $dj  = Get-Http "data/$g.json";    Check 'JSON en application/json' ($dj.Headers['Content-Type'] -like 'application/json*')

@@ -1,19 +1,13 @@
-  *{box-sizing:border-box;margin:0}
+:root{--hdr-gap:12px}
   html,body{height:100%}
-  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#4a1d12,#1a0d0a 65%,#0a0505);padding:16px;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+  body{background:radial-gradient(ellipse at 50% 30%,#4a1d12,#1a0d0a 65%,#0a0505);padding:16px;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
   body.boom{animation:flash .6s}
   @keyframes flash{0%{background:#fff}30%{background:#ff7a00}100%{background:radial-gradient(ellipse at 50% 30%,#4a1d12,#1a0d0a 65%,#0a0505)}}
-  header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:12px}
-  header a{color:#ffb703;text-decoration:none;font-weight:600}
-  main{width:100%;max-width:720px;text-align:center;flex:1}
-  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;margin-bottom:14px}
+main{flex:1}
   h2{margin-bottom:10px}
   .cat{font-size:clamp(1.4rem,5.5vw,2.4rem);font-weight:900;color:#ffd166;min-height:2.6em;display:flex;align-items:center;justify-content:center}
-  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:12px 24px;background:#ffb703;color:#222;margin:4px}
-  button.alt{background:transparent;border:2px solid #fff;color:#fff}
   input{font:inherit;padding:12px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;width:200px;margin:4px}
   .chips span{display:inline-block;background:#b3402a;border-radius:999px;padding:6px 14px;margin:4px;cursor:pointer}
-  .hide{display:none}
   #bomb{width:min(60vw,240px);margin:6px auto;display:block}
   #bomb.tick{animation:pulse .5s infinite}
   @keyframes pulse{50%{transform:scale(1.07)}}

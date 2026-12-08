@@ -34,6 +34,53 @@
       .then(function () { root.style.visibility = ''; });
   };
 
+  /** Échappe le HTML (pour insérer un texte saisi par l'utilisateur dans innerHTML). */
+  NG.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /** Mélange un tableau sur place (Fisher-Yates) et le renvoie. */
+  NG.shuffle = function (a) {
+    for (let k = a.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      const tmp = a[k]; a[k] = a[j]; a[j] = tmp;
+    }
+    return a;
+  };
+
+  /**
+   * Saisie des joueurs (formulaire + pastilles cliquables pour retirer un joueur).
+   * Attend dans la page : un formulaire #f, un champ #name, un conteneur #chips et un bouton #start.
+   * options : players (tableau modifié sur place), min (joueurs requis pour activer #start),
+   *           max (12 par défaut), onAdd(nom) appelé après chaque ajout.
+   */
+  NG.playerSetup = function (o) {
+    const $ = function (id) { return document.getElementById(id); };
+    const max = o.max || 12;
+    function chips() {
+      $('chips').innerHTML = o.players.map(function (p, i) {
+        return '<span data-i="' + i + '">' + NG.esc(p) + ' ✕</span>';
+      }).join('');
+      $('start').disabled = o.players.length < o.min;
+    }
+    $('f').onsubmit = function (e) {
+      e.preventDefault();
+      const v = $('name').value.trim();
+      if (v && o.players.length < max && !o.players.includes(v)) {
+        o.players.push(v);
+        if (o.onAdd) o.onAdd(v);
+        chips();
+      }
+      $('name').value = '';
+      $('name').focus();
+    };
+    $('chips').onclick = function (e) {
+      const i = e.target.dataset.i;
+      if (i !== undefined) { o.players.splice(+i, 1); chips(); }
+    };
+  };
   /**
    * Affiche une erreur lisible à l'écran (au lieu d'une page vide) et la journalise.
    * Cas typique : page ouverte en double-clic (file://) où fetch() est bloqué.

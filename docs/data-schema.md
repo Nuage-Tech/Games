@@ -35,12 +35,15 @@ Obligatoires : `id`, `a`, `b` (non vides, différents). Doublon détecté si la 
 ```
 Obligatoires : `id`, `category` (parmi `categories`), `subject`, `level` (entier 1..`levels`), `question`, `answer`.
 
-## `words@1` — listes de mots/catégories (prévu : intrus, bombe, 10secondes, quidenous)
+## `words@1` — listes de mots/catégories/cartes (implémenté : quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere)
 
 ```json
 { "schema": "nuage-games/words@1", "game": "intrus", "items": [ { "id": "intrus-001", "text": "Pizza" } ] }
 ```
-Obligatoires : `id`, `text`. Champs optionnels par jeu (ex. `target` pour 10secondes, `forbidden` pour motinterdit, `clues` + `answer` pour lelien).
+Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs propres à certains jeux, contrôlés par le validateur :
+- `10secondes` : `target` (entier >= 1) ;
+- `motinterdit` : `forbidden` (exactement 5 mots) ;
+- `lelien` : `title`, `clues` (exactement 4 indices), `answer`.
 
 ## `people@1` — personnes et images (prévu : cheveux)
 

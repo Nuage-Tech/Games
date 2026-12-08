@@ -1,0 +1,31 @@
+{
+  "schema": "nuage-games/words@1",
+  "game": "lelien",
+  "title": "Le lien",
+  "items": [
+    {"id": "lelien-001", "title": "Les planètes", "clues": ["Mars", "Mercure", "Saturne", "Vénus"], "answer": "Planètes du système solaire"},
+    {"id": "lelien-002", "title": "Marque", "clues": ["Le renard", "La girafe", "Le crocodile", "Le cheval"], "answer": "Animaux utilisés comme logos de marques"},
+    {"id": "lelien-003", "title": "Avec des touches", "clues": ["Piano", "Clavier", "Calculatrice", "Téléphone fixe"], "answer": "Des objets avec des touches"},
+    {"id": "lelien-004", "title": "Anagramme", "clues": ["Chien", "Niche", "Chine", "Chiné"], "answer": "Des anagrammes"},
+    {"id": "lelien-005", "title": "Pâtes", "clues": ["Penne", "Fusilli", "Farfalle", "Tagliatelle"], "answer": "Formes de pâtes"},
+    {"id": "lelien-006", "title": "Cartes", "clues": ["Roi", "Dame", "Valet", "As"], "answer": "Les cartes à jouer"},
+    {"id": "lelien-007", "title": "Lait", "clues": ["Beurre", "Fromage", "Yaourt", "Crème"], "answer": "Produits dérivés du lait"},
+    {"id": "lelien-008", "title": "Rouge", "clues": ["Tomate", "Pompier", "Coquelicot", "Ferrari"], "answer": "Choses rouges"},
+    {"id": "lelien-009", "title": "Cinéma", "clues": ["Titanic", "Avatar", "Star Wars", "Le Roi Lion"], "answer": "Films à gros succès"},
+    {"id": "lelien-010", "title": "Monnaies", "clues": ["Euro", "Dollar", "Yen", "Livre"], "answer": "Monnaies du monde"},
+    {"id": "lelien-011", "title": "Mer", "clues": ["Rouge", "Morte", "Noire", "Jaune"], "answer": "Des mers (ou des couleurs de mers)"},
+    {"id": "lelien-012", "title": "Pirates", "clues": ["Jack Sparrow", "Barbe Noire", "Crochet", "Long John Silver"], "answer": "Pirates célèbres"},
+    {"id": "lelien-013", "title": "Instruments", "clues": ["Guitare", "Violon", "Violoncelle", "Harpe"], "answer": "Instruments à cordes"},
+    {"id": "lelien-014", "title": "Tour", "clues": ["Eiffel", "De Pise", "Infernale", "De contrôle"], "answer": "Différentes tours"},
+    {"id": "lelien-015", "title": "Chaussures", "clues": ["Basket", "Mocassin", "Escarpin", "Tong"], "answer": "Types de chaussures"},
+    {"id": "lelien-016", "title": "Mousquetaires", "clues": ["Athos", "Porthos", "Aramis", "D'Artagnan"], "answer": "Les héros des Trois Mousquetaires"},
+    {"id": "lelien-017", "title": "Scintillant", "clues": ["Étoile", "Diamant", "Paillette", "Feu d'artifice"], "answer": "Choses qui brillent"},
+    {"id": "lelien-018", "title": "Vins", "clues": ["Bordeaux", "Bourgogne", "Champagne", "Beaujolais"], "answer": "Régions viticoles françaises"},
+    {"id": "lelien-019", "title": "Football", "clues": ["Zidane", "Mbappé", "Griezmann", "Platini"], "answer": "Joueurs français célèbres"},
+    {"id": "lelien-020", "title": "Réseaux", "clues": ["Instagram", "TikTok", "Snapchat", "LinkedIn"], "answer": "Réseaux sociaux"},
+    {"id": "lelien-021", "title": "Sucré", "clues": ["Miel", "Sucre", "Confiture", "Sirop d'érable"], "answer": "Choses sucrées qui se tartinent ou se versent"},
+    {"id": "lelien-022", "title": "Océans", "clues": ["Atlantique", "Pacifique", "Indien", "Arctique"], "answer": "Les océans"},
+    {"id": "lelien-023", "title": "Cheveux", "clues": ["Brosse", "Peigne", "Sèche-cheveux", "Ciseaux"], "answer": "Objets du coiffeur"},
+    {"id": "lelien-024", "title": "Hiver", "clues": ["Neige", "Moufles", "Cheminée", "Vin chaud"], "answer": "Choses d'hiver"}
+  ]
+}

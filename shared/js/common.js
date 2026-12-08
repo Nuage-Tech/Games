@@ -17,6 +17,23 @@
   };
 
   /**
+   * Charge data/<jeu>.json (schéma à liste "items") puis appelle onData(doc).
+   * La page reste invisible pendant le chargement (quelques millisecondes) pour qu'aucun bouton
+   * ne soit utilisable avant que les données soient prêtes ; elle est toujours réaffichée ensuite.
+   */
+  NG.boot = function (url, onData) {
+    const root = document.documentElement;
+    root.style.visibility = 'hidden';
+    return NG.loadJSON(url)
+      .then(function (d) {
+        if (!d || !Array.isArray(d.items) || !d.items.length) throw new Error('Fichier de données vide ou invalide : ' + url);
+        onData(d);
+      })
+      .catch(function (err) { NG.showError('Impossible de charger les contenus du jeu.', err); })
+      .then(function () { root.style.visibility = ''; });
+  };
+
+  /**
    * Affiche une erreur lisible à l'écran (au lieu d'une page vide) et la journalise.
    * Cas typique : page ouverte en double-clic (file://) où fetch() est bloqué.
    */

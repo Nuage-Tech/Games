@@ -34,30 +34,31 @@ try {
   Check ("{0} liens locaux trouvés" -f @($links).Count) (@($links).Count -ge 10)
   foreach($l in $links){ Check "lien $l" ((Status (Get-Http $l)) -eq 200) }
 
-  Write-Host "`n[2] Jeu pilote : pref.html"
-  $p = Get-Http 'pref.html'
-  Check 'pref.html répond 200 (URL publique conservée)' ((Status $p) -eq 200)
-  Check 'pref.html ne contient plus de <style> ni de gros script inline' (($p.Content -notmatch '<style') -and ($p.Content -notmatch 'const Q\s*='))
-  $refs = [regex]::Matches($p.Content,'(?:src|href)="([^"]+)"') | % { $_.Groups[1].Value }
-  foreach($r in $refs){
-    $resp = Get-Http $r
-    Check "ressource $r" ((Status $resp) -eq 200)
+  Write-Host "`n[2] Jeux migrés (page + CSS + JS + données JSON)"
+  # jeu = nombre d'éléments attendus dans data/<jeu>.json (liste "questions" pour pref, "items" pour les autres)
+  $migrated = [ordered]@{ pref=100; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60 }
+  foreach($g in $migrated.Keys){
+    Write-Host "  -- $g"
+    $p = Get-Http "$g.html"
+    Check "$g.html répond 200 (URL publique conservée)" ((Status $p) -eq 200)
+    Check "$g.html sans <style> ni script inline" (($p.Content -notmatch '<style') -and ($p.Content -notmatch '<script>\s*\S'))
+    $refs = [regex]::Matches($p.Content,'(?:src|href)="([^"]+\.(?:css|js))"') | % { $_.Groups[1].Value }
+    foreach($r in $refs){ Check "ressource $r" ((Status (Get-Http $r)) -eq 200) }
+    $css = Get-Http "games/$g/$g.css"; Check 'CSS en text/css' ($css.Headers['Content-Type'] -like 'text/css*')
+    $js  = Get-Http "games/$g/$g.js";  Check 'JS en text/javascript' ($js.Headers['Content-Type'] -like 'text/javascript*')
+    $dj  = Get-Http "data/$g.json";    Check 'JSON en application/json' ($dj.Headers['Content-Type'] -like 'application/json*')
+    $doc = $null; try { $doc = $dj.Content | ConvertFrom-Json } catch {}
+    $list = if($doc.questions){ $doc.questions } else { $doc.items }
+    Check "data/$g.json valide avec $($migrated[$g]) éléments" ($doc -and @($list).Count -eq $migrated[$g])
+    Check 'le JS référence son fichier de données' ($js.Content -match "data/$g\.json")
+    Check 'aucune URL absolue' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
   }
-  $css = Get-Http 'games/pref/pref.css'; Check 'CSS servi en text/css' ($css.Headers['Content-Type'] -like 'text/css*')
-  $js  = Get-Http 'games/pref/pref.js';  Check 'JS servi en text/javascript' ($js.Headers['Content-Type'] -like 'text/javascript*')
-  $dj  = Get-Http 'data/pref.json';      Check 'JSON servi en application/json' ($dj.Headers['Content-Type'] -like 'application/json*')
-  $doc = $null; try { $doc = $dj.Content | ConvertFrom-Json } catch {}
-  Check 'data/pref.json est un JSON valide' ($null -ne $doc)
-  Check 'data/pref.json contient 100 questions' ($doc -and @($doc.questions).Count -eq 100)
-  Check 'le JS référence data/pref.json' ($js.Content -match "loadJSON\('data/pref\.json'\)")
-  Check 'aucune URL absolue (compatible sous-dossier GitHub Pages)' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
-
   Write-Host "`n[3] Validation des données"
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'validate-data.ps1') | Out-Host
   Check 'validate-data.ps1 : code de sortie 0' ($LASTEXITCODE -eq 0)
 
   Write-Host "`n[4] Jeux non migrés : toujours servis"
-  foreach($g in 'cheveux','plusoumoins','intrus','bombe','quidenous','motinterdit','10secondes','lelien','personnagemystere','quiz'){
+  foreach($g in 'cheveux','plusoumoins','quiz'){
     Check "$g.html répond 200" ((Status (Get-Http "$g.html")) -eq 200)
   }
 } finally {

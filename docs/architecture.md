@@ -1,7 +1,7 @@
 # Nuage Games — architecture
 
-Statut : **migration progressive**. Seul le jeu pilote `pref.html` est migré ; les autres jeux sont inchangés
-et continuent de fonctionner tels quels.
+Statut : **migration progressive**. Migrés : le pilote `pref.html` et le **lot A** (`quidenous`, `intrus`, `bombe`,
+`10secondes`, `motinterdit`, `lelien`, `personnagemystere`). Restent inchangés : `plusoumoins`, `cheveux`, `quiz`, `index`.
 
 ## 1. Diagnostic initial (audit du dépôt)
 
@@ -97,9 +97,29 @@ aucun message dans la console, choix / suivante / mélanger / clavier OK, 100 qu
 (chemin du dépôt, cache), ouverture en `file://` (désormais impossible : utiliser `tools\serve.ps1`), animation d'éclairs.
 `pref.html` n'a pas de score à sauvegarder : ce point ne s'applique pas à ce jeu.
 
+## 5 bis. Lot A (7 jeux simples)
+
+Pour chaque jeu : `<jeu>.html` (URL conservée, coquille HTML), `games/<jeu>/<jeu>.css` (CSS identique), `games/<jeu>/<jeu>.js`,
+`data/<jeu>.json` (schéma `words@1`, id `<jeu>-NNN`). Le JS est l'original ; seul le tableau de données est remplacé par
+un chargement via `NuageGames.boot('data/<jeu>.json', …)` (la page reste invisible quelques millisecondes pendant le chargement ;ensuite tout est identique). Les 7 jeux : 252 éléments migrés sans modification de texte.
+
+| Jeu | Données | Champs JSON |
+|---|---|---|
+| quidenous | 30 | `text` |
+| intrus | 36 | `text` |
+| bombe | 35 | `text` |
+| 10secondes | 32 | `text`, `target` |
+| motinterdit | 35 | `text`, `forbidden` (5 mots) |
+| lelien | 24 | `title`, `clues` (4), `answer` |
+| personnagemystere | 60 | `text` (le doublon éventuel reste filtré par le JS, comme avant) |
+
+Vérification avant/après (navigateur, ancienne et nouvelle page chargées côte à côte avec le même `Math.random` initialisé) :
+données identiques (comparaison du tableau JS d'origine et du tableau chargé), mise en page et styles calculés identiques à 1 000 px et 375 px,
+parcours de jeu scripté identique étape par étape, aucune erreur JavaScript.
+
 ## 6. Problèmes restants / limites
 
-- **`file://`** : `pref.html` ne fonctionne plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
+- **`file://`** : `pref.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
 - Le validateur est en PowerShell (pas de Node ni Python sur le poste) : à porter en Node si une CI GitHub Actions est souhaitée.
 - `cheveux.html` dépend de CDN et d'API externes (hors connexion impossible).
 - Le CSS commun n'est pas encore extrait (voir plan).
@@ -108,7 +128,7 @@ aucun message dans la console, choix / suivante / mélanger / clavier OK, 100 qu
 
 | Lot | Jeux | Travail | Risque |
 |---|---|---|---|
-| A | `quidenous`, `intrus`, `bombe`, `10secondes`, `motinterdit`, `lelien`, `personnagemystere` | Données en JSON (schémas `words`, `cards`…), CSS/JS extraits. Extraire `shuffle`, saisie des joueurs et sons dans `shared/`. | Faible |
+| A | `quidenous`, `intrus`, `bombe`, `10secondes`, `motinterdit`, `lelien`, `personnagemystere` | **Fait** (JSON, CSS et JS extraits). Reste à mutualiser `shuffle`, la saisie des joueurs et les sons dans `shared/` (lot C). | Faible |
 | B | `plusoumoins` | Données en JSON (3 thèmes, valeurs numériques), `localStorage` conservé avec la même clé. | Faible |
 | C | `shared/css/base.css` | Extraire le squelette CSS commun des lots A/B, après comparaison d'empreinte visuelle jeu par jeu. | Moyen |
 | D | `quiz` | `RAW` (360 questions) vers `data/quiz.json` au schéma `quiz@1`, moteur dans `games/quiz/`. Garder la clé de sauvegarde `gd_*`. | Moyen |

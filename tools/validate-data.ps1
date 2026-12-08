@@ -36,6 +36,9 @@ $schemas = @{
   'words' = @{ list='items';     required=@('id','text') }
   'people'= @{ list='items';     required=@('id','category','name'); categories=$true }
 }
+# Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
+$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target') }
+$gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 } }
 $allIds = @{}
 $files = Get-ChildItem (Join-Path $Root 'data') -Filter *.json -File -ErrorAction SilentlyContinue
 if(-not $files){ Err 'data' 'aucun fichier .json trouvé'; }
@@ -55,11 +58,14 @@ foreach($file in $files){
   $ids = @{}; $texts = @{}; $n = 0
   foreach($it in @($items)){
     $n++; $where = "#$n"
-    foreach($r in $sch.required){
+    $req = $sch.required; if($gameReq.ContainsKey($expected)){ $req = $gameReq[$expected] }
+    foreach($r in $req){
       $v = $it.$r
-      if($r -eq 'level'){ continue }
-      if(-not (IsText $v)){ Err $f "$where champ manquant ou vide : '$r'" }
+      if($v -is [array]){ if($v.Count -eq 0 -or ($v | ? { -not (IsText $_) })){ Err $f "$where liste vide ou contenant une valeur vide : '$r'" } }
+      elseif($r -eq 'target'){ if(-not (($v -is [int] -or $v -is [long]) -and $v -ge 1)){ Err $f "$where objectif invalide : '$v' (entier >= 1 attendu)" } }
+      elseif(-not (IsText $v)){ Err $f "$where champ manquant ou vide : '$r'" }
     }
+    if($gameShape.ContainsKey($expected)){ $sh = $gameShape[$expected]; $arr = @($it.($sh.field)); if($arr.Count -ne $sh.count){ Err $f "$where '$($sh.field)' doit contenir $($sh.count) éléments (trouvé : $($arr.Count))" } }
     $id = [string]$it.id
     if($id){
       $where = "#$n ($id)"
@@ -84,6 +90,7 @@ foreach($file in $files){
       if((Norm $it.a) -eq (Norm $it.b)){ Err $f "$where les deux options sont identiques" }
     } elseif($type -eq 'quiz' -and (IsText $it.question)){ $key = Norm $it.question }
     elseif($type -eq 'words' -and (IsText $it.text)){ $key = Norm $it.text }
+    elseif($type -eq 'words' -and (IsText $it.title)){ $key = Norm $it.title }
     elseif($type -eq 'people' -and (IsText $it.name)){ $key = Norm $it.name }
     if($key){
       if($texts.ContainsKey($key)){ $m = "$where doublon de contenu avec $($texts[$key])"; if($Strict){ Err $f $m } else { Warn $f $m } }

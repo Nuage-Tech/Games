@@ -5,7 +5,7 @@ const show=id=>["home","play","over"].forEach(s=>$(s).classList.toggle("hide",s!
 const fmt=v=>v.toLocaleString("fr-FR");
 $("r").textContent=best;
 $("themes").onclick=e=>{const k=e.target.dataset.k;if(k)start(k)};
-function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const shuffle = a => NuageGames.shuffle(a.slice());
 function start(k){th=k;seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;show("play");render(false)}
 function render(){
   const X=T[th],a=seq[i],b=seq[i+1];

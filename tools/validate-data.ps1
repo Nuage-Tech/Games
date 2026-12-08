@@ -80,13 +80,21 @@ foreach($file in $files){
   if($null -eq $items -or @($items).Count -eq 0){ Err $f "liste '$($sch.list)' absente ou vide"; continue }
   $cats = @(); if($sch.categories){ $cats = @($doc.categories); if(-not $cats.Count){ Err $f "liste 'categories' absente" } }
   $maxLevel = 10; if($doc.levels){ $maxLevel = [int]$doc.levels }
-  $ids = @{}; $texts = @{}; $n = 0
+  $ids = @{}; $texts = @{}; $n = 0; $subjects = @{}
+  if($type -eq 'quiz'){
+    # categoryDefs : une définition (id, name, icon, color) par catégorie déclarée
+    $defIds = @($doc.categoryDefs | % { $_.id })
+    foreach($c in $cats){ if($defIds -notcontains $c){ Err $f "catégorie '$c' sans définition dans 'categoryDefs'" } }
+    if(@($doc.levelNames).Count -ne $maxLevel){ Err $f "'levelNames' doit contenir $maxLevel noms" }
+    if(@($doc.challenges).Count -lt 1){ Err $f "liste 'challenges' absente ou vide" }
+  }
   foreach($it in @($items)){
     $n++; $where = "#$n"
     $req = $sch.required; if($gameReq.ContainsKey($expected)){ $req = $gameReq[$expected] }
     foreach($r in $req){
       $v = $it.$r
       if($v -is [array]){ if($v.Count -eq 0 -or ($v | ? { -not (IsText $_) })){ Err $f "$where liste vide ou contenant une valeur vide : '$r'" } }
+      elseif($r -eq 'level'){ }   # entier : contrôlé plus bas (bloc "levels")
       elseif($r -eq 'target'){ if(-not (($v -is [int] -or $v -is [long]) -and $v -ge 1)){ Err $f "$where objectif invalide : '$v' (entier >= 1 attendu)" } }
       elseif(-not (IsText $v)){ Err $f "$where champ manquant ou vide : '$r'" }
     }
@@ -102,6 +110,22 @@ foreach($file in $files){
     if($sch.levels){
       $lv = $it.level
       if(-not (($lv -is [int] -or $lv -is [long]) -and $lv -ge 1 -and $lv -le $maxLevel)){ Err $f "$where niveau de difficulté invalide : '$lv' (attendu : entier 1..$maxLevel)" }
+    }
+    if($type -eq 'quiz'){
+      # contrôles propres au quiz : sujet rattaché, 10 niveaux par sujet (vérifiés après la boucle)
+      if(-not (IsText $it.subjectId)){ Err $f "$where 'subjectId' manquant" }
+      else {
+        if(-not $subjects.ContainsKey($it.subjectId)){ $subjects[$it.subjectId] = @{ cat=$it.category; subject=$it.subject; levels=@{} } }
+        $sj = $subjects[$it.subjectId]
+        if($sj.cat -ne $it.category -or $sj.subject -ne $it.subject){ Err $f "$where incohérent avec le sujet $($it.subjectId)" }
+        if($sj.levels.ContainsKey([int]$it.level)){ Err $f "$where niveau $($it.level) en double dans le sujet $($it.subjectId)" } else { $sj.levels[[int]$it.level] = 1 }
+      }
+    }
+    if($expected -eq 'cheveux'){
+      # chaque personnage doit avoir une source de photo (titre Wikipédia ou fichier Commons) et des alias en liste
+      if(-not ((IsText $it.wikipedia) -or (IsText $it.commons))){ Err $f "$where ni 'wikipedia' ni 'commons' : aucune photo possible" }
+      if($it.commons -and $it.commons -notmatch '^File:'){ Err $f "$where 'commons' doit commencer par 'File:'" }
+      if($null -eq $it.aliases){ Err $f "$where champ 'aliases' absent (liste, éventuellement vide)" }
     }
     foreach($res in 'image','sound','icon'){
       $p = $it.$res
@@ -121,6 +145,10 @@ foreach($file in $files){
       if($texts.ContainsKey($key)){ $m = "$where doublon de contenu avec $($texts[$key])"; if($Strict){ Err $f $m } else { Warn $f $m } }
       else { $texts[$key] = $id }
     }
+  }
+  if($type -eq 'quiz'){
+    $i = 0
+    foreach($k in $subjects.Keys){ $i++; $sj=$subjects[$k]; if($sj.levels.Count -ne $maxLevel){ Err $f "sujet $k : $($sj.levels.Count) niveau(x) au lieu de $maxLevel" } }
   }
   Write-Host ("{0,-14} type={1,-6} éléments={2}" -f $f,$type,@($items).Count)
 }

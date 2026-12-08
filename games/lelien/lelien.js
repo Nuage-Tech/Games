@@ -1,7 +1,7 @@
 let D = [];  /* chargé depuis data/lelien.json */
 let order=[],p=0,clue=0,score=0,round=1,done=false;
 const $=id=>document.getElementById(id);
-function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const shuffle = NuageGames.shuffle;
 function load(){
   if(p>=order.length){order=shuffle(D.map((_,k)=>k));p=0}
   const d=D[order[p]];clue=0;done=false;

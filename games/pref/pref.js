@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('next');
 let deck = [], i = 0, locked = false, timer = null, idleTimer = null, strikeTimer = null;
 
-function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const shuffle = NuageGames.shuffle;
 function start(){deck = shuffle(Q.map(q=>q.slice())); i = 0; show()}
 
 function show(){

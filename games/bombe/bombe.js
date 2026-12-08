@@ -2,10 +2,7 @@ let C = [];  /* chargé depuis data/bombe.json */
 let P=[],cur=0,left=0,timer,scores={},last=-1,ctx;
 const $=id=>document.getElementById(id);
 const show=id=>["setup","play","over"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-function chips(){$("chips").innerHTML=P.map((p,i)=>`<span data-i="${i}">${p} ✕</span>`).join("");$("start").disabled=P.length<2}
-$("f").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();
-  if(v&&P.length<12&&!P.includes(v)){P.push(v);P.forEach(p=>scores[p]=scores[p]||0);chips()}$("name").value="";$("name").focus()};
-$("chips").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){P.splice(+i,1);chips()}};
+NuageGames.playerSetup({players:P,min:2,onAdd:p=>scores[p]=scores[p]||0});
 function beep(f,d){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
   g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.start();o.stop(ctx.currentTime+d)}catch(e){}}

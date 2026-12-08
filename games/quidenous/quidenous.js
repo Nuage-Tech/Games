@@ -1,14 +1,8 @@
 let S = [];  /* chargé depuis data/quidenous.json */
 let P=[], order=[], idx=-1, vi=0, votes={};
 const $=id=>document.getElementById(id);
-function chips(){
-  $("chips").innerHTML=P.map((p,i)=>`<span data-i="${i}">${p} ✕</span>`).join("");
-  $("start").disabled=P.length<2;
-}
-$("f").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();
-  if(v&&P.length<12&&!P.includes(v)){P.push(v);chips()}$("name").value="";$("name").focus()};
-$("chips").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){P.splice(+i,1);chips()}};
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+NuageGames.playerSetup({players:P,min:2});
+const shuffle = NuageGames.shuffle;
 $("start").onclick=()=>{order=shuffle(S.map((_,i)=>i));idx=-1;$("setup").classList.add("hide");$("game").classList.remove("hide");next()};
 function next(){
   idx++;if(idx>=order.length){order=shuffle(order);idx=0}

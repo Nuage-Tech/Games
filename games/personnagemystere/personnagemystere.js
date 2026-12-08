@@ -2,7 +2,7 @@ let D = [];  /* chargé depuis data/personnagemystere.json */
 let order=[],i=0,score=0,t=60,timer,log=[],armed=false,tilt=0,found=0;
 const $=id=>document.getElementById(id);
 const show=id=>["home","count","play","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const shuffle = NuageGames.shuffle;
 function cur(){if(i>=order.length){order=shuffle(D.map((_,k)=>k));i=0}return D[order[i]]}
 function show1(){$("nm").textContent=cur()}
 function mark(ok){

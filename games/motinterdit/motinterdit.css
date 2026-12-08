@@ -10,3 +10,12 @@
   .score{font-size:1.2rem}
   .big{font-size:4rem;font-weight:900;color:#ffd166}
   .note{opacity:.75}
+
+/* Smartphone en paysage : mots interdits côte à côte, boutons visibles */
+@media (orientation:landscape) and (max-height:520px){
+  .time{font-size:1.6rem}
+  .bar{margin-bottom:4px}
+  .target{font-size:2rem;margin:2px 0 6px}
+  .forb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .forb li{margin:0;padding:4px 12px;font-size:1rem}
+}

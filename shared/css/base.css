@@ -10,9 +10,22 @@
 *{box-sizing:border-box;margin:0}
 body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff}
 header{width:100%;max-width:var(--w,720px);display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:var(--hdr-gap,14px)}
-header a{color:#ffb703;text-decoration:none;font-weight:600}
+header small{font-size:.875rem}
+header a{color:#ffb703;text-decoration:none;font-weight:600;display:inline-block;min-width:44px;min-height:44px;line-height:20px;padding:12px;margin:-12px}
 main{width:100%;max-width:var(--w,720px);text-align:center}
 .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:var(--card-pad,22px);margin-bottom:var(--card-gap,14px)}
 button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:var(--btn-pad,12px 24px);background:#ffb703;color:#222;margin:4px}
 button.alt{background:transparent;border:2px solid #fff;color:#fff}
 .hide{display:none}
+button{min-height:44px}
+.chips span{line-height:32px;min-height:44px}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+
+/* Smartphone en paysage (écran bas) : mise en page compacte pour garder les boutons d'action visibles */
+@media (orientation:landscape) and (max-height:520px){
+  body{padding:8px 16px!important}
+  header{margin-bottom:6px!important}
+  .card{padding:12px 16px!important;margin-bottom:8px!important}
+  h2{margin-bottom:6px!important}
+  button:not(.ng-fab):not(.ng-close){padding:8px 20px!important}
+}

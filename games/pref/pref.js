@@ -102,6 +102,7 @@ document.addEventListener('keydown', e => {
   else if(e.key==='ArrowRight') choose('b');
   else if((e.key==='Enter'||e.key===' ') && locked){ e.preventDefault(); next.click() }
 });
+NuageGames.panel({rules:'Deux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
 /* Chargement des questions depuis data/pref.json puis démarrage */
 NuageGames.loadJSON('data/pref.json').then(d => {
   if(!d || !Array.isArray(d.questions) || !d.questions.length) throw new Error('Fichier de questions vide ou invalide');

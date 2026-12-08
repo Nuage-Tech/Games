@@ -14,3 +14,14 @@ main{flex:1}
   .pass{font-size:1.6rem;padding:20px 40px;width:100%;max-width:420px}
   .who{font-size:1.5rem;font-weight:800}
   .big{font-size:clamp(2rem,9vw,3.4rem);font-weight:900;color:#ff4d4d;margin:10px 0}
+
+/* Smartphone en paysage : la bombe passe à droite, le bouton « Suivant » reste visible */
+@media (orientation:landscape) and (max-height:520px){
+  .cat{min-height:0;font-size:1.3rem}
+  #play:not(.hide){display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+  #play>*{grid-column:1}
+  #play #bomb{grid-column:2;grid-row:1 / span 4;width:min(48vh,170px)}
+  #play p{margin:2px 0 6px!important}
+  .pass{font-size:1.2rem;padding:12px 24px!important}
+  .who{font-size:1.2rem}
+}

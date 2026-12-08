@@ -11,3 +11,11 @@
   .res .b{height:16px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
   .res .b i{display:block;height:100%;background:linear-gradient(90deg,#ffb703,#ff5d8f);width:0;transition:width .8s}
   .res .win .n{color:#ffb703;font-weight:800}
+
+/* Smartphone en paysage : écrans de vote et de résultats plus compacts */
+@media (orientation:landscape) and (max-height:520px){
+  .q{min-height:0;font-size:1.3rem}
+  button.pl{min-width:90px}
+  #bars{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  .res{margin:2px 0}
+}

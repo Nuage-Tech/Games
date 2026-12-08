@@ -14,17 +14,18 @@ function next(){
 }
 function turn(){
   $("who").textContent=P[vi]+", vote en secret : qui de nous ?";
-  $("btns").innerHTML=P.map(p=>`<button class="pl" data-p="${p}">${p}</button>`).join("");
+  $("btns").innerHTML=P.map((p,k)=>`<button class="pl" data-k="${k}">${NuageGames.esc(p)}</button>`).join("");
 }
-$("btns").onclick=e=>{const p=e.target.dataset.p;if(!p)return;votes[p]++;vi++;
+$("btns").onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;votes[P[+k]]++;vi++;
   if(vi<P.length){$("vote").classList.add("hide");setTimeout(()=>{$("vote").classList.remove("hide");turn()},350)}else show()};
 function show(){
   $("vote").classList.add("hide");$("result").classList.remove("hide");
   const max=Math.max(...Object.values(votes));
   $("bars").innerHTML=P.slice().sort((a,b)=>votes[b]-votes[a]).map(p=>
-    `<div class="res ${votes[p]===max?'win':''}"><div class="n"><span>${votes[p]===max?'👑 ':''}${p}</span><span>${votes[p]}</span></div><div class="b"><i data-w="${votes[p]/P.length*100}"></i></div></div>`).join("");
+    `<div class="res ${votes[p]===max?'win':''}"><div class="n"><span>${votes[p]===max?'👑 ':''}${NuageGames.esc(p)}</span><span>${votes[p]}</span></div><div class="b"><i data-w="${votes[p]/P.length*100}"></i></div></div>`).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".b i").forEach(i=>i.style.width=i.dataset.w+"%")));
 }
 $("next").onclick=next;
 $("end").onclick=()=>{$("game").classList.add("hide");$("setup").classList.remove("hide");$("count").textContent=""};
+NuageGames.panel({rules:'Une affirmation s\u2019affiche. Chacun, à tour de rôle et en secret, vote pour la personne du groupe qui correspond le mieux, puis le téléphone révèle les résultats.'});
 NuageGames.boot('data/quidenous.json', function(d){ S = d.items.map(function(i){return i.text}) });

@@ -55,6 +55,10 @@
   @keyframes bobk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
   .phone{transform-box:fill-box;transform-origin:50% 50%;animation:ph 1.2s ease-in-out infinite}
   @keyframes ph{50%{transform:scale(1.08)}}
+  .gd-b{transform-box:fill-box;transform-origin:50% 100%;animation:gdb 2.2s ease-in-out infinite}
+  @keyframes gdb{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+  .gd-q{transform-box:fill-box;transform-origin:50% 50%;animation:gdq 2s ease-in-out infinite}
+  @keyframes gdq{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
   /* animations */
   .hg{transform-box:fill-box;transform-origin:50% 100%}
   .hg.pop{animation:pop .35s ease-out}
@@ -145,6 +149,14 @@
     <a class="game emo" style="background:linear-gradient(160deg,#5b3fd0,#150f34)" href="personnagemystere.html" aria-label="Jouer à Personnage mystère">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="bob"><path d="M124 270 Q130 204 200 198 Q270 204 276 270Z" fill="#4f46e5"/><rect x="186" y="170" width="28" height="36" rx="8" fill="#e2a47c"/><ellipse cx="200" cy="120" rx="52" ry="58" fill="#f6c6a0"/><path d="M148 100 Q150 56 200 52 Q250 56 252 100 Q230 74 200 76 Q170 74 148 100Z" fill="#3a2a1f"/><g class="phone"><rect x="166" y="64" width="68" height="48" rx="8" fill="#111" stroke="#ffe08a" stroke-width="3"/><text x="200" y="100" text-anchor="middle" font-size="32" font-weight="900" fill="#ffe08a" font-family="system-ui">?</text></g><circle cx="180" cy="134" r="4" fill="#2b1b12"/><circle cx="220" cy="134" r="4" fill="#2b1b12"/><path d="M182 160 Q200 172 218 160" stroke="#b5483a" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>
       <div class="label"><b>Personnage mystère</b><span>Téléphone sur le front, devine par oui/non</span><br><span class="go">Jouer</span></div>
+    </a>
+    <!-- Le Grand Défi -->
+    <a class="game emo" style="background:linear-gradient(160deg,#4a35c9,#14103a)" href="quiz.html" aria-label="Jouer à Le Grand Défi">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <rect class="gd-b" style="animation-delay:0.12s" x="40" y="205" width="24" height="25" rx="6" fill="hsl(136,70%,48%)"/><text x="52" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">1</text><rect class="gd-b" style="animation-delay:0.24s" x="72" y="194" width="24" height="36" rx="6" fill="hsl(122,70%,48%)"/><text x="84" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">2</text><rect class="gd-b" style="animation-delay:0.36s" x="104" y="183" width="24" height="47" rx="6" fill="hsl(108,70%,48%)"/><text x="116" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">3</text><rect class="gd-b" style="animation-delay:0.48s" x="136" y="172" width="24" height="58" rx="6" fill="hsl(94,70%,48%)"/><text x="148" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">4</text><rect class="gd-b" style="animation-delay:0.6s" x="168" y="161" width="24" height="69" rx="6" fill="hsl(80,70%,48%)"/><text x="180" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">5</text><rect class="gd-b" style="animation-delay:0.72s" x="200" y="150" width="24" height="80" rx="6" fill="hsl(66,70%,48%)"/><text x="212" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">6</text><rect class="gd-b" style="animation-delay:0.84s" x="232" y="139" width="24" height="91" rx="6" fill="hsl(52,70%,48%)"/><text x="244" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">7</text><rect class="gd-b" style="animation-delay:0.96s" x="264" y="128" width="24" height="102" rx="6" fill="hsl(38,70%,48%)"/><text x="276" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">8</text><rect class="gd-b" style="animation-delay:1.08s" x="296" y="117" width="24" height="113" rx="6" fill="hsl(24,70%,48%)"/><text x="308" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">9</text><rect class="gd-b" style="animation-delay:1.2s" x="328" y="106" width="24" height="124" rx="6" fill="hsl(10,70%,48%)"/><text x="340" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui">10</text>
+        <g class="gd-q"><circle cx="200" cy="82" r="48" fill="#ffb703"/><text x="200" y="104" text-anchor="middle" font-size="68" font-weight="900" fill="#2a1a00" font-family="system-ui">?</text></g>
+      </svg>
+      <div class="label"><b>Le Grand Défi</b><span>Évalue-toi de 1 à 10 et relève la question</span><br><span class="go">Jouer</span></div>
     </a>
   </div>
 </main>

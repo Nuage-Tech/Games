@@ -11,7 +11,7 @@
   .win{color:#4ade80}.lose{color:#ff4d6d}
   .note{opacity:.75}
 
-/* Smartphone en paysage : compteur et bouton +1 côte à côte, tout reste visible */
+/* Smartphone en paysage : compteur et bouton +1 cÃ´te Ã  cÃ´te, tout reste visible */
 @media (orientation:landscape) and (max-height:520px){
   .cat{margin:2px 0;font-size:1.4rem}
   .timer{font-size:clamp(2.4rem,20vh,4.5rem)}

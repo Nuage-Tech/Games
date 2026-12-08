@@ -15,7 +15,7 @@ main{flex:1}
   .who{font-size:1.5rem;font-weight:800}
   .big{font-size:clamp(2rem,9vw,3.4rem);font-weight:900;color:#ff4d4d;margin:10px 0}
 
-/* Smartphone en paysage : la bombe passe à droite, le bouton « Suivant » reste visible */
+/* Smartphone en paysage : la bombe passe Ã  droite, le bouton Â« Suivant Â» reste visible */
 @media (orientation:landscape) and (max-height:520px){
   .cat{min-height:0;font-size:1.3rem}
   #play:not(.hide){display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}

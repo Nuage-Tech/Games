@@ -11,7 +11,7 @@
   .big{font-size:4rem;font-weight:900;color:#ffd166}
   .note{opacity:.75}
 
-/* Smartphone en paysage : mots interdits côte à côte, boutons visibles */
+/* Smartphone en paysage : mots interdits cÃ´te Ã  cÃ´te, boutons visibles */
 @media (orientation:landscape) and (max-height:520px){
   .time{font-size:1.6rem}
   .bar{margin-bottom:4px}

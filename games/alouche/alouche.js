@@ -24,11 +24,11 @@ function question(){
 }
 /* Chacun son tour : nouvel ordre à chaque question, jamais deux fois de suite le même premier joueur */
 function newOrder(){const first=turns[0];do NuageGames.shuffle(turns);while(qi&&turns[0]===first)}
+/* Chacun son tour : rien à cacher, on passe directement au curseur du joueur suivant */
 function turn(){
+  if(open)return play();
   $("pname").textContent=turns[pi];
-  $("phow").textContent=open
-    ?(pi?"À toi de jouer, en tenant compte des réponses déjà données.":"Tu commences ! Ordre pour cette question : "+turns.join(", ")+".")
-    :"Passe-lui le téléphone. Les autres ne regardent pas !";
+  $("phow").textContent="Passe-lui le téléphone. Les autres ne regardent pas !";
   show("pass");
 }
 /* Repère au-dessus du curseur ; 24 px = largeur du bouton du curseur */
@@ -37,17 +37,25 @@ function setVal(v){
   const r=$("rng");v=Math.min(+r.max,Math.max(+r.min,v));
   r.value=v;$("v").textContent=fmt(+r.value,cur.step);
 }
-$("ready").onclick=()=>{
+function play(){
   $("q").textContent=cur.question;$("u").textContent=cur.unit;
   const r=$("rng");r.min=cur.min;r.max=cur.max;r.step=cur.step;
   $("lo").textContent=fmt(cur.min,cur.step);$("hi").textContent=fmt(cur.max,cur.step);
+  $("turn").classList.toggle("hide",!open);
+  if(open){
+    const after=turns.slice(pi+1);
+    $("turn").innerHTML=`👉 À ${esc(turns[pi])} de jouer<small>${after.length?"Ensuite : "+after.map(esc).join(", "):"Dernière réponse avant le résultat"}</small>`;
+    /* un double appui sur « Valider » ne doit pas répondre à la place du joueur suivant */
+    $("ok").disabled=true;setTimeout(()=>{$("ok").disabled=false},600);
+  }
   const seen=open?turns.slice(0,pi):[];
   $("pins").classList.toggle("hide",!seen.length);
   $("pins").innerHTML=seen.map((p,i)=>pin(guesses[p],i===pi-1?"last":"",i+1)).join("");
   $("seen").innerHTML=seen.map((p,i)=>`<span><b>${i+1}</b> ${esc(p)} : ${fmt(guesses[p],cur.step)}</span>`).join("");
   show("guess");setVal(Math.round((cur.min+cur.max)/2/cur.step)*cur.step);
-  NuageGames.announce(cur.question);
-};
+  NuageGames.announce(open?"À "+turns[pi]+" de jouer. "+cur.question:cur.question);
+}
+$("ready").onclick=play;
 $("rng").oninput=()=>setVal(+$("rng").value);
 $("minus").onclick=()=>setVal(+$("rng").value-cur.step);
 $("plus").onclick=()=>setVal(+$("rng").value+cur.step);

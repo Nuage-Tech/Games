@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('next');
 let deck = [], i = 0, locked = false, timer = null, idleTimer = null;
 
+const session = NuageGames.session('pref');
+const who = NuageGames.who([document.querySelector('[data-who]')], {label:'Qui répond ?'});
 const shuffle = NuageGames.shuffle;
 function start(){deck = shuffle(Q.map(q=>q.slice())); i = 0; show()}
 
@@ -28,6 +30,7 @@ function show(){
 /* ---------- choix ---------- */
 function choose(side){
   if(locked || !deck.length) return; locked = true;
+  session.add(who.name(), {m:1});
   clearTimeout(idleTimer);
   // fige l'angle courant puis fait pencher la balance côté choisi (le côté choisi descend)
   const cur = getComputedStyle(stage).getPropertyValue('--ang').trim() || '0deg';

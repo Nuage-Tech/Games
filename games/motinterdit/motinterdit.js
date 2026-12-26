@@ -1,5 +1,7 @@
 let D = [];  /* chargé depuis data/motinterdit.json */
-let order=[],i=0,score=0,found=0,t=30,timer,DUR=30;
+let order=[],i=0,score=0,found=0,t=30,timer,DUR=30,player="";
+const session=NuageGames.session("motinterdit");
+const who=NuageGames.who([...document.querySelectorAll("[data-who]")],{label:"Qui fait deviner ?"});
 const $=id=>document.getElementById(id);
 const show=id=>["home","play","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const shuffle = NuageGames.shuffle;
@@ -9,13 +11,13 @@ function card(){
 }
 function start(){
   if(!order.length)order=shuffle(D.map((_,k)=>k));
-  DUR=NuageGames.opt("duree",30);found=0;t=DUR;show("play");card();tick();NuageGames.keepAwake(true);
+  DUR=NuageGames.opt("duree",30);found=0;player=who.name();t=DUR;show("play");card();tick();NuageGames.keepAwake(true);
   /* décompte calculé sur l'horloge (Date.now) : reste exact même si le navigateur ralentit les minuteurs */
   const end=Date.now()+DUR*1000;
   clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));tick();if(t<=0){clearInterval(timer);finish()}},200);
 }
 function tick(){$("t").textContent=t;const b=$("b");b.style.width=(t/DUR*100)+"%";b.style.background=t>10?"#4ade80":t>5?"#fbbf24":"#ef4444"}
-function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");$("final").textContent=found;show("end")}
+function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");$("final").textContent=found;session.add(player,{m:1,mots:found,"^record":found});show("end")}
 $("go").onclick=start;$("again").onclick=start;
 $("ok").onclick=()=>{found++;score++;$("sc").textContent=score;i++;card()};
 $("skip").onclick=()=>{i++;card()};

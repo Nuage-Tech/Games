@@ -1,5 +1,5 @@
 let Q = [];  /* chargé depuis data/alouche.json */
-let P=[],order=[],qi=0,pi=0,guesses=[],scores={},cur,ROUNDS=5;
+let P=[],order=[],qi=0,pi=0,guesses=[],scores={},cur,ROUNDS=5,stats={};
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","guess","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const esc=NuageGames.esc;
@@ -8,7 +8,7 @@ NuageGames.playerSetup({players:P,min:2,max:6,onAdd:p=>scores[p]=0});
 
 function newGame(){
   ROUNDS=Math.min(NuageGames.opt("rounds",5),Q.length);
-  P.forEach(p=>scores[p]=0);
+  P.forEach(p=>scores[p]=0);stats={};
   order=NuageGames.shuffle(Q.map((_,i)=>i)).slice(0,ROUNDS);
   qi=0;question();
 }
@@ -39,6 +39,8 @@ function reveal(){
   $("ans").textContent=fmt(cur.answer,cur.step)+" "+cur.unit;$("expl").textContent=cur.note||"";
   $("rows").innerHTML=P.map((p,i)=>{
     const w=gaps[i]===best;if(w)scores[p]++;
+    /* ecart : distance à la réponse, en % de l'étendue du curseur ; pile : réponse exacte */
+    stats[p]=NuageGames.tally(stats[p],{q:1,ecart:Math.round(gaps[i]/(cur.max-cur.min)*1000)/10,pile:gaps[i]===0?1:0});
     return `<div class="r ${w?'win':''}"><span>${w?'👑 ':''}${esc(p)}<small>a répondu ${fmt(guesses[i],cur.step)}</small></span><span>écart ${fmt(gaps[i],cur.step)}</span></div>`;
   }).join("");
   $("next").textContent=qi+1<ROUNDS?"Question suivante →":"Voir le résultat final";
@@ -47,6 +49,7 @@ function reveal(){
 }
 $("next").onclick=()=>{qi++;if(qi<ROUNDS)question();else finish()};
 function finish(){
+  NuageGames.saveGame("alouche",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
   $("rank").innerHTML=rk.map(p=>`<div class="rk ${scores[p]===top?'first':''}"><span>${scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
   $("info").textContent="";show("end");

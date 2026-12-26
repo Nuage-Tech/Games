@@ -164,13 +164,15 @@ function buildThemes(){
 
 /* ---------- Jeu ---------- */
 const card=$("card");
+const who=NuageGames.who([document.querySelector("[data-who]")]);
+let session=null,player="";
 let deck=[],idx=0,shown=0,score=0,played=0,answered=false,cur=null,gid=0,themeName=null;
 const cache=new Map();
 const prepare=p=>{if(!cache.has(p.name)) cache.set(p.name,makeCrop(p)); return cache.get(p.name);};
 function updateScore(){$("score").textContent=score;$("played").textContent=played;}
 
 async function startGame(theme){
-  const my=++gid; themeName=theme; score=0;played=0;shown=0;idx=0;updateScore();
+  const my=++gid; themeName=theme; session=NuageGames.session("cheveux"); player=who.name(); score=0;played=0;shown=0;idx=0;updateScore();
   show("game"); card.innerHTML=`<div class="loading">Chargement des photos et du détecteur de visage…</div>`;
   try{ await Promise.all([ensurePeople(),ensureDetector()]); }
   catch(e){ if(my===gid) card.innerHTML=`<div class="err">Impossible de charger les photos ou le détecteur.<br>Vérifie ta connexion Internet puis réessaie.<br><small>${e.message}</small></div>`; return; }
@@ -218,6 +220,7 @@ function submit(){
   const input=$("ans"); if(!input.value.trim()) return;
   answered=true; played++;
   const ok=isCorrect(input.value,cur); if(ok) score++;
+  session.add(player,{[ok?"ok":"ko"]:1,[(ok?"ok@":"ko@")+cur.cat]:1});
   updateScore();
   const res=$("res");
   res.className="result "+(ok?"ok":"ko");

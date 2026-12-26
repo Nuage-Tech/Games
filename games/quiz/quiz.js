@@ -259,6 +259,7 @@ function judge(correct){
   const q=QBYID.get(g.qid),idx=curIdx(g),name=g.players[idx].name;
   const res={name:name,pts:0,bets:[],defi:0,correct:!!correct};
   if(correct){res.pts=q.level;addPoints(g,idx,res.pts)}
+  {const k=correct?'ok':'ko',m={};m[k]=1;m[k+'@'+catById(q.cat).name]=1;if(correct)m['^niveau']=q.level;g.players[idx].stats=NuageGames.tally(g.players[idx].stats,m)}
   if(g.mode==='soiree'){
     Object.keys(g.bets).forEach(k=>{
       const bi=+k;
@@ -319,6 +320,9 @@ function endGame(reason){
   const g=st.game;
   g.over=true;g.reason=reason||'';g.phase='victory';
   store.del('gd_save');
+  const pts={},extra={};
+  g.players.forEach(p=>{pts[p.name]=p.score;extra[p.name]=p.stats||{}});
+  NuageGames.saveGame('quiz',pts,extra);
   go('victory');
 }
 function nextTurn(){
@@ -489,7 +493,7 @@ const VIEWS={
       P.map((nm,i)=>'<div class="prow"><span class="num">'+(i+1)+'</span><input data-in="'+i+'" value="'+esc(nm)+'" maxlength="16" aria-label="Nom du joueur '+(i+1)+'" autocomplete="off">'+
         (P.length>m.min?'<button class="ib" data-act="delP" data-v="'+i+'" aria-label="Retirer">✕</button>':'')+'</div>').join('')+
       (P.length<m.max?'<button class="btn alt" data-act="addP" style="min-height:46px">＋ Ajouter un joueur</button>':'')+
-      '</div><button class="btn" data-act="start"'+(P.length<m.min?' disabled':'')+'>🚀 Lancer la partie</button></div>';
+      '</div>'+savedPlayers()+'<button class="btn" data-act="start"'+(P.length<m.min?' disabled':'')+'>🚀 Lancer la partie</button></div>';
   },
   subject(){
     const g=st.game,s=SUBJBYID.get(g.cur),c=catById(s.cat),p=curPlayer(g);
@@ -570,6 +574,13 @@ const VIEWS={
   },
   car(){return '<div class="car"></div>'}
 };
+/* Joueurs déjà enregistrés sur l'appareil (tous jeux confondus), absents de la liste */
+function savedPlayers(){
+  const P=st.setup.players,full=P.length>=MODES[st.setup.mode].max&&!P.some(isDefault);
+  const o=NuageGames.roster().filter(p=>!P.some(n=>n.trim().toLowerCase()===p.n.toLowerCase()));
+  return o.length&&!full?'<div class="ng-saved"><p>Joueurs enregistrés</p>'+o.map(p=>'<button type="button" data-act="savedP" data-v="'+esc(p.n)+'">＋ '+esc(p.n)+'</button>').join('')+'</div>':'';
+}
+const isDefault=n=>/^\s*(joueur \d+)?\s*$/i.test(n);
 function pickAltExists(g){
   const cand=subjectsWithQuestions(g).filter(s=>s.id!==g.cur);
   return cand.length>0;
@@ -638,6 +649,7 @@ function act(a,d){
     case 'catsFun':S.cats=FUN_CATS.slice();saveSetup();render();break;
     case 'toPlayers':{
       const m=MODES[S.mode];
+      if(S.players.every(isDefault)&&NuageGames.group().length)S.players=NuageGames.group().slice();   /* dernier groupe, quel que soit le jeu */
       while(S.players.length<m.min)S.players.push('Joueur '+(S.players.length+1));
       if(S.players.length>m.max)S.players=S.players.slice(0,m.max);
       go('players');break;
@@ -645,10 +657,15 @@ function act(a,d){
     case 'carGo':carStart();break;
     case 'carStop':carStop();go('home');break;
     case 'addP':if(S.players.length<MODES[S.mode].max){S.players.push('Joueur '+(S.players.length+1));saveSetup();render()}break;
+    case 'savedP':{   /* prend la place d'un « Joueur 1 » non renommé, sinon s'ajoute */
+      const i=S.players.findIndex(isDefault);
+      if(i>=0)S.players[i]=d.v;else if(S.players.length<MODES[S.mode].max)S.players.push(d.v);
+      saveSetup();render();break;
+    }
     case 'delP':if(S.players.length>MODES[S.mode].min){S.players.splice(+d.v,1);saveSetup();render()}break;
     case 'start':{
       const m=MODES[S.mode];
-      S.players=uniqueNames(S.players);saveSetup();
+      S.players=uniqueNames(S.players).map(NuageGames.addPlayer);saveSetup();NuageGames.setGroup(S.players);
       if(S.players.length<m.min||S.players.length>m.max){toast('Nombre de joueurs invalide');break}
       const ng=newGame();
       if(!ng){toast('Configuration invalide');break}
@@ -692,6 +709,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)saveG
 if(!Array.isArray(st.setup.cats)||!st.setup.cats.every(c=>CATS.some(x=>x.id===c)))st.setup.cats=CATS.map(c=>c.id);
 if(!Array.isArray(st.setup.players)||!st.setup.players.length)st.setup.players=['Joueur 1','Joueur 2'];
 if(!MODES[st.setup.mode])st.setup.mode='classique';
+NuageGames.playerCss();
 render();
 })();
 }, 'questions');

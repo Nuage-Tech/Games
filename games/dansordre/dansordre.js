@@ -1,5 +1,5 @@
 let Q = [];  /* chargé depuis data/dansordre.json */
-let P=[],order=[],qi=0,pi=0,scores={},round={},cur,arr=[],timer,ROUNDS=5;
+let P=[],order=[],qi=0,pi=0,scores={},round={},cur,arr=[],timer,ROUNDS=5,stats={};
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","play","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const esc=NuageGames.esc;
@@ -8,7 +8,7 @@ NuageGames.playerSetup({players:P,min:1,max:6,onAdd:p=>scores[p]=0});
 
 function newGame(){
   ROUNDS=Math.min(NuageGames.opt("rounds",5),Q.length);
-  P.forEach(p=>scores[p]=0);
+  P.forEach(p=>scores[p]=0);stats={};
   order=NuageGames.shuffle(Q.map((_,i)=>i)).slice(0,ROUNDS);
   qi=0;nextRound();
 }
@@ -67,7 +67,8 @@ $("ok").onclick=validate;
 function validate(){
   clearInterval(timer);NuageGames.keepAwake(false);
   const pts=arr.filter((it,i)=>it===cur.sorted[i]).length;
-  round[P[pi]]=pts;scores[P[pi]]+=pts;pi++;
+  round[P[pi]]=pts;scores[P[pi]]+=pts;
+  stats[P[pi]]=NuageGames.tally(stats[P[pi]],{m:1,sur:cur.sorted.length,parfait:pts===cur.sorted.length?1:0});pi++;
   if(pi<P.length)turn();else reveal();
 }
 function reveal(){
@@ -80,6 +81,7 @@ function reveal(){
 }
 $("next").onclick=()=>{qi++;if(qi<ROUNDS)nextRound();else finish()};
 function finish(){
+  NuageGames.saveGame("dansordre",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]],max=ROUNDS*5;
   $("rank").innerHTML=rk.map(p=>`<div class="rk2 ${P.length>1&&scores[p]===top?'first':''}"><span>${P.length>1&&scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} / ${max}</span></div>`).join("");
   $("info").textContent="";show("end");

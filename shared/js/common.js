@@ -55,10 +55,15 @@
    * Attend dans la page : un formulaire #f, un champ #name, un conteneur #chips et un bouton #start.
    * options : players (tableau modifié sur place), min (joueurs requis pour activer #start),
    *           max (12 par défaut), onAdd(nom) appelé après chaque ajout.
+   * Les joueurs sont enregistrés sur l'appareil : le dernier groupe est repris d'office, quel que soit le jeu,
+   * et les autres joueurs connus sont proposés sous le formulaire.
    */
   NG.playerSetup = function (o) {
     const $ = function (id) { return document.getElementById(id); };
     const max = o.max || 12;
+    const saved = document.createElement('div');
+    saved.className = 'ng-saved'; $('chips').after(saved);
+    playerCss();
     /* Accessibilité : champ étiqueté, pastilles atteignables et activables au clavier */
     $('name').setAttribute('aria-label', 'Prénom du joueur');
     function chips() {
@@ -66,7 +71,20 @@
         return '<span data-i="' + i + '" role="button" tabindex="0" aria-label="Retirer ' + NG.esc(p) + '">' + NG.esc(p) + ' ✕</span>';
       }).join('');
       $('start').disabled = o.players.length < o.min;
+      const others = NG.roster().filter(function (p) { return !has(p.n); });
+      saved.innerHTML = others.length && o.players.length < max
+        ? '<p>Joueurs enregistrés</p>' + others.map(function (p) { return '<button type="button" data-n="' + NG.esc(p.n) + '">＋ ' + NG.esc(p.n) + '</button>'; }).join('')
+        : '';
     }
+    const has = function (n) { return o.players.some(function (p) { return same(p, n); }); };
+    function add(n) {
+      if (!n || o.players.length >= max || has(n)) return;
+      n = NG.addPlayer(n);
+      o.players.push(n);
+      if (o.onAdd) o.onAdd(n);
+      chips();
+    }
+    saved.onclick = function (e) { const b = e.target.closest('button'); if (b) add(b.dataset.n); };
     $('chips').onkeydown = function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.i !== undefined) {
         e.preventDefault(); e.target.click();
@@ -74,12 +92,7 @@
     };
     $('f').onsubmit = function (e) {
       e.preventDefault();
-      const v = $('name').value.trim();
-      if (v && o.players.length < max && !o.players.includes(v)) {
-        o.players.push(v);
-        if (o.onAdd) o.onAdd(v);
-        chips();
-      }
+      add($('name').value.trim());
       $('name').value = '';
       $('name').focus();
     };
@@ -87,6 +100,9 @@
       const i = e.target.dataset.i;
       if (i !== undefined) { o.players.splice(+i, 1); chips(); }
     };
+    $('start').addEventListener('click', function () { NG.setGroup(o.players); });
+    NG.group().slice(0, max).forEach(add);
+    chips();
   };
   /* ------------------------------------------------------------------ */
   /* Préférences (localStorage, avec repli silencieux si indisponible)   */
@@ -97,6 +113,130 @@
     },
     set: function (k, v) { try { localStorage.setItem('ng.' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } }
   };
+
+  /* ------------------------------------------------------------------ */
+  /* Joueurs enregistrés et statistiques (sur cet appareil uniquement)   */
+  /* ------------------------------------------------------------------ */
+  /* ng.players : [{ n: nom, t: dernière utilisation }]   ng.group : noms du dernier groupe
+     ng.log     : [{ id, g: jeu, t: date, p: { nom: mesures }, x: mesures sans joueur }], une entrée par partie.
+     Mesures : nombres additionnés d'une partie à l'autre. Préfixe ^ = on garde le maximum ; « ok@Films » = détail par thème. */
+  const MAX_LOG = 3000;
+  const same = function (a, b) { return a.toLowerCase() === b.toLowerCase(); };
+  const anon = function (n) { return !n || /^joueur \d+$/i.test(n); };   /* noms par défaut : jamais enregistrés */
+  /** Joueurs connus, du plus récent au plus ancien. */
+  NG.roster = function () { return NG.store.get('players', []).slice().sort(function (a, b) { return b.t - a.t; }); };
+  /** Enregistre un joueur (ou met à jour sa date) et renvoie son nom tel qu'il est déjà connu. */
+  NG.addPlayer = function (n) {
+    n = String(n).trim().slice(0, 16);
+    if (anon(n)) return n;
+    const all = NG.store.get('players', []), p = all.find(function (x) { return same(x.n, n); });
+    if (p) p.t = Date.now(); else all.push({ n: n, t: Date.now() });
+    NG.store.set('players', all);
+    return p ? p.n : n;
+  };
+  NG.group = function () { return NG.store.get('group', []); };
+  NG.setGroup = function (names) { NG.store.set('group', names.filter(function (n) { return !anon(n); })); };
+  /** Ajoute les mesures m à l'objet a (créé au besoin) et le renvoie. */
+  NG.tally = function (a, m) {
+    a = a || {};
+    Object.keys(m).forEach(function (k) { a[k] = k[0] === '^' ? Math.max(a[k] || 0, m[k]) : (a[k] || 0) + m[k]; });
+    return a;
+  };
+  /**
+   * Partie en cours d'enregistrement pour un jeu. L'entrée est créée au premier add(), puis complétée.
+   * add(nom, mesures) : nom vide = mesure sans joueur. end() : le prochain add() ouvrira une nouvelle partie.
+   */
+  NG.session = function (game) {
+    let id = null;
+    return {
+      add: function (name, m) {
+        const log = NG.store.get('log', []);
+        let e = id && log.find(function (x) { return x.id === id; });
+        if (!e) {
+          id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          e = { id: id, g: game, t: Date.now(), p: {} }; log.push(e);
+        }
+        if (anon(name)) e.x = NG.tally(e.x, m);
+        else { name = NG.addPlayer(name); e.p[name] = NG.tally(e.p[name], m); }
+        NG.store.set('log', log.slice(-MAX_LOG));
+      },
+      end: function () { id = null; }
+    };
+  };
+  /**
+   * Enregistre une partie terminée. scores : { nom: points }, extra : { nom: mesures }.
+   * À plusieurs, d = partie disputée et v = victoire (partagée en cas d'égalité, aucune si tout le monde est à égalité).
+   */
+  NG.saveGame = function (game, scores, extra) {
+    const s = NG.session(game), names = Object.keys(scores), vals = names.map(function (n) { return scores[n]; });
+    const top = Math.max.apply(null, vals), draw = vals.every(function (v) { return v === top; });
+    names.forEach(function (n) {
+      const m = NG.tally({ pts: scores[n] }, extra && extra[n] || {});
+      if (names.length > 1) { m.d = 1; m.v = !draw && scores[n] === top ? 1 : 0; }
+      s.add(n, m);
+    });
+  };
+
+  let cssDone = false;
+  NG.playerCss = playerCss;
+  function playerCss() {
+    if (cssDone) return; cssDone = true;
+    const css = document.createElement('style');
+    css.textContent =
+      '.ng-saved p{margin:10px 0 2px;font-size:.9rem;opacity:.85}' +
+      '.ng-saved button,.ng-who button{font:600 .95rem/1.2 system-ui,sans-serif!important;min-height:44px;margin:3px!important;padding:8px 14px!important;border-radius:999px;' +
+      'background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer;width:auto;box-shadow:none}' +
+      '.ng-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:10px auto;font:600 .95rem system-ui,sans-serif}' +
+      '.ng-who>span{margin-right:6px}' +
+      '.ng-who button[aria-pressed=true]{background:#fff;color:#1c1840;border-color:#fff}' +
+      '.ng-who form{display:flex;align-items:center}' +
+      '.ng-who input{font:16px system-ui,sans-serif;width:130px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff}';
+    document.head.appendChild(css);
+  }
+  /**
+   * Choix du joueur dans les jeux sans liste de joueurs : pastilles des joueurs connus, et « ＋ » pour en ajouter un.
+   * els : conteneurs où l'afficher. o.label : texte devant. o.keep : false pour ne pas reprendre le dernier choix.
+   * Renvoie { name(), clear() } ; name() est vide si personne n'est choisi (la partie compte alors sans joueur).
+   */
+  NG.who = function (els, o) {
+    o = o || {};
+    let cur = o.keep === false ? '' : NG.store.get('who', ''), adding = null;
+    playerCss();
+    if (cur && !NG.roster().some(function (p) { return p.n === cur; })) cur = '';
+    function draw() {
+      const g = NG.group(), r = NG.roster().map(function (p) { return p.n; });
+      /* le dernier groupe d'abord ; huit pastilles au plus */
+      const list = r.filter(function (n) { return g.includes(n); }).concat(r.filter(function (n) { return !g.includes(n); })).slice(0, 8);
+      if (cur && !list.includes(cur)) list[list.length - 1] = cur;
+      list.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+      els.forEach(function (el) {
+        el.className = 'ng-who'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', o.label || 'Qui joue ?');
+        el.innerHTML = '<span>' + NG.esc(o.label || 'Qui joue ?') + '</span>' + list.map(function (n) {
+          return '<button type="button" data-n="' + NG.esc(n) + '" aria-pressed="' + (n === cur) + '">' + NG.esc(n) + '</button>';
+        }).join('') + (adding === el
+          ? '<form><input maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur" autocomplete="off"><button>OK</button></form>'
+          : '<button type="button" data-add aria-label="Ajouter un joueur">＋' + (list.length ? '' : ' Ajouter un joueur') + '</button>');
+      });
+    }
+    function pick(n) { cur = n; if (o.keep !== false) NG.store.set('who', n); draw(); }
+    els.forEach(function (el) {
+      el.onclick = function (e) {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.add !== undefined) { adding = el; draw(); el.querySelector('input').focus(); }
+        else if (b.dataset.n) { const n = b.dataset.n; pick(n === cur ? '' : n); const f = Array.from(el.querySelectorAll('button')).find(function (x) { return x.dataset.n === n; }); if (f) f.focus(); }
+      };
+      el.onsubmit = function (e) {
+        e.preventDefault();
+        const v = el.querySelector('input').value.trim(); adding = null;
+        if (anon(v)) draw(); else pick(NG.addPlayer(v));
+      };
+      /* les raccourcis clavier du jeu ne doivent pas réagir à la saisie */
+      el.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Escape' && adding) { adding = null; draw(); } };
+    });
+    draw();
+    return { name: function () { return cur; }, clear: function () { cur = ''; draw(); } };
+  };
+
   /** Son et vibration activés ? (réglage commun, vrai par défaut) */
   NG.soundOn = function () { return NG.store.get('sound', true) !== false; };
   /** Valeur d'un réglage propre à un jeu (voir NG.panel). */
@@ -216,6 +356,9 @@
     const big = document.createElement('input'); big.type = 'checkbox'; big.checked = !!NG.store.get('big', false);
     big.onchange = function () { NG.store.set('big', big.checked); applyBig(); };
     row('Grands caractères', big);
+    const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = '📊 Voir les statistiques';
+    st.style.cssText = 'display:inline-block;padding:12px 0;color:#ffd166;font-weight:700';
+    box.appendChild(st);
     const close = document.createElement('button'); close.type = 'button'; close.className = 'ng-close'; close.textContent = 'Fermer';
     box.appendChild(close);
 

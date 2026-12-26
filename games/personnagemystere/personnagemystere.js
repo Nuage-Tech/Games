@@ -1,5 +1,7 @@
 let D = [];  /* chargé depuis data/personnagemystere.json */
-let order=[],i=0,score=0,t=60,timer,log=[],armed=false,tilt=0,found=0;
+let order=[],i=0,score=0,t=60,timer,log=[],armed=false,tilt=0,found=0,player="";
+const session=NuageGames.session("personnagemystere");
+const who=NuageGames.who([...document.querySelectorAll("[data-who]")],{label:"Qui devine ?"});
 const $=id=>document.getElementById(id);
 const show=id=>["home","count","play","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const shuffle = NuageGames.shuffle;
@@ -15,7 +17,7 @@ function begin(){
   if(!order.length)order=shuffle(D.map((_,k)=>k));
   /* iOS 13+ : l'accès à l'inclinaison exige une autorisation, demandée ici (geste de l'utilisateur) */
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){try{DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}}
-  log=[];found=0;let c=3;$("cn").textContent=c;show("count");
+  log=[];found=0;player=who.name();let c=3;$("cn").textContent=c;show("count");
   const x=setInterval(()=>{c--;if(c>0)$("cn").textContent=c;else{clearInterval(x);run()}},900);
 }
 function run(){
@@ -24,7 +26,7 @@ function run(){
   const end=Date.now()+DUR*1000;
   clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},200);
 }
-function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");$("final").textContent=found+" trouvé"+(found>1?"s":"");
+function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");session.add(player,{m:1,mots:found,"^record":found});$("final").textContent=found+" trouvé"+(found>1?"s":"");
   $("log").innerHTML=log.map(l=>`<li>${NuageGames.esc(l)}</li>`).join("");show("end")}
 $("go").onclick=begin;$("again").onclick=begin;
 

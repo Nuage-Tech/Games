@@ -66,10 +66,11 @@ Obligatoires par thème : `key` (unique), `title`, `question`, `unit`, au moins 
 { "schema": "nuage-games/people@1", "game": "cheveux", "categories": ["Sport", "Fiction"],
   "themes": [ { "category": "Sport", "icon": "⚽" } ],
   "items": [ { "id": "cheveux-001", "category": "Sport", "name": "Lionel Messi", "aliases": ["messi", "leo messi"],
-               "wikipedia": "Lionel Messi", "commons": null } ] }
+               "image": "assets/cheveux/cheveux-001-coiffure.webp", "photo": "assets/cheveux/cheveux-001.webp",
+               "credit": { "author": "…", "license": "CC BY-SA 3.0", "licenseUrl": "https://…", "source": "https://commons.wikimedia.org/wiki/File:…" } } ] }
 ```
-Obligatoires : `id`, `category` (parmi `categories`), `name`, `aliases` (liste, éventuellement vide), et au moins une source de photo : `wikipedia` (titre de page Wikipédia EN) ou `commons` (fichier Wikimedia Commons, commençant par `File:`).
-Si un jour les photos sont stockées dans le dépôt, le champ facultatif `image` (chemin relatif à la racine, fichier existant) est déjà contrôlé par le validateur.
+Obligatoires : `id`, `category` (parmi `categories`), `name`, `aliases` (liste, éventuellement vide), `image` (coiffure seule, au format 2,2:1, coupée au-dessus des sourcils), `photo` (photo complète, montrée après la réponse)
+et `credit` (`author`, `license`, `source` ; `licenseUrl` vaut `null` pour le domaine public). Les deux fichiers doivent exister dans `assets/cheveux/`.
 
 ## `estimate@1` — estimations chiffrées (implémenté : alouche, « À la louche »)
 

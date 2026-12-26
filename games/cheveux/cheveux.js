@@ -1,11 +1,9 @@
-/* Haircut : logique du jeu. Les personnages viennent de data/cheveux.json (schÃ©ma people@1).
-   Les photos sont rÃ©cupÃ©rÃ©es via les API WikipÃ©dia / Wikimedia Commons, et le dÃ©tecteur de visage
-   (face-api) est chargÃ© depuis jsDelivr : voir docs/architecture.md. */
-NuageGames.panel({rules:'Des photos de personnes célèbres apparaissent avec le visage masqué : devine qui se cache derrière la coupe de cheveux, puis saisis le nom. Les photos viennent de Wikipédia (connexion Internet nécessaire).'});
+/* Haircut : logique du jeu. Les personnages viennent de data/cheveux.json (schéma people@1) et leurs photos,
+   choisies pour la coiffure et déjà recadrées, de assets/cheveux/ (sources et licences dans le JSON). */
+NuageGames.panel({rules:'Des photos de personnes célèbres apparaissent avec le visage masqué : devine qui se cache derrière la coupe de cheveux, puis saisis le nom. Les photos viennent de Wikimedia Commons ; leurs auteurs sont crédités après chaque réponse et en bas de la page des thèmes.'});
 NuageGames.boot('data/cheveux.json', function (D) {
-/* [catÃ©gorie, nom affichÃ©, titre WikipÃ©dia (EN) ou null, alias acceptÃ©s, fichier Wikimedia Commons ou null] */
-const PEOPLE = D.items.map(function(p){ return [p.category, p.name, p.wikipedia, p.aliases, p.commons]; });
-/* [catÃ©gorie, icÃ´ne] */
+const PEOPLE = D.items;
+/* [catégorie, icône] */
 const THEMES = D.themes.map(function(t){ return [t.category, t.icon]; });
 /* ---------- Utilitaires ---------- */
 const $=id=>document.getElementById(id);
@@ -61,94 +59,15 @@ function nextHair(){
 function startHair(){stopHair();nextHair();hairTimer=setInterval(nextHair,850);}
 function stopHair(){clearInterval(hairTimer);hairTimer=null;}
 
-/* ---------- Détecteur de visage + images ---------- */
-const MODELS="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/";
-let detectorReady=null, peopleReady=null, ALL=[];
-function ensureDetector(){
-  if(!detectorReady){
-    detectorReady=(async()=>{
-      if(typeof faceapi==="undefined") throw new Error("Détecteur de visage indisponible");
-      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODELS),faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODELS)]);
-    })();
-    detectorReady.catch(()=>{detectorReady=null;});
-  }
-  return detectorReady;
+/* ---------- Photos et crédits ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function loadImg(src){
+  return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error(src));i.src=src;});
 }
-async function wikiImages(titles){
-  const map={};
-  for(let i=0;i<titles.length;i+=40){
-    const chunk=titles.slice(i,i+40);
-    const url="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1"
-      +"&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles="+encodeURIComponent(chunk.join("|"));
-    const q=(await (await fetch(url)).json()).query||{};
-    const alias={};
-    (q.normalized||[]).forEach(n=>alias[n.from]=n.to);
-    (q.redirects||[]).forEach(n=>{for(const k in alias) if(alias[k]===n.from) alias[k]=n.to; alias[n.from]=n.to;});
-    const by={};
-    Object.values(q.pages||{}).forEach(pg=>{if(pg.thumbnail) by[pg.title]=pg.thumbnail.source;});
-    chunk.forEach(t=>{let f=t;for(let k=0;k<3&&alias[f];k++) f=alias[f]; map[t]=by[f]||by[t]||null;});
-  }
-  return map;
-}
-async function commonsImages(titles){
-  const map={}; if(!titles.length) return map;
-  const url="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles="
-    +encodeURIComponent(titles.join("|"));
-  const q=(await (await fetch(url)).json()).query||{};
-  const alias={}; (q.normalized||[]).forEach(n=>alias[n.from]=n.to);
-  const by={}; Object.values(q.pages||{}).forEach(pg=>{if(pg.imageinfo&&pg.imageinfo[0]) by[pg.title]=pg.imageinfo[0].thumburl||pg.imageinfo[0].url;});
-  titles.forEach(t=>map[t]=by[alias[t]||t]||null);
-  return map;
-}
-function ensurePeople(){
-  if(!peopleReady){
-    peopleReady=(async()=>{
-      const [w,c]=await Promise.all([
-        wikiImages(PEOPLE.map(p=>p[2]).filter(Boolean)),
-        commonsImages(PEOPLE.map(p=>p[4]).filter(Boolean))]);
-      ALL=PEOPLE.map(([cat,name,wt,aliases,cf])=>({cat,name,aliases,img:wt?w[wt]:c[cf]})).filter(p=>p.img);
-      if(!ALL.length) throw new Error("Aucune image");
-    })();
-    peopleReady.catch(()=>{peopleReady=null;});
-  }
-  return peopleReady;
-}
-function loadImgOnce(src){
-  return new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=src;});
-}
-async function loadImg(src){            // quelques essais : Wikimedia limite parfois les requêtes rapprochées
-  for(let k=0;k<4;k++){
-    try{return await loadImgOnce(src+(k?(src.includes("?")?"&":"?")+"r="+k:""));}
-    catch(e){await new Promise(r=>setTimeout(r,600*(k+1)));}
-  }
-  throw new Error("img");
-}
-
-/* Découpe uniquement le haut du crâne : cheveux + front, coupé au-dessus des sourcils. */
-const ASPECT=2.2;
-async function makeCrop(p){
-  try{
-    const img=await loadImg(p.img);
-    const src=faceapi.createCanvasFromMedia(img);
-    const dets=await faceapi.detectAllFaces(src,new faceapi.TinyFaceDetectorOptions({inputSize:608,scoreThreshold:0.3})).withFaceLandmarks(true);
-    if(!dets.length) return null;
-    const d=dets.reduce((a,b)=>b.detection.score>a.detection.score?b:a);   // détection la plus fiable
-    const box=d.detection.box, lm=d.landmarks;
-    const browTop=Math.min(...[...lm.getLeftEyeBrow(),...lm.getRightEyeBrow()].map(pt=>pt.y));
-    const eyeTop=Math.min(...[...lm.getLeftEye(),...lm.getRightEye()].map(pt=>pt.y));
-    // on coupe au-dessus des sourcils, avec une marge ; l'œil sert de garde-fou si les sourcils sont mal placés
-    const cut=Math.min(browTop-0.10*box.height, eyeTop-0.22*box.height);
-    if(cut<box.height*0.15) return null;               // pas assez de front/cheveux dans l'image
-    let W=Math.min(2.0*box.width,src.width), H=W/ASPECT;
-    if(H>cut){H=cut;W=H*ASPECT;}
-    const cx=box.x+box.width/2;
-    let x=Math.max(0,Math.min(src.width-W,cx-W/2));
-    const out=document.createElement("canvas");
-    out.width=Math.round(Math.max(W,360)); out.height=Math.round(out.width/ASPECT);
-    const g=out.getContext("2d"); g.imageSmoothingQuality="high";
-    g.drawImage(src,x,cut-H,W,H,0,0,out.width,out.height);
-    return out;
-  }catch(e){return null;}
+/* Mention demandée par les licences Creative Commons : auteur, licence, source, modification. */
+function creditHtml(p){
+  const c=p.credit, lic=c.licenseUrl?`<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>`:esc(c.license);
+  return `Photo : ${esc(c.author)}, ${lic}, via <a href="${esc(c.source)}" target="_blank" rel="noopener">Wikimedia Commons</a> (recadrée)`;
 }
 
 /* ---------- Écran thèmes ---------- */
@@ -159,7 +78,8 @@ function buildThemes(){
     b.innerHTML=`<span class="ic">${icon}</span>${label}<small>${count} personnages</small>`;
     b.onclick=()=>startGame(theme); g.appendChild(b);};
   mk("TOUS","🎲",PEOPLE.length,"all",null);
-  THEMES.forEach(([t,ic])=>mk(t,ic,PEOPLE.filter(p=>p[0]===t).length,"",t));
+  THEMES.forEach(([t,ic])=>mk(t,ic,PEOPLE.filter(p=>p.category===t).length,"",t));
+  $("credits").innerHTML=PEOPLE.map(p=>`<li><b>${esc(p.name)}</b> : ${creditHtml(p)}</li>`).join("");
 }
 
 /* ---------- Jeu ---------- */
@@ -168,25 +88,28 @@ const who=NuageGames.who([document.querySelector("[data-who]")]);
 let session=null,player="";
 let deck=[],idx=0,shown=0,score=0,played=0,answered=false,cur=null,gid=0,themeName=null;
 const cache=new Map();
-const prepare=p=>{if(!cache.has(p.name)) cache.set(p.name,makeCrop(p)); return cache.get(p.name);};
+const prepare=p=>{if(!cache.has(p.id)){const l=loadImg(p.image); l.catch(()=>cache.delete(p.id)); cache.set(p.id,l);} return cache.get(p.id);};
 function updateScore(){$("score").textContent=score;$("played").textContent=played;}
 
-async function startGame(theme){
+function startGame(theme){
   const my=++gid; themeName=theme; session=NuageGames.session("cheveux"); player=who.name(); score=0;played=0;shown=0;idx=0;updateScore();
-  show("game"); card.innerHTML=`<div class="loading">Chargement des photos et du détecteur de visage…</div>`;
-  try{ await Promise.all([ensurePeople(),ensureDetector()]); }
-  catch(e){ if(my===gid) card.innerHTML=`<div class="err">Impossible de charger les photos ou le détecteur.<br>Vérifie ta connexion Internet puis réessaie.<br><small>${e.message}</small></div>`; return; }
-  if(my!==gid) return;
-  deck=shuffle(theme?ALL.filter(p=>p.cat===theme):ALL);
+  show("game");
+  deck=shuffle(theme?PEOPLE.filter(p=>p.category===theme):PEOPLE);
   nextRound(my);
 }
 async function nextRound(my){
-  while(idx<deck.length){
+  if(idx<deck.length){
     card.innerHTML=`<div class="loading">Préparation de la photo…</div>`;
-    for(let k=1;k<=2;k++) if(deck[idx+k]) prepare(deck[idx+k]);   // préchargement
-    const p=deck[idx], crop=await prepare(p);
+    for(let k=1;k<=2;k++) if(deck[idx+k]) prepare(deck[idx+k]).catch(()=>{});   // préchargement
+    const p=deck[idx]; let crop;
+    try{ crop=await prepare(p); }
+    catch(e){
+      if(my!==gid) return;
+      card.innerHTML=`<div class="err">Impossible de charger la photo.<br>Vérifie ta connexion puis réessaie.</div>
+        <div class="row" style="justify-content:center"><button class="primary" id="retry">Réessayer</button></div>`;
+      $("retry").onclick=()=>nextRound(my); return;
+    }
     if(my!==gid) return;
-    if(!crop){idx++;continue;}                                      // visage introuvable : on passe
     shown++; renderRound(p,crop); return;
   }
   card.innerHTML=`<div class="end"><h2>🎉 Partie terminée !</h2><p>Score final : <b>${score}</b> / ${played}</p>
@@ -196,7 +119,7 @@ async function nextRound(my){
 function renderRound(p,crop){
   cur=p; answered=false;
   card.innerHTML=`
-    <div class="meta"><span>Personnage ${shown}</span><span class="tag">Indice : ${p.cat}</span></div>
+    <div class="meta"><span>Personnage ${shown}</span><span class="tag">Indice : ${p.category}</span></div>
     <div class="frame" id="frame"></div>
     <div class="row"><span class="spacer"></span><button id="host">👁️ Voir la réponse (animateur)</button></div>
     <div class="host" id="hostBox"><span>Réponse animateur</span><b>${p.name}</b></div>
@@ -204,9 +127,10 @@ function renderRound(p,crop){
       <input type="text" id="ans" placeholder="Qui est-ce ?">
       <button class="primary" id="valid" type="submit">Valider</button>
     </form>
+    <p class="credit" id="credit"></p>
     <div class="result" id="res"></div>
     <div class="row"><span class="spacer"></span><button class="primary" id="next">Suivant ➡️</button></div>`;
-  $("frame").appendChild(crop);
+  crop.alt="Coiffure à reconnaître"; $("frame").appendChild(crop);
   $("host").onclick=e=>{
     const on=$("hostBox").classList.toggle("show");
     e.target.textContent=on?"🙈 Cacher la réponse":"👁️ Voir la réponse (animateur)";
@@ -220,22 +144,20 @@ function submit(){
   const input=$("ans"); if(!input.value.trim()) return;
   answered=true; played++;
   const ok=isCorrect(input.value,cur); if(ok) score++;
-  session.add(player,{[ok?"ok":"ko"]:1,[(ok?"ok@":"ko@")+cur.cat]:1});
+  session.add(player,{[ok?"ok":"ko"]:1,[(ok?"ok@":"ko@")+cur.category]:1});
   updateScore();
   const res=$("res");
   res.className="result "+(ok?"ok":"ko");
   res.innerHTML=(ok?"✅ OK":"❌ KO")+`<small>${ok?"Bravo, c'était bien":"C'était"} <b>${cur.name}</b></small>`;
   input.disabled=true; $("valid").disabled=true;
   const f=$("frame"); f.classList.add("full");               // la photo complète n'apparaît qu'après la réponse
-  f.innerHTML=`<img alt="${cur.name}" src="${cur.img}">`;
+  f.innerHTML=`<img alt="${cur.name}" src="${cur.photo}">`;
+  $("credit").innerHTML=creditHtml(cur);
   $("next").focus();
 }
 
 /* ---------- Navigation ---------- */
-$("play").onclick=()=>{
-  stopHair(); show("themes");
-  ensurePeople().catch(()=>{}); ensureDetector().catch(()=>{});   // préchauffage en arrière-plan
-};
+$("play").onclick=()=>{stopHair(); show("themes");};
 $("backHome").onclick=()=>{show("home");startHair();};
 $("backThemes").onclick=()=>{gid++;show("themes");};
 buildThemes(); startHair();

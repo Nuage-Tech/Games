@@ -94,7 +94,7 @@ empreinte identique (43 éléments, positions, tailles, styles calculés) entre 
 aucun message dans la console, choix / suivante / mélanger / clavier OK, 100 questions uniques dans le tirage, message d'erreur si le JSON est absent.
 
 **À vérifier manuellement** : rendu sur un vrai smartphone (tactile, orientation), Safari/iOS, publication réelle sur GitHub Pages
-(chemin du dépôt, cache), ouverture en `file://` (désormais impossible : utiliser `tools\serve.ps1`), animation d'éclairs.
+(chemin du dépôt, cache), ouverture en `file://` (désormais impossible : utiliser `tools\serve.ps1`).
 `pref.html` n'a pas de score à sauvegarder : ce point ne s'applique pas à ce jeu.
 
 ## 5 bis. Lot A (7 jeux simples)
@@ -106,7 +106,7 @@ un chargement via `NuageGames.boot('data/<jeu>.json', …)` (la page reste invis
 | Jeu | Données | Champs JSON |
 |---|---|---|
 | quidenous | 30 | `text` |
-| intrus | 36 | `text` |
+| intrus | 36 | `text`, `near` |
 | bombe | 35 | `text` |
 | 10secondes | 32 | `text`, `target` |
 | motinterdit | 35 | `text`, `forbidden` (5 mots) |

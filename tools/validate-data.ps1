@@ -41,7 +41,7 @@ $schemas = @{
   'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
-$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target') }
+$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target'); 'intrus' = @('id','text','near') }
 $gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 } }
 $allIds = @{}
 $files = Get-ChildItem (Join-Path $Root 'data') -Filter *.json -File -ErrorAction SilentlyContinue
@@ -166,7 +166,10 @@ foreach($file in $files){
       $key = $pair -join '|'
       if((Norm $it.a) -eq (Norm $it.b)){ Err $f "$where les deux options sont identiques" }
     } elseif($type -eq 'quiz' -and (IsText $it.question)){ $key = Norm $it.question }
-    elseif($type -eq 'words' -and (IsText $it.text)){ $key = Norm $it.text }
+    elseif($type -eq 'words' -and (IsText $it.text)){
+      $key = Norm $it.text
+      if($expected -eq 'intrus' -and (Norm $it.near) -eq $key){ Err $f "$where le mot proche est identique au mot" }
+    }
     elseif($type -eq 'words' -and (IsText $it.title)){ $key = Norm $it.title }
     elseif($type -eq 'people' -and (IsText $it.name)){ $key = Norm $it.name }
     elseif($type -eq 'estimate' -and (IsText $it.question)){ $key = Norm $it.question }

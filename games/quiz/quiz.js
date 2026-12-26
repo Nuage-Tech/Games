@@ -532,7 +532,8 @@ const VIEWS={
       tail='<p class="who">'+esc(p.name)+' a-t-il bien répondu ?</p><div class="row"><button class="btn ok" data-act="judge" data-v="1">✔ Bonne réponse<br><small>+'+q.level+' pt'+(q.level>1?'s':'')+'</small></button><button class="btn ko" data-act="judge" data-v="0">✘ Mauvaise<br><small>0 point</small></button></div>';
     }
     const last=g.last&&g.step==='defi'?'<p class="info">✔ +'+g.last.pts+' pts pour '+esc(g.last.name)+(g.last.bets.length?' · paris gagnés : '+esc(g.last.bets.join(', ')):'')+'</p>':'';
-    return '<div><div class="ans"><div><small>La réponse était</small><b>'+esc(q.a)+'</b>'+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div></div>'+last+tail+'</div>';
+    return '<div><div class="ans"><div><small>La réponse était</small><b>'+esc(q.a)+'</b>'+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div></div>'+
+      '<div class="recall"><small>La question était</small><p>'+esc(q.q)+'</p></div>'+last+tail+'</div>';
   },
   ranking(){
     const g=st.game,L=g.last,nextIdx=g.order[g.pos%g.order.length];

@@ -15,12 +15,13 @@
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
     <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
+    <div id="mode"></div>
     <button id="start" disabled>Jouer</button>
   </section>
 
   <section id="pass" class="card hide">
     <h2 id="pname"></h2>
-    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <p class="note" id="phow"></p>
     <button id="ready">👁️ Je suis prêt</button>
   </section>
 
@@ -28,12 +29,14 @@
     <div class="card"><div class="q" id="q"></div></div>
     <div class="card">
       <div class="val"><b id="v"></b> <span id="u"></span></div>
+      <div class="pins" id="pins" aria-hidden="true"></div>
       <div class="slide">
         <button class="alt step" id="minus" aria-label="Diminuer">−</button>
         <input type="range" id="rng" aria-labelledby="q">
         <button class="alt step" id="plus" aria-label="Augmenter">+</button>
       </div>
       <div class="bounds"><span id="lo"></span><span id="hi"></span></div>
+      <p class="seen" id="seen"></p>
     </div>
     <button id="ok">✅ Valider ma réponse</button>
   </section>

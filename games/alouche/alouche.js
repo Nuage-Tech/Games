@@ -1,23 +1,38 @@
 let Q = [];  /* chargé depuis data/alouche.json */
-let P=[],order=[],qi=0,pi=0,guesses=[],scores={},cur,ROUNDS=5,stats={};
+let P=[],order=[],qi=0,pi=0,guesses={},turns=[],open=false,scores={},cur,ROUNDS=5,stats={};
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","guess","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const esc=NuageGames.esc;
 const fmt=(v,step)=>v.toLocaleString("fr-FR",{maximumFractionDigits:step<1?1:0});
 NuageGames.playerSetup({players:P,min:2,max:6,onAdd:p=>scores[p]=0});
 
+const mode=NuageGames.modes($("mode"),{id:"louche",def:"cache",choices:[
+  ["cache","🙈 Caché","Chacun répond en secret, sans voir les réponses des autres."],
+  ["ouvert","👀 Chacun son tour","On voit où les joueurs précédents se sont placés. L’ordre change à chaque question."]
+]});
 function newGame(){
+  open=mode.value()==="ouvert";turns=P.slice();
   ROUNDS=Math.min(NuageGames.opt("rounds",5),Q.length);
   P.forEach(p=>scores[p]=0);stats={};
   order=NuageGames.shuffle(Q.map((_,i)=>i)).slice(0,ROUNDS);
   qi=0;question();
 }
 function question(){
-  cur=Q[order[qi]];pi=0;guesses=[];
+  cur=Q[order[qi]];pi=0;guesses={};if(open)newOrder();
   $("info").textContent="Question "+(qi+1)+"/"+ROUNDS;
   turn();
 }
-function turn(){$("pname").textContent=P[pi];show("pass")}
+/* Chacun son tour : nouvel ordre à chaque question, jamais deux fois de suite le même premier joueur */
+function newOrder(){const first=turns[0];do NuageGames.shuffle(turns);while(qi&&turns[0]===first)}
+function turn(){
+  $("pname").textContent=turns[pi];
+  $("phow").textContent=open
+    ?(pi?"À toi de jouer, en tenant compte des réponses déjà données.":"Tu commences ! Ordre pour cette question : "+turns.join(", ")+".")
+    :"Passe-lui le téléphone. Les autres ne regardent pas !";
+  show("pass");
+}
+/* Repère au-dessus du curseur ; 24 px = largeur du bouton du curseur */
+const pin=(v,cls,txt)=>`<i class="${cls}" style="--p:${(v-cur.min)/(cur.max-cur.min)}">${txt}</i>`;
 function setVal(v){
   const r=$("rng");v=Math.min(+r.max,Math.max(+r.min,v));
   r.value=v;$("v").textContent=fmt(+r.value,cur.step);
@@ -26,22 +41,26 @@ $("ready").onclick=()=>{
   $("q").textContent=cur.question;$("u").textContent=cur.unit;
   const r=$("rng");r.min=cur.min;r.max=cur.max;r.step=cur.step;
   $("lo").textContent=fmt(cur.min,cur.step);$("hi").textContent=fmt(cur.max,cur.step);
+  const seen=open?turns.slice(0,pi):[];
+  $("pins").classList.toggle("hide",!seen.length);
+  $("pins").innerHTML=seen.map((p,i)=>pin(guesses[p],i===pi-1?"last":"",i+1)).join("");
+  $("seen").innerHTML=seen.map((p,i)=>`<span><b>${i+1}</b> ${esc(p)} : ${fmt(guesses[p],cur.step)}</span>`).join("");
   show("guess");setVal(Math.round((cur.min+cur.max)/2/cur.step)*cur.step);
   NuageGames.announce(cur.question);
 };
 $("rng").oninput=()=>setVal(+$("rng").value);
 $("minus").onclick=()=>setVal(+$("rng").value-cur.step);
 $("plus").onclick=()=>setVal(+$("rng").value+cur.step);
-$("ok").onclick=()=>{guesses.push(+$("rng").value);pi++;if(pi<P.length)turn();else reveal()};
+$("ok").onclick=()=>{guesses[turns[pi]]=+$("rng").value;pi++;if(pi<P.length)turn();else reveal()};
 
 function reveal(){
-  const gaps=guesses.map(g=>Math.abs(g-cur.answer)),best=Math.min.apply(null,gaps);
+  const gaps=turns.map(p=>Math.abs(guesses[p]-cur.answer)),best=Math.min.apply(null,gaps);
   $("ans").textContent=fmt(cur.answer,cur.step)+" "+cur.unit;$("expl").textContent=cur.note||"";
-  $("rows").innerHTML=P.map((p,i)=>{
+  $("rows").innerHTML=turns.map((p,i)=>{
     const w=gaps[i]===best;if(w)scores[p]++;
     /* ecart : distance à la réponse, en % de l'étendue du curseur ; pile : réponse exacte */
     stats[p]=NuageGames.tally(stats[p],{q:1,ecart:Math.round(gaps[i]/(cur.max-cur.min)*1000)/10,pile:gaps[i]===0?1:0});
-    return `<div class="r ${w?'win':''}"><span>${w?'👑 ':''}${esc(p)}<small>a répondu ${fmt(guesses[i],cur.step)}</small></span><span>écart ${fmt(gaps[i],cur.step)}</span></div>`;
+    return `<div class="r ${w?'win':''}"><span>${w?'👑 ':''}${esc(p)}<small>a répondu ${fmt(guesses[p],cur.step)}</small></span><span>écart ${fmt(gaps[i],cur.step)}</span></div>`;
   }).join("");
   $("next").textContent=qi+1<ROUNDS?"Question suivante →":"Voir le résultat final";
   show("reveal");
@@ -58,7 +77,7 @@ $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{show("setup");$("info").textContent=""};
 
 NuageGames.panel({
-  rules:'Une question chiffrée s’affiche. Chacun, à tour de rôle et en secret, règle le curseur sur son estimation puis valide. La réponse est révélée : le plus proche gagne un point (égalité : le point est partagé). Pas besoin de culture générale, juste du bon sens !',
+  rules:'Une question chiffrée s’affiche. Chacun, à tour de rôle, règle le curseur sur son estimation puis valide. La réponse est révélée : le plus proche gagne un point (en cas d’égalité, chacun marque un point).\nMode Caché : personne ne voit les réponses des autres. Mode Chacun son tour : les réponses déjà données restent affichées, et l’ordre des joueurs change à chaque question. Pas besoin de culture générale, juste du bon sens !',
   options:[{id:'rounds',label:'Nombre de questions',def:5,choices:[[3,'3 questions'],[5,'5 questions'],[8,'8 questions']]}]
 });
 NuageGames.boot('data/alouche.json', function(d){ Q = d.items.map(function(i){return {question:i.question,unit:i.unit,min:i.min,max:i.max,step:i.step,answer:i.answer,note:i.note}}); });

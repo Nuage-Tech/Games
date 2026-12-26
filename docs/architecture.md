@@ -215,6 +215,10 @@ Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suiv
 
 `shared/css/base.css` contient la mise en page compacte pour smartphone en paysage (hauteur = 520 px) ; chaque jeu complète avec son propre bloc `@media` en fin de fichier CSS.
 
+## Choix du mode de jeu
+
+`NuageGames.modes(conteneur, {id, label, def, choices:[[valeur, libellé, explication]], keep, onChange})` affiche les modes ou thèmes d'un jeu sous forme de boutons radio et rend `{value()}`. Le dernier choix est mémorisé sur l'appareil (`opt`), sauf si `keep(valeur)` rend `false`, comme pour le thème Adultes de Tu préfères. Utilisé par Tu préfères, Mot interdit et À la louche.
+
 ## Joueurs enregistrés et statistiques
 
 Tout est dans `localStorage`, sur l'appareil : `ng.players` (joueurs connus), `ng.group` (dernier groupe, repris d'office dans chaque jeu), `ng.who` (dernier joueur choisi dans les jeux sans liste) et `ng.log`

@@ -7,9 +7,10 @@
   header a{color:#ffb703;text-decoration:none;font-weight:600;display:inline-block;min-width:44px;min-height:44px;line-height:20px;padding:12px;margin:-12px 0 -12px -12px}
   button.ctl{min-height:44px}
   .bar{height:4px;background:rgba(255,255,255,.12)}.bar i{display:block;height:100%;width:0;background:#e9c46a;transition:width .3s}
+  #mode{margin:10px 8px 0}
   main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 
-  .stage{--W:min(96vw,1000px,calc((100vh - 190px)*1.7));
+  .stage{--W:min(96vw,1000px,calc((100vh - 245px)*1.7));
     position:relative;width:var(--W);height:calc(var(--W)*.56);--ang:0deg;
     transition:--ang 1.1s cubic-bezier(.34,1.56,.64,1)}
   .stage.idle{animation:idle 4.5s ease-in-out infinite}
@@ -58,4 +59,16 @@
     .chain{height:calc(var(--W)*.1)}
     .person{height:calc(var(--W)*.42);width:calc(var(--W)*.168);margin-left:calc(var(--W)*-.084)}
     .pole{height:calc(var(--W)*.3)}
+  }
+  /* smartphone en paysage : thèmes dans l'en-tête, joueurs et boutons sur une seule ligne */
+  @media(max-height:520px) and (min-width:641px){
+    body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) auto}
+    header,.bar,main{grid-column:1/-1}
+    header div{visibility:hidden}
+    #mode{position:absolute;top:3px;left:0;right:0;width:max-content;margin:0 auto}
+    #mode p{display:none}
+    [data-who]{max-height:56px;overflow-y:auto;align-self:center;padding-left:10px}
+    footer{padding:6px 70px 6px 8px;align-items:center}
+    .stage{--W:min(96vw,calc((100vh - 130px)*2));height:calc(var(--W)*.5)}
+    .opt{min-height:calc(var(--W)*.17)}
   }

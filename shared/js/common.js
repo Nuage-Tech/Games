@@ -177,7 +177,7 @@
     });
   };
 
-  let cssDone = false;
+  let cssDone = false, modesCss = null;
   NG.playerCss = playerCss;
   function playerCss() {
     if (cssDone) return; cssDone = true;
@@ -235,6 +235,60 @@
     });
     draw();
     return { name: function () { return cur; }, clear: function () { cur = ''; draw(); } };
+  };
+
+  /**
+   * Choix d'un mode ou d'un thème : boutons côte à côte, un seul actif, avec une ligne d'explication dessous.
+   * o.id : réglage mémorisé (absent = jamais mémorisé). o.choices : [[valeur, libellé, explication], …].
+   * o.keep(valeur) : renvoie false pour ne pas mémoriser cette valeur. o.onChange(valeur). Renvoie { value() }.
+   */
+  NG.modes = function (el, o) {
+    const known = function (v) { return o.choices.some(function (c) { return c[0] === v; }); };
+    let cur = o.id ? NG.opt(o.id, o.def) : o.def;
+    if (!known(cur)) cur = o.def;
+    if (!modesCss) {
+      modesCss = document.createElement('style');
+      modesCss.textContent =
+        '.ng-modes{margin:0 auto 14px;font:600 1rem/1.3 system-ui,sans-serif;text-align:center}' +
+        '.ng-modes div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}' +
+        '.ng-modes button{font:inherit!important;min-height:44px;margin:0!important;padding:8px 16px!important;border-radius:999px;cursor:pointer;' +
+        'background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}' +
+        '.ng-modes button[aria-checked=true]{background:#ffb703;color:#222;border-color:#ffb703}' +
+        '.ng-modes p{margin:8px 0 0;font-weight:400;font-size:.9rem;opacity:.85}.ng-modes p:empty{display:none}';
+      document.head.appendChild(modesCss);
+    }
+    el.className = 'ng-modes';
+    const box = document.createElement('div'), note = document.createElement('p');
+    box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', o.label || 'Mode de jeu');
+    el.appendChild(box); el.appendChild(note);
+    const btns = o.choices.map(function (c) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = c[1]; b.setAttribute('role', 'radio');
+      b.onclick = function () { pick(c[0]); };
+      box.appendChild(b); return b;
+    });
+    function draw() {
+      btns.forEach(function (b, i) {
+        const on = o.choices[i][0] === cur;
+        b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+        if (on) note.textContent = o.choices[i][2] || '';
+      });
+    }
+    function pick(v) {
+      if (v === cur) return;
+      cur = v; draw();
+      if (o.id && !(o.keep && o.keep(v) === false)) NG.store.set('opt.' + o.id, v);
+      if (o.onChange) o.onChange(v);
+    }
+    box.onkeydown = function (e) {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault(); e.stopPropagation();
+      const n = (btns.indexOf(document.activeElement) + d + btns.length) % btns.length;
+      pick(o.choices[n][0]); btns[n].focus();
+    };
+    draw();
+    return { value: function () { return cur; } };
   };
 
   /** Son et vibration activés ? (réglage commun, vrai par défaut) */

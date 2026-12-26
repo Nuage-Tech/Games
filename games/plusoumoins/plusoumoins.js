@@ -3,9 +3,10 @@ let th,seq,i,streak=0,best=+localStorage.getItem("pm_best")||0,locked=false,play
 const who=NuageGames.who([...document.querySelectorAll("[data-who]")]);
 const $=id=>document.getElementById(id);
 const show=id=>["home","play","over"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-const fmt=v=>v.toLocaleString("fr-FR");
+/* les années s'affichent sans séparateur de milliers (thème « format: year ») */
+const fmt=v=>T[th].f==="year"?String(v):v.toLocaleString("fr-FR");
 $("r").textContent=best;
-$("themes").onclick=e=>{const k=e.target.dataset.k;if(k)start(k)};
+$("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(b.dataset.k)};
 const shuffle = a => NuageGames.shuffle(a.slice());
 function start(k){th=k;player=who.name();seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;show("play");render(false)}
 function render(){
@@ -33,6 +34,6 @@ $("more").onclick=()=>guess(true);$("less").onclick=()=>guess(false);
 $("again").onclick=()=>start(th);$("menu").onclick=()=>show("home");
 NuageGames.panel({rules:'Choisis un thème. Pour chaque duel, devine si le second élément a une valeur plus grande ou plus petite que le premier. Chaque bonne réponse prolonge ta série ; ton record est conservé sur cet appareil.'});
 NuageGames.boot('data/plusoumoins.json', function(d){
-  d.themes.forEach(function(th){ T[th.key] = { t: th.title, q: th.question, u: th.unit, d: th.items.map(function(i){ return [i.name, i.value]; }) }; });
-  $("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}">${T[k].t}</button>`).join("<br>");
+  d.themes.forEach(function(th){ T[th.key] = { t: th.title, q: th.question, u: th.unit, f: th.format, d: th.items.map(function(i){ return [i.name, i.value]; }) }; });
+  $("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}">${T[k].t}</button>`).join("");
 }, 'themes');

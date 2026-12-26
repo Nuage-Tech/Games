@@ -9,6 +9,11 @@ h2 small{display:block;font:600 1rem Rubik,sans-serif;margin-top:4px}
 /* chaque écran est une chemise cartonnée avec son onglet */
 section.card{position:relative;margin:30px 2px 12px;border-radius:4px 24px 6px 6px;box-shadow:0 0 0 1px #c7b287,8px 10px 0 rgba(0,0,0,.45);padding:22px 18px 14px}
 section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;left:-1px;height:27px;padding:6px 18px 0;border-radius:10px 10px 0 0;background:#d9c598;color:#231a14;font:400 .95rem/1.3 var(--display)}
+/* maintenir pour lire : ni sélection ni menu contextuel sous le doigt */
+#pass{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#show{touch-action:none}
+#show.held{transform:translateY(5px);box-shadow:0 1px 0 var(--btn-lip);background:#b5162b}
+#pass .fill{min-height:250px}
 .pname{display:flex;align-items:center;gap:12px;text-align:left}
 .pname h2{margin:0;font-size:2.3rem;overflow-wrap:anywhere}
 .pname .ng-av{width:54px;height:54px}
@@ -49,6 +54,7 @@ section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;
 @media (orientation:landscape) and (max-height:520px){
   section.card{margin:26px 2px 8px;padding:12px 18px 8px}
   .pname .ng-av{width:40px;height:40px}.pname h2{font-size:1.7rem}
+  #pass .fill{min-height:130px}
   #sealed svg{width:150px}
   .stamp{font-size:2.1rem;padding:12px 14px 4px}
   #word{display:flex;align-items:center;justify-content:center;gap:28px}#word.hide{display:none!important}

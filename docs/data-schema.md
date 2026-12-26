@@ -92,10 +92,12 @@ Obligatoires : `id`, `title`, `order` (consigne affichée), exactement 5 `items`
 ## `timeline@1` — événements datés (implémenté : frise, « La Frise express »)
 
 ```json
-{ "schema": "nuage-games/timeline@1", "game": "frise", "items": [
-  { "id": "frise-001", "text": "Prise de la Bastille", "year": 1789, "explanation": "Le 14 juillet 1789 débute la Révolution française." } ] }
+{ "schema": "nuage-games/timeline@1", "game": "frise",
+  "themes": [ { "key": "histoire", "label": "Histoire", "one": "Histoire", "emoji": "📜" } ],
+  "items": [
+  { "id": "frise-001", "theme": "histoire", "text": "Prise de la Bastille", "year": 1789, "emoji": "🎆", "explanation": "Le 14 juillet 1789 débute la Révolution française." } ] }
 ```
-Obligatoires : `id`, `text`, `explanation`, `year` (entier ; négatif = avant J.-C., unique dans le fichier). Le jeu tire 4 événements dont les dates sont espacées d'au moins 10 ans. Les dates sont des repères courants ; aucune source par événement n'est enregistrée.
+Obligatoires : `id`, `theme` (une `key` de `themes`), `text`, `explanation`, `year` (entier ; négatif = avant J.-C., unique dans son thème). `themes` : `label` pour le choix avant la partie, `one` pour la mention sur l'étiquette. Prévoir au moins 25 étiquettes par thème (une partie en utilise jusqu'à 21). Facultatif : `emoji` (illustration de l'étiquette, 📌 par défaut). Le jeu tire les étiquettes une à une, si possible à plus de 3 ans de celles déjà posées sur la frise. Les dates sont des repères courants ; aucune source par événement n'est enregistrée.
 
 ## Contrôle
 

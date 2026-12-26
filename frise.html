@@ -15,27 +15,39 @@
     <form id="f"><input id="name" placeholder="Prénom ou équipe" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
     <p class="note" style="margin:8px 0">Touche un nom pour le retirer.</p>
+    <h2 id="tt">Quels thèmes ?</h2>
+    <div id="themes" role="group" aria-labelledby="tt"></div>
     <button id="start" disabled>Jouer</button>
   </section>
 
-  <section id="play" class="hide">
-    <div class="card"><div class="who" id="who"></div><p class="note">Touche les cartes <b>de la plus ancienne à la plus récente</b>.</p></div>
-    <div id="cards"></div>
-    <div><button class="alt" id="undo">↶ Annuler</button><button id="ok" disabled>✅ Valider</button></div>
-  </section>
+  <section id="game" class="hide">
+    <div id="scores"></div>
+    <div id="stage" role="group" aria-label="Frise chronologique">
+      <div id="floor"></div>
+      <div id="world"><div id="band"></div><div id="tip"></div><div id="ghost"><b>?</b></div><div id="tags"></div></div>
+      <div id="hint"></div>
+      <div id="map" aria-hidden="true"><i id="view"></i><div id="dots"></div></div>
+    </div>
 
-  <section id="reveal" class="card hide">
-    <h2 id="verdict"></h2>
-    <ol id="res"></ol>
-    <p class="note">Dates : repères historiques courants.</p>
-    <button id="next">Frise suivante →</button>
-  </section>
-
-  <section id="end" class="card hide">
-    <h2>🏆 Résultat final</h2>
-    <div id="rank"></div>
-    <p class="note" id="rec"></p>
-    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+    <div id="dock">
+      <div id="turn">
+        <p class="who" id="who"></p>
+        <button type="button" id="label" aria-describedby="how"></button>
+        <p class="note" id="how">Fais glisser l’étiquette sur la frise</p>
+        <button type="button" id="put" class="hide">Poser ici</button>
+      </div>
+      <div id="reveal" class="hide">
+        <h2 id="verdict"></h2>
+        <p id="expl"></p>
+        <button type="button" id="next">Continuer →</button>
+      </div>
+      <div id="end" class="hide">
+        <h2>🏆 Résultat final</h2>
+        <div id="rank"></div>
+        <p class="note" id="rec"></p>
+        <button type="button" id="again">Rejouer</button><button type="button" class="alt" id="menu">Joueurs et thèmes</button>
+      </div>
+    </div>
   </section>
 </main>
 

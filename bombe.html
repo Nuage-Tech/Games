@@ -3,50 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc400">
 <title>La Bombe</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/bombe/bombe.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>💣 LA BOMBE</div><small id="info"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>La Bombe</div><small id="info"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>Qui joue ? (2 à 12 joueurs)</h2>
+    <h2>Qui joue ? <small>2 à 12 joueurs</small></h2>
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
-    <p style="opacity:.7;font-size:.9rem;margin:8px 0">Touche un prénom pour le retirer.</p>
-    <button id="start" disabled>Allumer la mèche</button>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Allumer la mèche</button></div>
   </section>
 
   <section id="play" class="hide">
     <div class="card"><div class="cat" id="cat"></div></div>
-    <svg id="bomb" viewBox="0 0 200 200" class="tick">
-      <circle cx="95" cy="118" r="62" fill="#222" stroke="#555" stroke-width="3"/>
-      <ellipse cx="75" cy="95" rx="16" ry="10" fill="#666" opacity=".6"/>
-      <rect x="85" y="48" width="22" height="18" rx="4" fill="#777"/>
-      <path d="M100 48 Q120 28 140 38" stroke="#c9a15a" stroke-width="5" fill="none"/>
-      <circle id="spark" cx="142" cy="37" r="9" fill="#ffb703"><animate attributeName="r" values="6;12;6" dur=".3s" repeatCount="indefinite"/></circle>
+    <svg id="bomb" viewBox="0 0 200 190" aria-hidden="true">
+      <path d="M100 42Q116 20 140 32" stroke="#8a5a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g id="spark"><path d="M142 14V3M165 32h12M158 17l9-9M126 17l-9-9M158 50l9 9" stroke="#e5280e" stroke-width="6" stroke-linecap="round"/><circle cx="142" cy="33" r="10" fill="#ff5a36"/><circle cx="142" cy="33" r="4" fill="#fff"/></g>
+      <rect x="82" y="42" width="28" height="20" rx="5" fill="#5b5168" stroke="#1a1023" stroke-width="5"/>
+      <circle cx="95" cy="118" r="63" fill="#2a1a3b" stroke="#1a1023" stroke-width="6"/>
+      <path d="M50 104Q54 78 76 68" stroke="#6d5a86" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g class="f1"><ellipse cx="74" cy="112" rx="15" ry="18" fill="#fff"/><ellipse cx="114" cy="112" rx="15" ry="18" fill="#fff"/><circle cx="79" cy="116" r="7" fill="#1a1023"/><circle cx="110" cy="116" r="7" fill="#1a1023"/>
+        <path d="M57 88l27 9M131 88l-27 9" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/><path d="M78 149q16-11 32 0" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      <g class="f2"><circle cx="73" cy="110" r="18" fill="#fff"/><circle cx="115" cy="110" r="18" fill="#fff"/><circle cx="75" cy="112" r="6" fill="#1a1023"/><circle cx="113" cy="112" r="6" fill="#1a1023"/>
+        <path d="M58 86l24-5M130 86l-24-5" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/><path d="M74 146l8 6 8-6 8 6 8-6 8 6" stroke="#ff5a36" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="f3"><circle cx="72" cy="108" r="21" fill="#fff"/><circle cx="116" cy="108" r="21" fill="#fff"/><circle cx="72" cy="108" r="4.5" fill="#1a1023"/><circle cx="116" cy="108" r="4.5" fill="#1a1023"/>
+        <ellipse cx="94" cy="150" rx="15" ry="13" fill="#e5280e"/><path d="M36 84q-9 11 0 16 9-5 0-16z" fill="#7fd3ff"/></g>
     </svg>
-    <div class="who" id="who"></div>
-    <p style="opacity:.75;margin:6px 0 12px">Donne une réponse, puis passe le téléphone !</p>
-    <button class="pass" id="pass">✅ Réponse donnée → Suivant</button>
-    <button class="alt" id="hold">⏸ Temps mort</button>
+    <div class="who" id="who" aria-live="polite"></div>
+    <p class="note">Donne une réponse, puis passe le téléphone !</p>
+    <div class="actions"><button class="big-btn" id="pass">Réponse donnée</button>
+    <button class="alt" id="hold">Temps mort</button></div>
   </section>
 
   <section id="pause" class="card hide">
-    <h2>⏸ Temps mort</h2>
-    <p>La mèche est arrêtée : prenez le temps de discuter.</p>
-    <div class="cat" id="pcat"></div>
-    <button id="resume"></button>
-    <button class="alt" id="refuse"></button>
+    <h2>Temps mort</h2>
+    <p>La mèche est arrêtée : prenez le temps de discuter.</p>
+    <div class="fill"><div class="cat" id="pcat"></div></div>
+    <div class="actions"><button id="resume" class="big-btn"></button>
+    <button class="alt" id="refuse"></button></div>
   </section>
 
-  <section id="over" class="card hide">
-    <h2>💥 BOOM !</h2>
+  <section id="over" class="hide">
+    <div class="boum" aria-hidden="true"><svg viewBox="0 0 400 260"><path class="b1" d="M200 4l26 46 52-36 2 56 70-14-28 52 74 20-62 34 42 50-68-2 4 46-58-28-26 28-28-28-54 40-4-54-76 8 38-54-62-30 70-24-34-54 74 14 0-52 48 34z"/><path class="b2" d="M200 40l18 34 38-24 2 42 50-8-20 36 50 14-44 22 30 36-50-2 2 32-42-20-20 20-20-20-38 28-2-38-56 6 28-38-44-20 50-18-24-38 54 10 0-38 34 24z"/></svg><b>BOUM !</b></div>
     <p>La bombe a explosé chez</p>
-    <div class="big" id="loser"></div>
-    <div id="scores" style="opacity:.85;margin-bottom:10px"></div>
-    <button id="again">Manche suivante</button><button class="alt" id="menu">Changer les joueurs</button>
+    <div id="loser"></div>
+    <div id="scores" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Manche suivante</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
 </main>
 

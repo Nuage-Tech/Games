@@ -3,51 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1554c0">
 <title>Tu préfères ?</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/pref/pref.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>⚖️ TU PRÉFÈRES ?</div><small id="count"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Tu préfères ?</div><small id="count"></small></header>
+<div class="ground" aria-hidden="true"><i></i></div>
 <div class="bar"><i id="prog"></i></div>
-<div id="mode"></div>
+<details id="set">
+  <summary><span id="sum">Thème et joueur</span></summary>
+  <div class="panel">
+    <div id="mode"></div>
+    <div data-who></div>
+    <button class="alt" id="shuffle">Mélanger les questions</button>
+  </div>
+</details>
 <main id="main">
   <div class="stage idle" id="stage">
-    <div class="floor"></div>
-    <div class="pole"></div>
     <svg class="person" viewBox="0 0 120 300" aria-hidden="true">
-      <rect x="30" y="186" width="25" height="96" rx="9" fill="#2b2f4a"/>
-      <rect x="65" y="186" width="25" height="96" rx="9" fill="#2b2f4a"/>
-      <ellipse cx="40" cy="288" rx="19" ry="9" fill="#111"/>
-      <ellipse cx="80" cy="288" rx="19" ry="9" fill="#111"/>
-      <path d="M30 98 Q60 82 90 98 L98 196 L22 196Z" fill="#4a5fc1"/>
-      <path d="M52 92 L60 112 L68 92Z" fill="#e8ecff"/>
-      <line x1="33" y1="102" x2="52" y2="20" stroke="#4a5fc1" stroke-width="15" stroke-linecap="round"/>
-      <line x1="87" y1="102" x2="68" y2="20" stroke="#4a5fc1" stroke-width="15" stroke-linecap="round"/>
-      <circle cx="53" cy="14" r="9" fill="#f2c7a0"/>
-      <circle cx="67" cy="14" r="9" fill="#f2c7a0"/>
-      <circle cx="60" cy="64" r="22" fill="#f2c7a0"/>
-      <path d="M37 60 Q40 36 60 38 Q82 36 83 60 Q70 48 60 50 Q48 48 37 60Z" fill="#3a2a1f"/>
-      <circle cx="52" cy="66" r="2.6" fill="#222"/><circle cx="68" cy="66" r="2.6" fill="#222"/>
-      <path d="M52 75 Q60 82 68 75" stroke="#a5543a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <rect x="30" y="186" width="25" height="96" rx="9" fill="#0b1b3f"/><rect x="65" y="186" width="25" height="96" rx="9" fill="#0b1b3f"/>
+      <path d="M30 98 Q60 82 90 98 L98 196 L22 196Z" fill="#ffd23f"/>
+      <path d="M33 104L50 20M87 104L70 20" stroke="#ffd23f" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="51" cy="14" r="10" fill="#f2c7a0"/><circle cx="69" cy="14" r="10" fill="#f2c7a0"/>
+      <circle cx="60" cy="64" r="25" fill="#f2c7a0"/>
+      <path d="M34 62 Q34 32 60 34 Q86 32 86 62 Q74 48 60 50 Q46 48 34 62Z" fill="#0b1b3f"/>
+      <g class="eyes"><circle cx="51" cy="67" r="3.6" fill="#0b1b3f"/><circle cx="69" cy="67" r="3.6" fill="#0b1b3f"/></g>
+      <path class="calm" d="M52 77 Q60 83 68 77" stroke="#0b1b3f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <ellipse class="wow" cx="60" cy="79" rx="5" ry="6" fill="#0b1b3f"/>
     </svg>
     <div class="beam" id="beam">
       <div class="hang l">
-        <svg class="chain" viewBox="0 0 100 40" preserveAspectRatio="none"><line x1="50" y1="0" x2="12" y2="40"/><line x1="50" y1="0" x2="88" y2="40"/></svg>
+        <svg class="chain" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L10 40M50 0L90 40"/></svg>
         <button class="opt" id="a"><span></span></button>
       </div>
       <div class="hang r">
-        <svg class="chain" viewBox="0 0 100 40" preserveAspectRatio="none"><line x1="50" y1="0" x2="12" y2="40"/><line x1="50" y1="0" x2="88" y2="40"/></svg>
+        <svg class="chain" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L10 40M50 0L90 40"/></svg>
         <button class="opt" id="b"><span></span></button>
       </div>
     </div>
     <div class="pivot"></div>
   </div>
 </main>
-<div data-who></div>
-<footer>
-  <button class="ctl" id="next" disabled>Suivante →</button>
-  <button class="ctl" id="shuffle">🔀 Mélanger</button>
-</footer>
+<footer><button class="big-btn" id="next" disabled>Suivante</button></footer>
 
 <script src="shared/js/common.js"></script>
 <script src="games/pref/pref.js"></script>

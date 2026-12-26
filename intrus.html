@@ -3,44 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d1613">
 <title>L'Intrus</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/intrus/intrus.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>🕵️ L'INTRUS</div><small id="step"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>L’Intrus</div><small id="step"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>Qui joue ? (3 à 12 joueurs)</h2>
+    <h2>Qui joue ? <small>3 à 12 joueurs</small></h2>
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
-    <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
-    <button id="start" disabled>Nouvelle partie</button>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Ouvrir le dossier</button></div>
   </section>
 
   <section id="pass" class="card hide">
-    <h2 id="pname"></h2>
-    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
-    <button id="show">👁️ Voir mon mot</button>
-    <div id="word" class="hide"><div class="big" id="w"></div><p id="near" class="near hide">Mot proche du leur : <b id="nw"></b></p><button id="hidebtn">J'ai compris, suivant</button></div>
+    <div class="pname"><span id="pav"></span><h2 id="pname"></h2></div>
+    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <div class="fill">
+      <div id="sealed"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M6 24q0-12 12-12h50l14 16h100q12 0 12 12v82q0 12-12 12H18q-12 0-12-12z" fill="#d9c598" stroke="#231a14" stroke-width="5"/><path d="M6 48h188" stroke="#231a14" stroke-width="5"/><circle cx="100" cy="90" r="24" fill="#b5162b"/><path d="M92 88v-7a8 8 0 0116 0v7M88 88h24v15H88z" fill="none" stroke="#efe0be" stroke-width="5" stroke-linejoin="round"/></svg></div>
+      <div id="word" class="hide"><p class="lab">Ton mot secret</p><div class="stamp" id="w"></div><p id="near" class="near">Mot proche du leur : <b id="nw"></b></p></div>
+    </div>
+    <div class="actions"><button id="show" class="big-btn">Voir mon mot</button><button id="hidebtn" class="big-btn hide">J’ai compris, je cache</button></div>
   </section>
 
   <section id="talk" class="card hide">
     <h2>Tour de table</h2>
-    <p>Chacun donne <b>un indice</b> sur le mot, sans le dire.<br>L'intrus essaie de passer inaperçu !</p>
-    <p class="big" id="first"></p>
-    <p class="note">commence. Puis discutez et votez à la fois, 3… 2… 1… montrez du doigt !</p>
-    <button id="reveal">Révéler l'intrus</button>
+    <p>Chacun donne <b>un indice</b> sur le mot, sans le dire. L’intrus essaie de passer inaperçu !</p>
+    <div class="fill"><div class="line" id="line"></div>
+    <p class="starts"><b id="first"></b> commence</p></div>
+    <p class="note">Puis discutez et votez à la fois : 3… 2… 1… montrez du doigt !</p>
+    <div class="actions"><button id="reveal" class="big-btn">Révéler l’intrus</button></div>
   </section>
 
   <section id="end" class="card hide">
-    <h2>L'intrus était…</h2>
-    <div class="big intrus" id="who"></div>
-    <p>Le mot était : <b id="rw"></b><br>Le mot proche de l'intrus : <b id="rn"></b></p>
-    <p class="note">L'intrus gagne s'il n'est pas démasqué, ou s'il devine le mot !</p>
-    <div id="out"><p>Qui a gagné ?</p><button class="alt" id="wonI">🕵️ L'intrus</button><button class="alt" id="wonG">👥 Le groupe</button></div>
-    <p class="note" id="saved" role="status" style="margin:8px 0"></p>
-    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+    <h2>L’intrus était…</h2>
+    <div class="line" id="line2"></div>
+    <div class="stamp" id="who"></div>
+    <p class="words">Le mot était : <b id="rw"></b><br>Le mot proche de l’intrus : <b id="rn"></b></p>
+    <p class="note">L’intrus gagne s’il n’est pas démasqué, ou s’il devine le mot !</p>
+    <div id="out"><p><b>Qui a gagné ?</b></p><div class="two"><button class="alt" id="wonI">L’intrus</button><button class="alt" id="wonG">Le groupe</button></div></div>
+    <p class="note" id="saved" role="status"></p>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
 </main>
 

@@ -105,6 +105,10 @@ function frame(now){
     if(t.shake>0){t.shake=calm.matches?0:Math.max(0,t.shake-dt/.5);moving=true}
   });
   render();
+  /* la salle prend la couleur de l'époque regardée ; en fin de partie, la visite avance toute seule */
+  const near=line[clamp(Math.round(cam/step),0,line.length-1)],c=near?era(near.ev.year):"";
+  if(c!==tint){tint=c;$("tint").style.backgroundColor=c}
+  if(tour&&!pan.on){camT=Math.max(camMin(),camT-dt*Math.max(260,camMax()/3.2));if(camT<=camMin())tour=false;moving=true}
   if(moving)wake();
 }
 function render(){
@@ -254,11 +258,12 @@ map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))mapTo(e)};
 /* ------------------------------------------------------------------ */
 /* Déroulement de la partie                                            */
 /* ------------------------------------------------------------------ */
+let tint="",tour=false;
 let game=0;  /* numéro de partie : les minuteries d'une partie quittée sont ignorées */
 const later=(f,ms)=>{const g=game;setTimeout(()=>{if(g===game)f()},calm.matches?Math.min(ms,350):ms)};
 const panel=id=>["turn","ask","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 function newGame(){
-  if(mode==="revanche"&&P.length<2){drawModes("La Revanche se joue à deux au minimum : ajoute un joueur.");return}
+  if(mode==="revanche"&&P.length<2){drawModes("La Revanche se joue à deux au minimum : ajoute un joueur.");step3("mode");return}
   game++;
   total=NuageGames.opt("etiquettes",10);
   E=chosen.length?ALL.filter(e=>chosen.includes(e.theme)):ALL;
@@ -271,7 +276,7 @@ function newGame(){
   line=[makeTag(pool.splice(k<0?0:k,1)[0])];
   $("setup").classList.add("hide");$("game").classList.remove("hide");
   document.body.classList.add("playing");document.body.classList.remove("ended");
-  cam=camT=0;NuageGames.keepAwake(true);
+  cam=camT=0;tour=false;NuageGames.keepAwake(true);
   nextCard();resize();
 }
 /* Prochaine étiquette : si possible à plus de 3 ans de celles déjà posées */
@@ -280,7 +285,7 @@ function draw(){
   return pool.splice(k<0?0:k,1)[0];
 }
 function drawScores(){
-  $("scores").innerHTML=P.map((p,i)=>`<span class="${i===turn%P.length&&phase!=="end"?'on':''}">${esc(p)} · ${String(scores[p]).replace("-","−")}${pot&&i===turn%P.length?" (+"+pot+")":""}</span>`).join("");
+  $("scores").innerHTML=P.map((p,i)=>`<span class="${i===turn%P.length&&phase!=="end"?'on':''}">${NuageGames.avatar(p)}${esc(p)} ${String(scores[p]).replace("-","−")}${pot&&i===turn%P.length?" (+"+pot+")":""}</span>`).join("");
   const on=$("scores").querySelector(".on");if(on)$("scores").scrollLeft=on.offsetLeft-($("scores").clientWidth-on.offsetWidth)/2;
 }
 function nextCard(){cur=draw();tried.clear();markTried();startTurn(null,"")}
@@ -350,7 +355,9 @@ function celebrate(t){
     s.style.cssText=`background:${HUES[i%6]};--x:${Math.cos(a)*(90+Math.random()*70)}px;--y:${-60-Math.random()*150}px;--z:${Math.sin(a)*120}px`;
     t.el.appendChild(s);s.onanimationend=()=>s.remove();
   }
-  NuageGames.beep(660,.12);later(()=>NuageGames.beep(990,.2),110);
+  NuageGames.beep(660,.12);later(()=>NuageGames.beep(990,.2),110);NuageGames.tap(20);
+  /* la plaque rebondit en se posant */
+  NuageGames.fx(t.plate.firstElementChild,[{transform:"none"},{transform:"translateY(-16px) scaleY(1.05)",offset:.3},{transform:"translateY(0) scaleY(.93)",offset:.6},{transform:"none"}],420);
 }
 /* Raté : la même étiquette revient au pupitre et passe au joueur suivant, sans dévoiler la date */
 function wrong(t,g,msg,done){
@@ -371,7 +378,7 @@ function wrong(t,g,msg,done){
 function ask(t,g,ok,w){
   const a=P[turn%P.length],b=P[(turn+1)%P.length];
   claim={t,g,ok,w,name:a};phase="ask";t.el.classList.add("asked");
-  $("askwho").textContent=b+", tu es d’accord ?";
+  $("askwho").textContent=b+", tu es d’accord ?";
   $("asktext").textContent=`${a} a posé « ${t.ev.text} » ${low(w)}.`;
   panel("ask");$("agree").focus({preventScroll:true});
   NuageGames.announce($("askwho").textContent+" "+$("asktext").textContent);
@@ -421,7 +428,7 @@ function tell(t,verdict,gain){
   if(mode==="nolimit")gain=go?`${pts(pot)} en jeu`:`+${pts(pot)}`;
   $("verdict").textContent=verdict;$("gain").textContent=gain;$("gain").classList.toggle("hide",!gain);
   $("expl").textContent=t.ev.explanation;
-  $("next").textContent=!more?"Voir le résultat final":go?`Continuer : ×${run+1}`:"Continuer →";
+  $("next").textContent=!more?"Voir le résultat final":go?`Continuer : ×${run+1}`:"Continuer";
   $("bank").textContent="Garder "+pts(pot);$("bank").classList.toggle("hide",!go);
   panel("reveal");$("next").focus({preventScroll:true});
   NuageGames.announce(verdict+". "+(gain?gain+". ":"")+t.ev.explanation);
@@ -440,14 +447,17 @@ $("bank").onclick=()=>goOn(false);
 function finish(){
   phase="end";NuageGames.keepAwake(false);NuageGames.saveGame("frise",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
-  $("rank").innerHTML=rk.map(p=>`<div class="rk ${P.length>1&&scores[p]===top?'first':''}"><span>${P.length>1&&scores[p]===top?'👑 ':''}${esc(p)}</span><span>${pts(scores[p])}</span></div>`).join("");
+  $("rank").className="rows";$("rank").innerHTML=rk.map(p=>`<div class="rw ${P.length>1&&scores[p]===top?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}</span><span class="v">${pts(scores[p])}</span></div>`).join("");
   /* record : le moins d'erreurs de toute la table, pour le même mode, les mêmes thèmes et le même nombre d'étiquettes */
   const key="frise.erreurs."+(mode==="standard"?"":mode+".")+total+"."+(chosen.slice().sort().join("+")||"tout"),best=NuageGames.store.get(key,null);
   const err=n=>n?n+" erreur"+(n>1?"s":""):"aucune erreur";
-  if(best===null||errors<best){NuageGames.store.set(key,errors);$("rec").textContent=`🏆 Nouveau record sur cet appareil : ${err(errors)} pour ${total} étiquettes.`}
+  if(best===null||errors<best){NuageGames.store.set(key,errors);$("rec").textContent=`Nouveau record sur cet appareil : ${err(errors)} pour ${total} étiquettes.`}
   else $("rec").textContent=`${total} étiquettes posées, ${err(errors)}. Record sur cet appareil : ${err(best)}.`;
   $("info").textContent="";document.body.classList.add("ended");
-  drawScores();panel("end");resize();camT=0;wake();
+  drawScores();panel("end");resize();
+  /* dernière visite : de l'étiquette la plus récente à la plus ancienne ; un geste l'arrête */
+  if(calm.matches)camT=0;else{cam=camT=camMax();tour=true}
+  wake();NuageGames.confetti(["#ffb703","#7ee7f5","#fff4dc"]);
 }
 $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{game++;phase="setup";document.body.classList.remove("playing","ended");$("game").classList.add("hide");$("setup").classList.remove("hide")};
@@ -505,11 +515,30 @@ addEventListener("resize",()=>{if(over.open)drawOver()});
 new ResizeObserver(()=>{if(phase!=="setup"&&!drag.on&&(stage.clientWidth!==W||Math.abs(stage.clientHeight-H)>3))resize()}).observe(stage);
 
 /* ------------------------------------------------------------------ */
+/* Préparation : joueurs, mode et thèmes, un onglet à la fois ; « Entrer » toujours visible */
+/* ------------------------------------------------------------------ */
+function step3(k){
+  document.querySelectorAll("#steps button").forEach(b=>{const on=b.dataset.s===k;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("p-"+b.dataset.s).classList.toggle("hide",!on)});
+}
+function recap(){
+  $("v-players").textContent=P.length||"aucun";
+  $("v-mode").textContent={standard:"Standard",revanche:"Revanche",nolimit:"No Limit"}[mode];
+  $("v-themes").textContent=chosen.length?chosen.length+" sur "+THEMES.length:"tous";
+}
+$("steps").onclick=e=>{const b=e.target.closest("button");if(b)step3(b.dataset.s)};
+$("steps").onkeydown=e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const b=[...$("steps").children],i=b.findIndex(x=>x.tabIndex===0),n=b[(i+(e.key==="ArrowRight"?1:2))%3];step3(n.dataset.s);n.focus();
+};
+new MutationObserver(recap).observe($("chips"),{childList:true});
+step3("players");
+
+/* ------------------------------------------------------------------ */
 /* Choix du mode                                                       */
 /* ------------------------------------------------------------------ */
 function drawModes(warn){
   document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
-  $("modewarn").textContent=warn||"";
+  $("modewarn").textContent=warn||"";recap();
 }
 $("modes").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -523,7 +552,7 @@ drawModes();
 /* ------------------------------------------------------------------ */
 function drawThemes(){
   const b=(k,emoji,name,on)=>`<button type="button" data-k="${k}" aria-pressed="${on}"><span aria-hidden="true">${emoji}</span>${esc(name)}</button>`;
-  $("themes").innerHTML=b("","🎲","Tout mélanger",!chosen.length)+THEMES.map(t=>b(t.key,t.emoji,t.label,chosen.includes(t.key))).join("");
+  $("themes").innerHTML=b("","🎲","Tout mélanger",!chosen.length)+THEMES.map(t=>b(t.key,t.emoji,t.label,chosen.includes(t.key))).join("");recap();
 }
 $("themes").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;

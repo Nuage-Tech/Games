@@ -3,30 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1437">
 <title>Le lien</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/lelien/lelien.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>🔗 LE LIEN</div><small>Score : <b id="sc">0</b></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Le lien</div><small>Score : <b id="sc">0</b></small></header>
 <main>
-  <div class="card note">Quel est le point commun entre ces quatre indices ? Moins il faut d'indices, plus on gagne de points !</div>
-  <div class="pts">Manche <b id="rd">1</b> · Vaut <b id="pts">4</b> pt(s)</div>
-  <div class="clues" id="clues"></div>
+  <section>
+    <p class="note" id="rule">Quel est le point commun entre ces quatre indices ? Moins il en faut, plus on gagne de points !</p>
+    <p class="pts">Manche <b id="rd">1</b></p>
+    <div class="sky" id="sky">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 50L25 22"/><path pathLength="1" d="M50 50L75 22"/><path pathLength="1" d="M50 50L25 78"/><path pathLength="1" d="M50 50L75 78"/></svg>
+      <div class="clues" id="clues"></div>
+      <div class="node" id="node"><b id="pts">4</b><small id="ptl">points</small></div>
+    </div>
 
-  <div id="ctrl">
-    <button id="next">👁 Indice suivant</button>
-    <button id="show" class="alt">Voir la réponse</button>
-  </div>
+    <div id="reveal" class="card hide">
+      <div class="note">Le lien :</div>
+      <div class="ans" id="ans"></div>
+      <div data-who></div>
+      <div class="actions duo2"><button id="lost" class="alt">Raté</button><button id="won">Trouvé !</button></div>
+    </div>
+    <p id="verdict" class="hide" role="status"></p>
 
-  <div id="reveal" class="card hide">
-    <div class="note">Le lien :</div>
-    <div class="ans" id="ans"></div>
-    <div data-who></div>
-    <button id="won">✅ Trouvé !</button><button id="lost" class="alt">❌ Raté</button>
-  </div>
-
-  <div id="after" class="hide"><button id="newr">Manche suivante →</button></div>
+    <div class="actions" id="ctrl">
+      <button id="next" class="big-btn">Indice suivant</button>
+      <button id="show" class="alt">Voir la réponse</button>
+    </div>
+    <div class="actions hide" id="after"><button id="newr" class="big-btn">Manche suivante</button></div>
+  </section>
 </main>
 
 <script src="shared/js/common.js"></script>

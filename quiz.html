@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d0b24">
+<meta name="theme-color" content="#1b0b5e">
 <title>Le Grand Défi</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="games/quiz/quiz.css">
 </head>
 <body class="">
 <header id="top">
-  <button class="ib" id="btnBack" data-act="back" title="Retour" aria-label="Retour">←</button>
-  <div class="brand">🧠 LE GRAND DÉFI</div>
+  <button class="ib" id="btnBack" data-act="back" title="Retour" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+  <div class="brand">Le Grand Défi</div>
   <div class="hb">
-    <button class="ib" id="btnSound" data-act="sound" title="Sons" aria-label="Sons">🔊</button>
-    <button class="ib" data-act="settings" title="Paramètres" aria-label="Paramètres">⚙️</button>
-    <button class="ib" data-act="home" title="Accueil" aria-label="Accueil">🏠</button>
+    <button class="ib" id="btnSound" data-act="sound" title="Sons" aria-label="Sons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="on" d="M17 9q2 3 0 6"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
+    <button class="ib" data-act="settings" title="Paramètres" aria-label="Paramètres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
+    <button class="ib" data-act="home" title="Accueil" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6.500 10v9.500h11V10"/></svg></button>
   </div>
 </header>
 <div id="board" aria-label="Classement"></div>

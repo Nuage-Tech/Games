@@ -7,8 +7,8 @@ const fmt=(v,step)=>v.toLocaleString("fr-FR",{maximumFractionDigits:step<1?1:0})
 NuageGames.playerSetup({players:P,min:2,max:6,onAdd:p=>scores[p]=0});
 
 const mode=NuageGames.modes($("mode"),{id:"louche",def:"cache",choices:[
-  ["cache","🙈 Caché","Chacun répond en secret, sans voir les réponses des autres."],
-  ["ouvert","👀 Chacun son tour","On voit où les joueurs précédents se sont placés. L’ordre change à chaque question."]
+  ["cache","Caché","Chacun répond en secret, sans voir les réponses des autres."],
+  ["ouvert","Chacun son tour","On voit où les joueurs précédents se sont placés. L’ordre change à chaque question."]
 ]});
 function newGame(){
   open=mode.value()==="ouvert";turns=P.slice();
@@ -27,15 +27,17 @@ function newOrder(){const first=turns[0];do NuageGames.shuffle(turns);while(qi&&
 /* Chacun son tour : rien à cacher, on passe directement au curseur du joueur suivant */
 function turn(){
   if(open)return play();
-  $("pname").textContent=turns[pi];
-  $("phow").textContent="Passe-lui le téléphone. Les autres ne regardent pas !";
+  $("pav").innerHTML=NuageGames.avatar(turns[pi]);$("pname").textContent=turns[pi];
+  $("phow").textContent="Passe-lui le téléphone. Les autres ne regardent pas !";
   show("pass");
 }
-/* Repère au-dessus du curseur ; 24 px = largeur du bouton du curseur */
+/* Repère au-dessus du curseur (la largeur du bouton du curseur est compensée dans le CSS) */
 const pin=(v,cls,txt)=>`<i class="${cls}" style="--p:${(v-cur.min)/(cur.max-cur.min)}">${txt}</i>`;
 function setVal(v){
   const r=$("rng");v=Math.min(+r.max,Math.max(+r.min,v));
   r.value=v;$("v").textContent=fmt(+r.value,cur.step);
+  /* la marmite se remplit avec le curseur */
+  const p=(r.value-r.min)/(r.max-r.min);r.style.setProperty("--p",p);$("soup").style.transform=`translateY(${132-p*92}px)`;
 }
 function play(){
   $("q").textContent=cur.question;$("u").textContent=cur.unit;
@@ -44,14 +46,14 @@ function play(){
   $("turn").classList.toggle("hide",!open);
   if(open){
     const after=turns.slice(pi+1);
-    $("turn").innerHTML=`👉 À ${esc(turns[pi])} de jouer<small>${after.length?"Ensuite : "+after.map(esc).join(", "):"Dernière réponse avant le résultat"}</small>`;
+    $("turn").innerHTML=`${NuageGames.avatar(turns[pi])}<span>À ${esc(turns[pi])} de jouer<small>${after.length?"Ensuite : "+after.map(esc).join(", "):"Dernière réponse avant le résultat"}</small></span>`;
     /* un double appui sur « Valider » ne doit pas répondre à la place du joueur suivant */
     $("ok").disabled=true;setTimeout(()=>{$("ok").disabled=false},600);
   }
   const seen=open?turns.slice(0,pi):[];
   $("pins").classList.toggle("hide",!seen.length);
-  $("pins").innerHTML=seen.map((p,i)=>pin(guesses[p],i===pi-1?"last":"",i+1)).join("");
-  $("seen").innerHTML=seen.map((p,i)=>`<span><b>${i+1}</b> ${esc(p)} : ${fmt(guesses[p],cur.step)}</span>`).join("");
+  $("pins").innerHTML=seen.map((p,i)=>pin(guesses[p],i===pi-1?"last":"",NuageGames.avatar(p))).join("");
+  $("seen").innerHTML=seen.map((p,i)=>`<span><b>${esc(p)}</b> ${fmt(guesses[p],cur.step)}</span>`).join("");
   show("guess");setVal(Math.round((cur.min+cur.max)/2/cur.step)*cur.step);
   NuageGames.announce(open?"À "+turns[pi]+" de jouer. "+cur.question:cur.question);
 }
@@ -59,7 +61,7 @@ $("ready").onclick=play;
 $("rng").oninput=()=>setVal(+$("rng").value);
 $("minus").onclick=()=>setVal(+$("rng").value-cur.step);
 $("plus").onclick=()=>setVal(+$("rng").value+cur.step);
-$("ok").onclick=()=>{guesses[turns[pi]]=+$("rng").value;pi++;if(pi<P.length)turn();else reveal()};
+$("ok").onclick=()=>{NuageGames.tap(12);guesses[turns[pi]]=+$("rng").value;pi++;if(pi<P.length)turn();else reveal()};
 
 function reveal(){
   const gaps=turns.map(p=>Math.abs(guesses[p]-cur.answer)),best=Math.min.apply(null,gaps);
@@ -68,9 +70,18 @@ function reveal(){
     const w=gaps[i]===best;if(w)scores[p]++;
     /* ecart : distance à la réponse, en % de l'étendue du curseur ; pile : réponse exacte */
     stats[p]=NuageGames.tally(stats[p],{q:1,ecart:Math.round(gaps[i]/(cur.max-cur.min)*1000)/10,pile:gaps[i]===0?1:0});
-    return `<div class="r ${w?'win':''}"><span>${w?'👑 ':''}${esc(p)}<small>a répondu ${fmt(guesses[p],cur.step)}</small></span><span>écart ${fmt(gaps[i],cur.step)}</span></div>`;
+    return `<div class="rw ${w?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}<small>a répondu ${fmt(guesses[p],cur.step)}</small></span><span class="v">${w?"+1 point":"écart "+fmt(gaps[i],cur.step)}</span></div>`;
   }).join("");
-  $("next").textContent=qi+1<ROUNDS?"Question suivante →":"Voir le résultat final";
+  /* règle : les réponses des joueurs, puis la vraie valeur qui tombe */
+  const lv=[],pos=v=>(v-cur.min)/(cur.max-cur.min);
+  $("ruler").innerHTML=turns.slice().sort((a,b)=>guesses[a]-guesses[b]).map(p=>{
+    const x=pos(guesses[p]);let l=0;while(lv[l]!==undefined&&x-lv[l]<.12)l++;lv[l]=x;
+    return `<i style="--p:${x};--l:${l}">${NuageGames.avatar(p)}</i>`;
+  }).join("")+`<b style="--p:${pos(cur.answer)}"></b>`;
+  $("ruler").style.setProperty("--n",lv.length);
+  const rel=best/(cur.max-cur.min);
+  $("mood").textContent=rel===0?"Pile dans la marmite ! La réponse :":rel<=.02?"À une pincée près ! La réponse :":rel<=.15?"Pas mal du tout. La réponse :":"Ouh là, trop de sel ! La réponse :";
+  $("next").textContent=qi+1<ROUNDS?"Question suivante":"Voir le résultat final";
   show("reveal");
   NuageGames.announce("La réponse était "+$("ans").textContent);
 }
@@ -78,8 +89,8 @@ $("next").onclick=()=>{qi++;if(qi<ROUNDS)question();else finish()};
 function finish(){
   NuageGames.saveGame("alouche",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
-  $("rank").innerHTML=rk.map(p=>`<div class="rk ${scores[p]===top?'first':''}"><span>${scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
-  $("info").textContent="";show("end");
+  $("rank").innerHTML=rk.map(p=>`<div class="rw ${scores[p]===top?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}</span><span class="v">${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
+  $("info").textContent="";show("end");NuageGames.confetti(["#c9331a","#f5a623","#1f6b52"]);
 }
 $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{show("setup");$("info").textContent=""};

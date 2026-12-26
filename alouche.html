@@ -3,57 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff0d2">
 <title>À la louche</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/alouche/alouche.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>🥄 À LA LOUCHE</div><small id="info"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>À la louche</div><small id="info"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>Qui joue ? (2 à 6 joueurs)</h2>
+    <h2>Qui joue ? <small>2 à 6 joueurs</small></h2>
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
-    <p class="note" style="margin:8px 0">Touche un prénom pour le retirer.</p>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
     <div id="mode"></div>
-    <button id="start" disabled>Jouer</button>
+    <div class="actions"><button id="start" class="big-btn" disabled>À table !</button></div>
   </section>
 
-  <section id="pass" class="card hide">
-    <h2 id="pname"></h2>
-    <p class="note" id="phow"></p>
-    <button id="ready">👁️ Je suis prêt</button>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">Je suis prêt</button></div>
   </section>
 
   <section id="guess" class="hide">
-    <div class="card"><div class="q" id="q"></div></div>
-    <div class="card">
-      <p class="turn hide" id="turn"></p>
-      <div class="val"><b id="v"></b> <span id="u"></span></div>
-      <div class="pins" id="pins" aria-hidden="true"></div>
-      <div class="slide">
-        <button class="alt step" id="minus" aria-label="Diminuer">−</button>
-        <input type="range" id="rng" aria-labelledby="q">
-        <button class="alt step" id="plus" aria-label="Augmenter">+</button>
-      </div>
-      <div class="bounds"><span id="lo"></span><span id="hi"></span></div>
-      <p class="seen" id="seen"></p>
+    <div class="q" id="q"></div>
+    <p class="turn hide" id="turn"></p>
+    <svg id="pot" viewBox="0 0 260 176" aria-hidden="true">
+      <defs><clipPath id="in"><path d="M42 44h176v84q0 34-34 34H76q-34 0-34-34z"/></clipPath></defs>
+      <path d="M40 62H20q-10 0-10 11v10q0 10 10 10h20M220 62h20q10 0 10 11v10q0 10-10 10h-20" fill="none" stroke="#3a1b10" stroke-width="10"/>
+      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="#fff"/>
+      <g clip-path="url(#in)"><g id="soup"><path d="M-60 10q20-14 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H-60z" fill="#f5a623"/><circle cx="82" cy="34" r="8" fill="#c9331a"/><circle cx="176" cy="52" r="10" fill="#1f6b52"/><circle cx="130" cy="76" r="7" fill="#c9331a"/><circle cx="92" cy="96" r="9" fill="#1f6b52"/><circle cx="172" cy="106" r="7" fill="#c9331a"/></g></g>
+      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="none" stroke="#3a1b10" stroke-width="8"/><rect x="28" y="32" width="204" height="20" rx="10" fill="#c9331a" stroke="#3a1b10" stroke-width="7"/>
+      <circle cx="106" cy="104" r="8" fill="#3a1b10"/><circle cx="154" cy="104" r="8" fill="#3a1b10"/><path d="M114 124q16 12 32 0" fill="none" stroke="#3a1b10" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div class="val"><b id="v"></b> <span id="u"></span></div>
+    <div class="pins" id="pins" aria-hidden="true"></div>
+    <div class="slide">
+      <button class="alt step" id="minus" aria-label="Diminuer">−</button>
+      <input type="range" id="rng" aria-labelledby="q">
+      <button class="alt step" id="plus" aria-label="Augmenter">+</button>
     </div>
-    <button id="ok">✅ Valider ma réponse</button>
+    <div class="bounds"><span id="lo"></span><span id="hi"></span></div>
+    <p class="seen" id="seen"></p>
+    <div class="actions"><button id="ok" class="big-btn">Valider ma réponse</button></div>
   </section>
 
   <section id="reveal" class="card hide">
-    <div class="note">La réponse était</div>
+    <p class="note" id="mood"></p>
     <div class="big" id="ans"></div>
+    <div class="ruler" id="ruler" aria-hidden="true"></div>
     <p class="note" id="expl"></p>
-    <div id="rows"></div>
-    <button id="next">Question suivante →</button>
+    <div id="rows" class="rows"></div>
+    <div class="actions"><button id="next" class="big-btn">Question suivante</button></div>
   </section>
 
   <section id="end" class="card hide">
-    <h2>🏆 Résultat final</h2>
-    <div id="rank"></div>
-    <button id="again">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button>
+    <h2>Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
 </main>
 

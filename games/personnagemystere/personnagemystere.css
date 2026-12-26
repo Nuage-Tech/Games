@@ -1,17 +1,48 @@
-:root{--btn-pad:14px 26px}
-  html,body{height:100%}
-  body{background:radial-gradient(ellipse at 50% 20%,#3a2a7a,#150f30 60%,#080616);padding:16px;display:flex;flex-direction:column;align-items:center;transition:background .3s}
-  body.good{background:#15803d}body.pass{background:#b45309}
-main{flex:1;display:flex;flex-direction:column}
-  .note{opacity:.8;line-height:1.5}
-  .time{font-size:clamp(3rem,14vw,5rem);font-weight:900;line-height:1}
-  #play{flex:1;flex-direction:column;justify-content:center}
-  #play:not(.hide){display:flex}
-  .name{font-size:clamp(2.4rem,11vw,5rem);font-weight:900;margin:auto 0;word-break:break-word;color:#ffe08a}
-  .row{display:flex;gap:10px;justify-content:center;padding-bottom:10px}
-  .row button{flex:1;max-width:260px;font-size:1.3rem;padding:20px}
-  .ok{background:#4ade80}.skip{background:#fbbf24}
-  .big{font-size:4rem;font-weight:900;color:#ffd166}
-  .cnt{font-size:9rem;font-weight:900;margin:auto 0}
-  ul{list-style:none;padding:0;text-align:left;max-height:30vh;overflow:auto;margin:10px 0}
-  li{padding:4px 0}
+/* Personnage mystère : music-hall */
+:root{--bg:#2a0a4a;--ink:#fff;--display:"Lilita One",sans-serif;--paper:#3d1466;--paper-ink:#fff;--paper-lip:#14032a;
+  --btn:#ffe14d;--btn-ink:#2a0a4a;--btn-lip:#ab8d00;--alt:#c2166e;--alt-ink:#fff;--alt-lip:#7d0843;--chip:rgba(230,190,255,.18);--hot:#ffe14d;--hot-ink:#2a0a4a}
+/* poursuites de la scène */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:conic-gradient(from 155deg at 20% -5%,transparent 0 8deg,rgba(255,225,77,.13) 8deg 24deg,transparent 24deg),conic-gradient(from 181deg at 80% -5%,transparent 0 8deg,rgba(255,225,77,.13) 8deg 24deg,transparent 24deg)}
+h2{font-size:clamp(2.4rem,12vw,3.4rem);margin:4px 0 0;color:#ffe14d}
+.hero{flex:1 1 130px;min-height:110px;max-height:250px;width:100%;margin:6px 0 12px}
+.phone{animation:nod 2.4s ease-in-out infinite;transform-origin:120px 60px}
+@keyframes nod{50%{transform:rotate(-4deg) translateY(-3px)}}
+.how{list-style:none;counter-reset:n;padding:0;text-align:left;display:grid;gap:8px}
+.how li{counter-increment:n;display:block;position:relative;padding:4px 0 4px 46px;min-height:36px}
+.how li::before{content:counter(n);position:absolute;left:0;top:1px;width:34px;height:34px;border-radius:50%;background:#c2166e;display:grid;place-items:center;font:400 1.2rem/1 var(--display)}
+.cnt{font:400 min(60vw,50vh)/1 var(--display);color:#ffe14d}
+#count p{font-size:1.3rem;font-weight:700}
+.time{font:400 clamp(2.6rem,12vw,3.6rem)/1 var(--display);margin-bottom:10px;font-variant-numeric:tabular-nums}
+/* cadre d'ampoules */
+.bulbs{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:28px;padding:30px;position:relative;
+  background:radial-gradient(circle,#ffe14d 0 5px,rgba(255,225,77,.25) 6px 9px,transparent 10px) 50% 50%/30px 30px round,#7d0843}
+.bulbs::before{content:"";position:absolute;inset:28px;border-radius:14px;background:#fff}
+.name{position:relative;width:100%;font:400 4rem/1.02 var(--display);color:#2a0a4a;padding:0 6px;text-wrap:balance}
+.skip{background:#c2166e;color:#fff;box-shadow:0 6px 0 #7d0843}.skip:active:not(:disabled){box-shadow:0 1px 0 #7d0843}
+.ok{background:#35d07f;box-shadow:0 6px 0 #15804a}.ok:active:not(:disabled){box-shadow:0 1px 0 #15804a}
+/* lever de rideau au début du tour */
+#play::before,#play::after{content:"";position:fixed;top:0;bottom:0;width:52%;z-index:60;pointer-events:none;background:repeating-linear-gradient(90deg,#c2166e 0 22px,#980b52 22px 44px);animation:open .6s ease-in forwards}
+#play::before{left:0}#play::after{right:0;--x:1}
+@keyframes open{to{transform:translateX(calc(-105% + 210%*var(--x,0)));visibility:hidden}}
+/* verdict plein écran, visible de toute la pièce */
+body.good::after,body.pass::after{content:"✓";position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#35d07f;color:#2a0a4a;font:900 min(70vw,70vh)/1 Rubik,sans-serif;pointer-events:none;animation:sign .42s ease-out}
+body.pass::after{content:"➜";background:#ff9a3d}
+@keyframes sign{from{transform:scale(1.15);opacity:.3}25%{transform:none;opacity:1}75%{opacity:1}to{opacity:0}}
+.big{font:400 clamp(3rem,16vw,4.6rem)/1.1 var(--display);animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+#log{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;flex:1;min-height:60px;overflow:auto}
+#log li{border-radius:12px;padding:7px 14px;font-weight:700;background:#35d07f;color:#2a0a4a}
+#log li.yes::before{content:"✓ "}
+#log li.no{background:rgba(230,190,255,.18);color:#fff}#log li.no::before{content:"➜ "}
+
+@media (orientation:landscape) and (max-height:520px){
+  #home:not(.hide){display:grid;grid-template-columns:1fr 1.5fr;column-gap:22px;align-content:start}
+  #home h2{display:none}.hero{grid-row:1/span 2;height:200px;margin:0}
+  .how{gap:2px}#home .actions{grid-column:1/-1}#home .ng-who{justify-content:flex-start}
+  /* pendant le tour, le téléphone est sur le front : le nom prend presque tout l'écran */
+  #play:not(.hide){display:grid;grid-template:auto 1fr/110px 1fr 110px;gap:0 12px}
+  #play .time{grid-column:1/-1;margin:-46px 0 6px;font-size:2.4rem;justify-self:center}
+  #play .bulbs{grid-column:2;grid-row:2;padding:22px}.bulbs::before{inset:18px}
+  #play .actions{display:contents}#play .actions button{height:100%;padding:6px;margin:0}
+  #skip{grid-column:1;grid-row:2}#ok{grid-column:3;grid-row:2}
+  .big{font-size:2.4rem}#log{margin:6px 0}
+}

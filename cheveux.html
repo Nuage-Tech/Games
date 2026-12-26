@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffe3ec">
 <title>Haircut</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/cheveux/cheveux.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>💇 HAIRCUT</div><small></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Haircut</div><small id="mark" class="hide">Trouvés<br><b id="score">0</b>/<b id="played">0</b></small></header>
 <main>
 
   <!-- ACCUEIL -->
   <section class="screen on" id="home">
-    <h1 class="logo">Haircut</h1>
-    <p class="tagline">Devine qui se cache derrière la coupe</p>
-    <div class="stage">
+    <h2 class="tagline">Qui se cache derrière la coupe ?</h2>
+    <div class="stage mirror">
       <svg viewBox="0 0 200 270" aria-label="Personnage dont la coiffure change">
         <g id="hairBehind" class="hairgrp"></g>
-        <path d="M24 270 Q30 204 100 198 Q170 204 176 270Z" fill="#4f46e5"/>
+        <path d="M24 270 Q30 204 100 198 Q170 204 176 270Z" fill="#1fa89c"/>
         <rect x="86" y="160" width="28" height="46" rx="8" fill="#e2a47c"/>
         <circle cx="51" cy="120" r="10" fill="#f1b88f"/><circle cx="149" cy="120" r="10" fill="#f1b88f"/>
         <ellipse cx="100" cy="115" rx="50" ry="58" fill="#f6c6a0"/>
@@ -30,12 +32,12 @@
       </svg>
     </div>
     <div class="stylename" id="styleName"></div>
-    <button class="primary" id="play">Jouer</button>
+    <div class="actions"><button class="big-btn" id="play">Entrer au salon</button></div>
   </section>
 
   <!-- THÈMES -->
   <section class="screen" id="themes">
-    <div class="top"><button id="backHome">←</button><h2>Choisis un thème</h2></div>
+    <div class="top"><button class="pill" id="backHome">Salon</button><h2>Choisis un thème</h2></div>
     <div data-who></div>
     <div class="grid" id="themeGrid"></div>
     <details class="credits"><summary>Crédits photos</summary><ul id="credits"></ul></details>
@@ -43,11 +45,8 @@
 
   <!-- JEU -->
   <section class="screen" id="game">
-    <div class="top">
-      <button id="backThemes">← Thèmes</button>
-      <div class="score">Score : <b id="score">0</b> / <b id="played">0</b></div>
-    </div>
-    <div class="card" id="card"></div>
+    <div class="top"><button class="pill" id="backThemes">Thèmes</button><span id="tag"></span></div>
+    <div id="card"></div>
   </section>
 
 </main>

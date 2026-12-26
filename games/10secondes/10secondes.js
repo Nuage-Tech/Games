@@ -11,17 +11,24 @@ function pick(){let k;do{k=Math.floor(Math.random()*C.length)}while(k===last);la
   $("cat").textContent=cur[0];$("tgt").textContent=tg();show("home")}
 $("other").onclick=pick;$("again").onclick=pick;
 $("go").onclick=()=>{n=0;player=who.name();$("n").textContent=0;$("cat2").textContent=cur[0];$("tgt2").textContent=tg();show("play");NuageGames.keepAwake(true);
-  const end=Date.now()+10000;$("t").className="timer";
+  const end=Date.now()+10000;$("t").className="timer";$("play").classList.remove("full");
   clearInterval(timer);timer=setInterval(()=>{const r=end-Date.now();
     if(r<=0){clearInterval(timer);$("t").textContent="0.0";finish();return}
     $("t").textContent=(r/1000).toFixed(1);$("t").classList.toggle("low",r<3000)},50)};
-$("tap").onclick=()=>{n++;$("n").textContent=n};
+$("tap").onclick=()=>{
+  n++;$("n").textContent=n;NuageGames.tap(15);
+  /* une onde part du bouton ; le stade s'allume quand l'objectif est atteint */
+  const o=document.createElement("i");o.className="wave";$("tap").parentNode.prepend(o);
+  const a=NuageGames.fx(o,[{transform:"scale(1)",opacity:.7},{transform:"scale(1.6)",opacity:0}],500);if(a)a.onfinish=()=>o.remove();else o.remove();
+  NuageGames.fx($("n"),[{transform:"scale(1.35)"},{transform:"none"}],160);
+  if(n===tg()){$("play").classList.add("full");NuageGames.tap([30,40,30])}
+};
 function finish(){
-  total++;NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");const ok=n>=tg();if(ok)wins++;
+  total++;NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");const ok=n>=tg();if(ok)wins++;
   session.add(player,{m:1,ok:ok?1:0,ko:ok?0:1,cites:n,"^record":n});
   $("sc").textContent=wins;$("tot").textContent=total;
-  $("res").textContent=ok?"🎉 Réussi !":"😬 Raté…";$("res").className="big "+(ok?"win":"lose");
-  $("detail").textContent=n+" élément"+(n>1?"s":"")+" cité"+(n>1?"s":"")+" sur "+tg()+" demandés.";show("end")}
+  $("res").textContent=ok?"Objectif atteint !":"Raté !";$("res").className="big "+(ok?"win":"lose");
+  $("nb").textContent=n;$("detail").textContent=(n>1?"éléments cités":"élément cité")+" sur "+tg()+" demandés";show("end");if(ok)NuageGames.confetti(["#c6ff3d","#ff6b4a","#f2fff9"])}
 NuageGames.panel({
   rules:'Une catégorie, un objectif : l\u2019arbitre touche +1 à chaque élément cité à voix haute pendant les 10 secondes.\nRéussi si le total atteint l\u2019objectif.',
   options:[{id:'diff',label:'Difficulté (objectif)',def:'normal',choices:[['facile','Facile (−30 %)'],['normal','Normal'],['difficile','Difficile (+30 %)']]}],

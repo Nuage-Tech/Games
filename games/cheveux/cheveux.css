@@ -1,6 +1,10 @@
 :root{--bg:#14121f;--card:#1f1b33;--ink:#f4f1ff;--mute:#a49fc0;--acc:#ffb703;--ok:#2ecc71;--ko:#ff4d5e;--line:#352f55}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#2a2350,var(--bg) 60%);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 16px}
+body{margin:0;background:radial-gradient(circle at top,#2a2350,var(--bg) 60%);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+/* En-tête identique à celui des autres jeux (shared/css/base.css n'est pas chargé ici) */
+header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
+header small{min-width:72px}
+header a{color:#ffb703;text-decoration:none;font-weight:600;display:inline-block;min-width:44px;min-height:44px;line-height:20px;padding:12px;margin:-12px}
 main{width:100%;max-width:640px}
 .screen{display:none}.screen.on{display:block}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:.95rem;font-weight:600;color:var(--ink);background:#3a3363;font-family:inherit}
@@ -9,7 +13,7 @@ button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--acc);color:#222}
 
 /* ---------- Accueil ---------- */
-#home{text-align:center;padding-top:4vh}
+#home{text-align:center;padding-top:1vh}
 .logo{font-size:clamp(3rem,13vw,5.2rem);font-weight:900;margin:0;letter-spacing:.02em;
   background:linear-gradient(90deg,#ffb703,#ff5d8f,#8b5cf6,#3cb6f0,#ffb703);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 6s linear infinite}
@@ -58,3 +62,9 @@ input[type=text]:focus{outline:2px solid var(--acc)}
 .spacer{flex:1}
 .end{text-align:center;padding:30px 10px}
 .err{color:var(--ko);text-align:center;padding:30px 10px}
+
+/* Smartphone en paysage : en-tête compact, comme dans shared/css/base.css */
+@media (orientation:landscape) and (max-height:520px){
+  body{padding:8px 16px}
+  header{margin-bottom:6px}
+}

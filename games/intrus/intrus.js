@@ -1,4 +1,4 @@
-let W = [];  /* chargé depuis data/intrus.json */
+let W = [];  /* chargé depuis data/intrus.json : [{text, near}] */
 let P=[],word,intr,idx,first;
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","talk","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
@@ -15,10 +15,11 @@ $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{show("setup");$("step").textContent=""};
 $("show").onclick=()=>{
   const isI=idx===intr;
-  $("w").textContent=isI?"🕵️ Tu es l'intrus !":word;$("w").className="big"+(isI?" intrus":"");
+  $("w").textContent=isI?"🕵️ Tu es l'intrus !":word.text;$("w").className="big"+(isI?" intrus":"");
+  $("near").classList.toggle("hide",!isI);$("nw").textContent=isI?word.near:"";
   $("show").classList.add("hide");$("word").classList.remove("hide");
 };
 $("hidebtn").onclick=()=>{idx++;if(idx<P.length)turn();else{show("talk");$("first").textContent=first;$("step").textContent=""}};
-$("reveal").onclick=()=>{show("end");$("who").textContent=P[intr];$("rw").textContent=word};
-NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot, sauf l\u2019intrus qui ne le connaît pas. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.'});
-NuageGames.boot('data/intrus.json', function(d){ W = d.items.map(function(i){return i.text}) });
+$("reveal").onclick=()=>{show("end");$("who").textContent=P[intr];$("rw").textContent=word.text;$("rn").textContent=word.near};
+NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot, sauf l\u2019intrus : il sait qu\u2019il est l\u2019intrus et reçoit seulement un mot proche. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.'});
+NuageGames.boot('data/intrus.json', function(d){ W = d.items });

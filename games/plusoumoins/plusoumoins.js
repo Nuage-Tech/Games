@@ -1,12 +1,13 @@
 let T = {};  /* chargé depuis data/plusoumoins.json */
-let th,seq,i,streak=0,best=+localStorage.getItem("pm_best")||0,locked=false;
+let th,seq,i,streak=0,best=+localStorage.getItem("pm_best")||0,locked=false,player="";
+const who=NuageGames.who([...document.querySelectorAll("[data-who]")]);
 const $=id=>document.getElementById(id);
 const show=id=>["home","play","over"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const fmt=v=>v.toLocaleString("fr-FR");
 $("r").textContent=best;
 $("themes").onclick=e=>{const k=e.target.dataset.k;if(k)start(k)};
 const shuffle = a => NuageGames.shuffle(a.slice());
-function start(k){th=k;seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;show("play");render(false)}
+function start(k){th=k;player=who.name();seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;show("play");render(false)}
 function render(){
   const X=T[th],a=seq[i],b=seq[i+1];
   $("thq").textContent=X.t;
@@ -25,7 +26,7 @@ function guess(more){
   setTimeout(()=>{
     if(ok){streak++;$("s").textContent=streak;if(streak>best){best=streak;localStorage.setItem("pm_best",best);$("r").textContent=best}
       i++;if(i+1>=seq.length){const last=seq[i];seq=[last,...shuffle(T[th].d.filter(x=>x!==last))];i=0}render()}
-    else{$("fs").textContent=streak;$("msg").textContent=streak===0?"Dommage, pas de chance !":streak>=best&&streak>0?"🏆 Nouveau record !":"Bien joué, essaie de battre ton record.";show("over")}
+    else{NuageGames.session("plusoumoins").add(player,{m:1,ok:streak,"^record":streak});$("fs").textContent=streak;$("msg").textContent=streak===0?"Dommage, pas de chance !":streak>=best&&streak>0?"🏆 Nouveau record !":"Bien joué, essaie de battre ton record.";show("over")}
   },1300);
 }
 $("more").onclick=()=>guess(true);$("less").onclick=()=>guess(false);

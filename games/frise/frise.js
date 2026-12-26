@@ -1,6 +1,8 @@
 let E=[];  /* étiquettes des thèmes choisis, tirées de data/frise.json */
 let ALL=[],THEMES=[],chosen=[];  /* chosen vide = tous les thèmes */
 let P=[],pool=[],scores={},turn=0,total=0,placed=0,errors=0;
+let stats={};  /* mesures de la partie, par joueur (voir NuageGames.saveGame) */
+const count=(p,m)=>{stats[p]=NuageGames.tally(stats[p],m)};
 let tried=new Set(),noes=[];  /* emplacements déjà ratés pour l'étiquette en cours */
 let line=[];          /* étiquettes posées, dans l'ordre chronologique */
 let cur=null;         /* étiquette à placer */
@@ -248,7 +250,7 @@ function newGame(){
   E=chosen.length?ALL.filter(e=>chosen.includes(e.theme)):ALL;
   const ys=E.map(e=>e.year).sort((a,b)=>a-b),at=q=>ys[Math.floor(q*ys.length)];
   bounds=[1,2,3,4,5].map(i=>at(i/6));
-  P.forEach(p=>scores[p]=0);turn=placed=errors=0;gap=-1;pan.v=0;
+  P.forEach(p=>scores[p]=0);turn=placed=errors=0;stats={};gap=-1;pan.v=0;
   pool=NuageGames.shuffle(E.slice());$("tags").innerHTML="";
   /* première étiquette : pas trop ancienne ni trop récente, pour qu'il y ait à placer des deux côtés */
   const k=pool.findIndex(e=>e.year>at(.3)&&e.year<at(.7));
@@ -311,7 +313,7 @@ function secret(t,on){
   t.el.style.setProperty("--era",on?"#ffb703":era(t.ev.year));paintBand();
 }
 function right(t){
-  scores[P[turn%P.length]]++;placed++;tried.clear();markTried();
+  scores[P[turn%P.length]]++;placed++;count(P[turn%P.length],{ok:1,["ok@"+t.ev.label]:1});tried.clear();markTried();
   secret(t,false);t.el.classList.add("good");
   if(!calm.matches)for(let i=0;i<18;i++){
     const s=document.createElement("i"),a=Math.PI*2*i/18;s.className="spark";
@@ -327,7 +329,7 @@ function wrong(t,g){
   later(()=>{
     const from=t.plate.getBoundingClientRect(),loser=P[turn%P.length];
     line.splice(g,1);t.el.remove();
-    tried.add(g);errors++;turn++;paintBand();markTried();
+    tried.add(g);errors++;count(loser,{ko:1,["ko@"+t.ev.label]:1});turn++;paintBand();markTried();
     camT=clamp((g-.5)*step,camMin(),camMax());
     startTurn(from,`Raté${P.length>1?" pour "+loser:""} : pas ${where(g).toLowerCase()}`);wake();
   },750);
@@ -346,7 +348,7 @@ $("next").onclick=()=>{
   turn++;if(placed<total)nextCard();else finish();
 };
 function finish(){
-  phase="end";NuageGames.keepAwake(false);
+  phase="end";NuageGames.keepAwake(false);NuageGames.saveGame("frise",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
   $("rank").innerHTML=rk.map(p=>`<div class="rk ${P.length>1&&scores[p]===top?'first':''}"><span>${P.length>1&&scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
   /* record : le moins d'erreurs de toute la table, pour les mêmes thèmes et le même nombre d'étiquettes */
@@ -382,7 +384,7 @@ NuageGames.panel({
 });
 NuageGames.boot("data/frise.json",d=>{
   THEMES=d.themes;
-  ALL=d.items.map(i=>({text:i.text,year:i.year,explanation:i.explanation,emoji:i.emoji,theme:i.theme,one:THEMES.find(t=>t.key===i.theme).one}));
+  ALL=d.items.map(i=>{const t=THEMES.find(t=>t.key===i.theme);return {text:i.text,year:i.year,explanation:i.explanation,emoji:i.emoji,theme:i.theme,one:t.one,label:t.label}});
   chosen=NuageGames.store.get("frise.themes",[]).filter(k=>THEMES.some(t=>t.key===k));
   drawThemes();
 });

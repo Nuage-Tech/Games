@@ -57,7 +57,10 @@ try {
     Check 'le JS référence son fichier de données' ($js.Content -match "data/$g\.json")
     Check 'aucune URL absolue' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
   }
-  Write-Host "`n[3] Validation des données"
+  Write-Host "`n[3] Page Statistiques"
+  foreach($r in 'statistiques.html','games/statistiques/statistiques.css','games/statistiques/statistiques.js'){ Check "$r répond 200" ((Status (Get-Http $r)) -eq 200) }
+
+  Write-Host "`n[4] Validation des données"
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'validate-data.ps1') | Out-Host
   Check 'validate-data.ps1 : code de sortie 0' ($LASTEXITCODE -eq 0)
 

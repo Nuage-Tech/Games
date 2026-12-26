@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joueurs et statistiques</title>
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/statistiques/statistiques.css">
+</head>
+<body>
+<header><a href="index.html">← Accueil</a><div>📊 STATISTIQUES</div><small></small></header>
+<main>
+  <nav id="tabs" role="tablist" aria-label="Statistiques">
+    <button type="button" role="tab" id="t-players" data-tab="players" aria-controls="view">Par joueur</button>
+    <button type="button" role="tab" id="t-games" data-tab="games" aria-controls="view">Par jeu</button>
+    <button type="button" role="tab" id="t-recent" data-tab="recent" aria-controls="view">Récentes</button>
+    <button type="button" role="tab" id="t-manage" data-tab="manage" aria-controls="view">Gérer</button>
+  </nav>
+  <div id="view" role="tabpanel"></div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/statistiques/statistiques.js"></script>
+</body>
+</html>

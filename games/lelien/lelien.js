@@ -1,5 +1,7 @@
 let D = [];  /* chargé depuis data/lelien.json */
 let order=[],p=0,clue=0,score=0,round=1,done=false;
+const session=NuageGames.session("lelien");
+const who=NuageGames.who([...document.querySelectorAll("[data-who]")],{label:"Qui a trouvé ?",keep:false});
 const $=id=>document.getElementById(id);
 const shuffle = NuageGames.shuffle;
 function load(){
@@ -7,7 +9,7 @@ function load(){
   const d=D[order[p]];clue=0;done=false;
   $("clues").innerHTML=d[1].map(()=>`<div class="clue">?</div>`).join("");
   $("reveal").classList.add("hide");$("after").classList.add("hide");$("ctrl").classList.remove("hide");
-  $("rd").textContent=round;nextClue();
+  $("rd").textContent=round;who.clear();nextClue();
 }
 function pts(){return Math.max(1,5-clue)}
 function nextClue(){
@@ -20,6 +22,7 @@ function nextClue(){
 $("next").onclick=nextClue;
 $("show").onclick=()=>{$("ans").textContent=D[order[p]][2];$("ctrl").classList.add("hide");$("reveal").classList.remove("hide")};
 function end(win){
+  if(win)session.add(who.name(),{pts:clue>=4?1:5-clue,ok:1,eclair:clue===1?1:0});else session.add("",{ko:1});
   if(win){score+=clue>=4?1:5-clue;$("sc").textContent=score}
   $("reveal").classList.add("hide");$("after").classList.remove("hide");
   const d=D[order[p]];[...$("clues").children].forEach((c,i)=>{c.textContent=d[1][i];c.classList.add("on")});

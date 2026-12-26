@@ -76,6 +76,8 @@
   .pan.r{animation-name:panR}
   @keyframes panL{0%,100%{transform:translateY(-27px)}50%{transform:translateY(27px)}}
   @keyframes panR{0%,100%{transform:translateY(27px)}50%{transform:translateY(-27px)}}
+  .stats{display:block;width:max-content;margin:0 auto 26px;padding:12px 24px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:var(--ink);font-weight:700;text-decoration:none}
+  .stats:hover,.stats:focus-visible{background:rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -83,6 +85,7 @@
   <h1>🎮 Mes jeux</h1>
   <p class="sub">Choisis ton jeu</p>
 
+  <a class="stats" href="statistiques.html">📊 Joueurs et statistiques</a>
   <div class="games">
     <!-- Haircut -->
     <a class="game hair" href="cheveux.html" aria-label="Jouer à Haircut">

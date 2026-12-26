@@ -1,5 +1,5 @@
 let C = [];  /* chargé depuis data/bombe.json */
-let P=[],cur=0,left=0,timer,scores={},last=-1,ctx;
+let P=[],cur=0,left=0,timer,scores={},last=-1,ctx,session=NuageGames.session("bombe");
 const $=id=>document.getElementById(id);
 const show=id=>["setup","play","over"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 NuageGames.playerSetup({players:P,min:2,onAdd:p=>scores[p]=scores[p]||0});
@@ -17,13 +17,13 @@ function round(){
   },40);
 }
 function boom(){
-  NuageGames.keepAwake(false);scores[P[cur]]++;beep(90,.9);document.body.classList.add("boom");
+  NuageGames.keepAwake(false);scores[P[cur]]++;P.forEach((p,i)=>session.add(p,{m:1,boum:i===cur?1:0}));beep(90,.9);document.body.classList.add("boom");
   $("loser").textContent=P[cur];NuageGames.announce("Boum ! La bombe a explosé chez "+P[cur]);
   $("scores").innerHTML="💥 explosions : "+P.map(p=>`${NuageGames.esc(p)} ${scores[p]}`).join(" · ");
   show("over");
 }
 $("pass").onclick=()=>{cur=(cur+1)%P.length;$("who").textContent="👉 "+P[cur]};
-$("start").onclick=()=>{P.forEach(p=>scores[p]=0);round()};
+$("start").onclick=()=>{session.end();P.forEach(p=>scores[p]=0);round()};
 $("again").onclick=round;
 $("menu").onclick=()=>show("setup");
 NuageGames.panel({

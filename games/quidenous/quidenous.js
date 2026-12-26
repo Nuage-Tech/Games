@@ -1,9 +1,10 @@
 let S = [];  /* chargé depuis data/quidenous.json */
 let P=[], order=[], idx=-1, vi=0, votes={};
+const session=NuageGames.session("quidenous");
 const $=id=>document.getElementById(id);
 NuageGames.playerSetup({players:P,min:2});
 const shuffle = NuageGames.shuffle;
-$("start").onclick=()=>{order=shuffle(S.map((_,i)=>i));idx=-1;$("setup").classList.add("hide");$("game").classList.remove("hide");next()};
+$("start").onclick=()=>{session.end();order=shuffle(S.map((_,i)=>i));idx=-1;$("setup").classList.add("hide");$("game").classList.remove("hide");next()};
 function next(){
   idx++;if(idx>=order.length){order=shuffle(order);idx=0}
   votes={};P.forEach(p=>votes[p]=0);vi=0;
@@ -21,6 +22,7 @@ $("btns").onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;votes[P
 function show(){
   $("vote").classList.add("hide");$("result").classList.remove("hide");
   const max=Math.max(...Object.values(votes));
+  P.forEach(p=>session.add(p,{m:1,voix:votes[p],elu:votes[p]===max?1:0}));
   $("bars").innerHTML=P.slice().sort((a,b)=>votes[b]-votes[a]).map(p=>
     `<div class="res ${votes[p]===max?'win':''}"><div class="n"><span>${votes[p]===max?'👑 ':''}${NuageGames.esc(p)}</span><span>${votes[p]}</span></div><div class="b"><i data-w="${votes[p]/P.length*100}"></i></div></div>`).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".b i").forEach(i=>i.style.width=i.dataset.w+"%")));

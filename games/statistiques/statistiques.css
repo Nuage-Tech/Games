@@ -1,0 +1,64 @@
+:root{--w:860px;--bar:#4fc3d9;--line:rgba(255,255,255,.16)}
+html{background:#0c1226}
+body{min-height:100vh;padding:16px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#1c2b55,#0c1226 520px)}
+main{text-align:left}
+h2{font-size:1.5rem;margin:26px 0 10px}
+h3{font-size:1.1rem;margin:24px 0 8px}
+p{line-height:1.5}
+.mute{color:#b9c3dd}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;border-bottom:1px solid var(--line)}
+#tabs button{flex:none;margin:0;padding:10px 14px;border-radius:10px 10px 0 0;background:none;color:#cfd7ea}
+#tabs button[aria-selected=true]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px #ffb703}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.pick button{margin:0;padding:8px 16px;background:rgba(255,255,255,.09);color:#fff}
+.pick button[aria-pressed=true]{background:#fff;color:#17223f}
+
+/* Chiffres clés */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 24px;margin:14px 0 4px}
+.figs dt{font-size:.92rem;color:#b9c3dd}
+.figs dd{margin:0;font-size:1.9rem;font-weight:800;line-height:1.15}
+.figs dd.txt{font-size:1.2rem;padding-top:.35rem}
+
+/* Tableaux */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:.88rem;font-weight:600;color:#b9c3dd}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:700;white-space:normal}
+
+/* Barres : réussite par thème, une seule teinte, valeur écrite à côté */
+.bars{display:grid;grid-template-columns:minmax(90px,auto) 1fr auto;gap:8px 12px;align-items:center}
+.bars .tr{height:12px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.08)}
+.bars .tr i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--bar)}
+.bars .vl{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.game{border-top:1px solid var(--line);padding:14px 0}
+.game b{font-size:1.08rem}
+.game p{margin-top:4px;color:#dbe2f2}
+.log{list-style:none;padding:0}
+.log li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.log time{float:right;color:#b9c3dd;font-size:.9rem;margin-left:12px}
+.empty{padding:40px 0;text-align:center}
+.empty a{color:#ffd166;font-weight:700}
+
+/* Gestion */
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.person>b{flex:1;min-width:110px}
+.person small{color:#b9c3dd;font-weight:400;display:block}
+.person button,.tools button{background:rgba(255,255,255,.1);color:#fff;padding:8px 14px;margin:2px}
+.person input{flex:1;min-width:120px;min-height:44px;font:inherit;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff}
+.person button.danger,.tools button.danger{background:#b3263a}
+.person .ask{flex:1;min-width:200px}
+#msg{min-height:1.5em;margin-top:12px;font-weight:700;color:#ffd166}
+
+@media (max-width:480px){
+  .figs{grid-template-columns:1fr 1fr}
+  .figs dd{font-size:1.6rem}
+  #tabs{gap:0}
+  #tabs button{padding:10px 11px}
+  th{white-space:normal;vertical-align:bottom}
+  th,td{padding:10px 5px}
+  .person>b{min-width:70px}
+  .person>button{padding:8px 11px}
+}

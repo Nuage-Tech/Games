@@ -42,9 +42,10 @@ Obligatoires : `id`, `subjectId`, `category` (parmi `categories`), `subject`, `l
 ## `words@1` — listes de mots/catégories/cartes (implémenté : quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere)
 
 ```json
-{ "schema": "nuage-games/words@1", "game": "intrus", "items": [ { "id": "intrus-001", "text": "Pizza" } ] }
+{ "schema": "nuage-games/words@1", "game": "intrus", "items": [ { "id": "intrus-001", "text": "Pizza", "near": "Burger" } ] }
 ```
 Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs propres à certains jeux, contrôlés par le validateur :
+- `intrus` : `near` (mot proche donné à l'intrus, différent de `text`) ;
 - `10secondes` : `target` (entier >= 1) ;
 - `motinterdit` : `forbidden` (exactement 5 mots) ;
 - `lelien` : `title`, `clues` (exactement 4 indices), `answer`.

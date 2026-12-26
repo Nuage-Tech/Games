@@ -77,6 +77,10 @@ h2{font-size:clamp(1.3rem,4.5vw,1.8rem);margin-bottom:6px;text-align:center}
 .ans small{opacity:.85;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 .ans b{display:block;font-size:clamp(1.6rem,6vw,2.6rem);margin:6px 0;line-height:1.2}
 .ans p{opacity:.92;margin-top:6px}
+.recall{margin:10px 0;padding:12px 16px;border-radius:18px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.recall small{color:var(--mute);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.recall p{margin-top:4px;font-size:1.1rem;font-weight:700;line-height:1.35}
+.big-txt .recall p{font-size:1.4rem}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
 .rk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:8px 0}
 .rk.me{border-color:var(--acc);background:rgba(255,183,3,.15)}
@@ -101,7 +105,7 @@ h2{font-size:clamp(1.3rem,4.5vw,1.8rem);margin-bottom:6px;text-align:center}
 .car .ca{font-size:clamp(2.2rem,9vw,4.4rem);font-weight:900;color:#86efac}
 .car .cn{font-size:clamp(4rem,20vw,9rem);font-weight:900}
 @media (max-width:420px){.lv{gap:7px}.lv button{font-size:1.4rem;min-height:54px;border-radius:16px}.brand{font-size:.8rem}}
-@media (orientation:landscape) and (max-height:520px){#main{padding-bottom:20px}.qt{min-height:3em}.subj .big{font-size:2.6rem}.lv button{min-height:48px;aspect-ratio:auto}.btn{min-height:46px;margin:6px 0}.car{min-height:70vh}}
+@media (orientation:landscape) and (max-height:520px){#main{padding-bottom:20px}.qt{min-height:3em}.subj .big{font-size:2.6rem}.lv button{min-height:48px;aspect-ratio:auto}.btn{min-height:46px;margin:6px 0}.car{min-height:70vh}.ans{margin:4px 0}.ans>div{padding:8px 16px}.ans b{margin:2px 0;font-size:1.6rem}.recall{margin:6px 0;padding:6px 16px}.recall p{margin-top:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Très petit écran (320 px) : l'en-tête ne déborde plus (le titre passe sur deux lignes) ; cibles tactiles >= 44 px */

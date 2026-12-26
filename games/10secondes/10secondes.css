@@ -9,6 +9,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .tgt{font-size:1.2rem;font-weight:700;margin-top:10px}
 .tgt b{font:700 3.4rem/1 var(--display);color:#c6ff3d;vertical-align:-.12em;margin-right:4px}
 #other{align-self:center;min-height:52px;font-size:1rem}
+/* décompte avant le départ */
+#count .cat{margin-top:16px}
+.cnt{font:700 min(62vw,44vh)/1 var(--display);color:#c6ff3d}
 #play .cat{font-size:1.5rem;margin-top:4px}
 .timer{font:700 clamp(3.6rem,22vw,5.6rem)/1 var(--display);font-variant-numeric:tabular-nums;color:#c6ff3d;margin-top:4px}
 .timer.low{color:#ff6b4a}

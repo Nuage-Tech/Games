@@ -1,5 +1,7 @@
-let E=[];  /* chargé depuis data/frise.json */
-let P=[],pool=[],scores={},turn=0,total=0,good=0;
+let E=[];  /* étiquettes des thèmes choisis, tirées de data/frise.json */
+let ALL=[],THEMES=[],chosen=[];  /* chosen vide = tous les thèmes */
+let P=[],pool=[],scores={},turn=0,total=0,placed=0,errors=0;
+let tried=new Set(),noes=[];  /* emplacements déjà ratés pour l'étiquette en cours */
 let line=[];          /* étiquettes posées, dans l'ordre chronologique */
 let cur=null;         /* étiquette à placer */
 let phase="setup";    /* setup | aim | busy | reveal | end */
@@ -9,8 +11,10 @@ const esc=NuageGames.esc;
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 const yr=y=>y<0?(-y)+" av. J.-C.":String(y);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const ERAS=[[476,"#ffa766"],[1492,"#7fd6a0"],[1789,"#8fb8ff"],[Infinity,"#ff9dbb"]];  /* Antiquité, Moyen Âge, Temps modernes, époque contemporaine */
-const era=y=>ERAS.find(e=>y<e[0])[1];
+/* Six couleurs du plus ancien au plus récent, réparties selon les dates des thèmes choisis */
+const HUES=["#ffa766","#ffdb70","#7fd6a0","#8fb8ff","#c9a8ff","#ff9dbb"];
+let bounds=[];
+const era=y=>HUES[bounds.filter(b=>y>=b).length];
 NuageGames.playerSetup({players:P,min:1,max:6,onAdd:p=>scores[p]=0});
 
 /* ------------------------------------------------------------------ */
@@ -67,7 +71,7 @@ function paintBand(){
   $("tip").style.background=color[color.length-1];
   $("dots").innerHTML=line.map((t,i)=>`<i style="left:${(i+.5)/line.length*100}%;background:${color[i]}"></i>`).join("");
 }
-function face(ev){return `<span class="face${ev.text.length>40?' long':''}"><span class="em" aria-hidden="true">${esc(ev.emoji||"📌")}</span><span>${esc(ev.text)}</span></span>`}
+function face(ev){return `<span class="face${ev.text.length>40?' long':''}"><span class="cat">${esc(ev.one)}</span><span class="em" aria-hidden="true">${esc(ev.emoji||"📌")}</span><span>${esc(ev.text)}</span></span>`}
 function makeTag(ev){
   const el=document.createElement("div");el.className="tag";el.style.setProperty("--era",era(ev.year));
   el.innerHTML=`<div class="pin"></div><div class="plate">${face(ev)}</div><div class="year${ev.year<0?' bc':''}">${yr(ev.year)}</div>`;
@@ -112,6 +116,10 @@ function render(){
   });
   const end=x1-step*.3,ea=(end-cam)/R;
   $("tip").style.display=Math.abs(ea)<ARC?"":"none";$("tip").style.transform=put3d(end-6,0,0);$("tip").style.transformOrigin="0 50%";
+  noes.forEach(n=>{   /* croix sur les emplacements déjà ratés, entre leurs deux voisines */
+    const l=line[n.g-1],r=line[n.g],s=l&&r?(l.s+r.s)/2:l?l.s+step*.62:r.s-step*.62;
+    n.el.style.display=Math.abs((s-cam)/R)<ARC?"":"none";n.el.style.transform=put3d(s,0,12);
+  });
   const g=$("ghost"),gs=(gap-.5)*step;
   g.classList.toggle("on",gap>=0&&phase==="aim"&&Math.abs((gs-cam)/R)<ARC);
   if(gap>=0)g.style.transform=put3d(gs,0,-4);
@@ -129,7 +137,8 @@ const where=g=>g<=0?"Avant "+yr(line[0].ev.year):g>=line.length?"Après "+yr(lin
 function aim(g){
   if(g===gap)return;
   gap=g;$("hint").classList.toggle("on",g>=0);
-  if(g>=0){$("hint").innerHTML=`<span>${esc(where(g))}</span>`;if(drag.on&&NuageGames.soundOn()&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){/* ignoré */}}}
+  const no=tried.has(g);$("ghost").classList.toggle("no-go",no);$("ghost").firstChild.textContent=no?"✕":"?";
+  if(g>=0){$("hint").innerHTML=`<span class="${no?'no-go':''}">${no?"Déjà essayé : "+esc(where(g).toLowerCase()):esc(where(g))}</span>`;if(drag.on&&NuageGames.soundOn()&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){/* ignoré */}}}
   wake();
 }
 function nearest(x){  /* x : pixels depuis le centre de la scène */
@@ -142,8 +151,8 @@ function nearest(x){  /* x : pixels depuis le centre de la scène */
 }
 /* Choix sans glisser (touche sur la frise ou clavier) : confirmé par « Poser ici » */
 function choose(g){
-  aim(g);$("put").classList.toggle("hide",g<0);$("how").classList.toggle("hide",g>=0);
-  if(g>=0)NuageGames.announce(where(g));
+  aim(g);$("put").classList.toggle("hide",g<0||tried.has(g));$("how").classList.toggle("hide",g>=0&&!tried.has(g));
+  if(g>=0)NuageGames.announce((tried.has(g)?"Déjà essayé : ":"")+where(g));
 }
 
 /* ------------------------------------------------------------------ */
@@ -160,7 +169,7 @@ label.onpointerdown=e=>{
   label.setPointerCapture(e.pointerId);label.classList.add("drag");wake();
 };
 label.onpointermove=e=>{if(drag.on&&e.pointerId===drag.id){drag.x=e.clientX;drag.y=e.clientY}};
-label.onpointerup=e=>{if(!drag.on||e.pointerId!==drag.id)return;drag.x=e.clientX;drag.y=e.clientY;steer(0);release(gap>=0)};
+label.onpointerup=e=>{if(!drag.on||e.pointerId!==drag.id)return;drag.x=e.clientX;drag.y=e.clientY;steer(0);release(gap>=0&&!tried.has(gap))};
 label.onpointercancel=e=>{if(drag.on&&e.pointerId===drag.id)release(false)};
 label.oncontextmenu=e=>e.preventDefault();
 /* Position de l'étiquette tenue, visée, et défilement automatique près des bords */
@@ -191,10 +200,10 @@ label.onkeydown=e=>{
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     e.preventDefault();const right=e.key==="ArrowRight";
     choose(gap<0?nearest(0):clamp(gap+(right?1:-1),0,line.length));camT=clamp((gap-.5)*step,camMin(),camMax());wake();
-  }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(gap>=0)place(label.getBoundingClientRect());else choose(nearest(0))}
+  }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(tried.has(gap))return;if(gap>=0)place(label.getBoundingClientRect());else choose(nearest(0))}
   else if(e.key==="Escape")choose(-1);
 };
-$("put").onclick=()=>{if(phase==="aim"&&gap>=0)place(label.getBoundingClientRect())};
+$("put").onclick=()=>{if(phase==="aim"&&gap>=0&&!tried.has(gap))place(label.getBoundingClientRect())};
 
 /* ------------------------------------------------------------------ */
 /* Parcourir la frise                                                  */
@@ -235,17 +244,19 @@ const later=(f,ms)=>{const g=game;setTimeout(()=>{if(g===game)f()},calm.matches?
 const panel=id=>["turn","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 function newGame(){
   game++;
-  const n=NuageGames.opt("etiquettes",10);
-  total=Math.ceil(n/P.length)*P.length;   /* autant de tours pour chaque joueur */
-  P.forEach(p=>scores[p]=0);turn=0;good=0;gap=-1;pan.v=0;
+  total=NuageGames.opt("etiquettes",10);
+  E=chosen.length?ALL.filter(e=>chosen.includes(e.theme)):ALL;
+  const ys=E.map(e=>e.year).sort((a,b)=>a-b),at=q=>ys[Math.floor(q*ys.length)];
+  bounds=[1,2,3,4,5].map(i=>at(i/6));
+  P.forEach(p=>scores[p]=0);turn=placed=errors=0;gap=-1;pan.v=0;
   pool=NuageGames.shuffle(E.slice());$("tags").innerHTML="";
   /* première étiquette : pas trop ancienne ni trop récente, pour qu'il y ait à placer des deux côtés */
-  const k=pool.findIndex(e=>e.year>1400&&e.year<1900);
+  const k=pool.findIndex(e=>e.year>at(.3)&&e.year<at(.7));
   line=[makeTag(pool.splice(k<0?0:k,1)[0])];
   $("setup").classList.add("hide");$("game").classList.remove("hide");
   document.body.classList.add("playing");document.body.classList.remove("ended");
   cam=camT=0;NuageGames.keepAwake(true);
-  nextTurn();resize();
+  nextCard();resize();
 }
 /* Prochaine étiquette : si possible à plus de 3 ans de celles déjà posées */
 function draw(){
@@ -256,17 +267,29 @@ function drawScores(){
   $("scores").innerHTML=P.map((p,i)=>`<span class="${i===turn%P.length&&phase!=="end"?'on':''}">${esc(p)} · ${scores[p]}</span>`).join("");
   const on=$("scores").querySelector(".on");if(on)$("scores").scrollLeft=on.offsetLeft-($("scores").clientWidth-on.offsetWidth)/2;
 }
-function nextTurn(){
-  cur=draw();phase="aim";
+function nextCard(){cur=draw();tried.clear();markTried();startTurn(null,"")}
+/* from : endroit d'où revient l'étiquette après un raté */
+function startTurn(from,missed){
+  phase="aim";
   const p=P[turn%P.length];
-  $("info").textContent=(turn+1)+"/"+total;
-  $("who").textContent="À toi, "+p+" !";
+  $("info").textContent=(placed+1)+"/"+total;
+  $("who").textContent=missed&&P.length===1?"Essaie encore, "+p+" !":"À toi, "+p+" !";
+  $("how").textContent=missed||"Fais glisser l’étiquette sur la frise";$("how").classList.toggle("missed",!!missed);
   label.innerHTML=face(cur);label.style.transition="none";label.style.transform="none";
-  label.setAttribute("aria-label",cur.text+". Flèches gauche et droite pour choisir la place, Entrée pour poser.");
-  label.classList.toggle("nudge",turn<P.length);
+  label.setAttribute("aria-label",cur.one+" : "+cur.text+". Flèches gauche et droite pour choisir la place, Entrée pour poser.");
+  label.classList.toggle("nudge",!from&&turn<P.length);
   drawScores();choose(-1);panel("turn");
+  if(from&&!calm.matches){
+    const h=label.getBoundingClientRect();
+    label.style.transform=`translate(${from.left+from.width/2-h.left-h.width/2}px,${from.top+from.height/2-h.top-h.height/2}px)`;
+    label.getBoundingClientRect();label.style.transition="transform .6s cubic-bezier(.3,1.2,.5,1)";label.style.transform="none";
+  }
   if(turn)label.focus({preventScroll:true});
-  NuageGames.announce("À toi, "+p+". "+cur.text);
+  NuageGames.announce((missed?missed+". ":"")+"À toi, "+p+". "+cur.text);
+}
+function markTried(){
+  document.querySelectorAll(".no").forEach(e=>e.remove());
+  noes=[...tried].map(g=>{const el=document.createElement("div");el.className="no";el.textContent="✕";$("world").appendChild(el);return {g,el}});
 }
 function place(from){
   const g=gap,ev=cur,ok=(g===0||line[g-1].ev.year<=ev.year)&&(g===line.length||ev.year<=line[g].ev.year);
@@ -280,7 +303,7 @@ function place(from){
   $("hint").classList.remove("on");$("put").classList.add("hide");
   $("turn").classList.add("hide");$("reveal").classList.add("hide");
   secret(t,true);wake();NuageGames.beep(220,.08);
-  later(()=>ok?right(t):wrong(t),650);
+  later(()=>ok?right(t):wrong(t,g),650);
 }
 /* Tant que la réponse n'est pas dévoilée, l'étiquette ne montre pas la couleur de sa période */
 function secret(t,on){
@@ -288,48 +311,49 @@ function secret(t,on){
   t.el.style.setProperty("--era",on?"#ffb703":era(t.ev.year));paintBand();
 }
 function right(t){
-  scores[P[turn%P.length]]++;good++;
+  scores[P[turn%P.length]]++;placed++;tried.clear();markTried();
   secret(t,false);t.el.classList.add("good");
   if(!calm.matches)for(let i=0;i<18;i++){
     const s=document.createElement("i"),a=Math.PI*2*i/18;s.className="spark";
-    s.style.cssText=`background:${ERAS[i%4][1]};--x:${Math.cos(a)*(90+Math.random()*70)}px;--y:${-60-Math.random()*150}px;--z:${Math.sin(a)*120}px`;
+    s.style.cssText=`background:${HUES[i%6]};--x:${Math.cos(a)*(90+Math.random()*70)}px;--y:${-60-Math.random()*150}px;--z:${Math.sin(a)*120}px`;
     t.el.appendChild(s);s.onanimationend=()=>s.remove();
   }
   NuageGames.beep(660,.12);later(()=>NuageGames.beep(990,.2),110);
-  tell(t,true);
+  tell(t);
 }
-function wrong(t){
+/* Raté : la même étiquette revient au pupitre et passe au joueur suivant, sans dévoiler la date */
+function wrong(t,g){
   t.shake=1;t.el.classList.add("bad");wake();NuageGames.beep(170,.3);
-  later(()=>{   /* l'étiquette s'envole vers sa vraie place */
-    line.splice(line.indexOf(t),1);
-    let k=line.findIndex(o=>o.ev.year>t.ev.year);if(k<0)k=line.length;
-    line.splice(k,0,t);t.travel=true;t.hop=1;camT=k*step;
-    secret(t,false);wake();
-    tell(t,false);
-  },600);
+  later(()=>{
+    const from=t.plate.getBoundingClientRect(),loser=P[turn%P.length];
+    line.splice(g,1);t.el.remove();
+    tried.add(g);errors++;turn++;paintBand();markTried();
+    camT=clamp((g-.5)*step,camMin(),camMax());
+    startTurn(from,`Raté${P.length>1?" pour "+loser:""} : pas ${where(g).toLowerCase()}`);wake();
+  },750);
 }
-function tell(t,ok){
+function tell(t){
   phase="reveal";drawScores();
-  $("reveal").className=ok?"good":"bad";
-  $("verdict").textContent=(ok?"Bien placé ! ":"Raté, c’était ")+(ok?yr(t.ev.year):"en "+yr(t.ev.year));
+  $("verdict").textContent="Bien placé ! "+yr(t.ev.year);
   $("expl").textContent=t.ev.explanation;
-  $("next").textContent=turn+1<total?"Continuer →":"Voir le résultat final";
+  $("next").textContent=placed<total?"Continuer →":"Voir le résultat final";
   panel("reveal");$("next").focus({preventScroll:true});
   NuageGames.announce($("verdict").textContent+". "+t.ev.explanation);
 }
 $("next").onclick=()=>{
   if(phase!=="reveal")return;
-  line.forEach(t=>t.el.classList.remove("good","bad"));
-  turn++;if(turn<total)nextTurn();else finish();
+  line.forEach(t=>t.el.classList.remove("good"));
+  turn++;if(placed<total)nextCard();else finish();
 };
 function finish(){
   phase="end";NuageGames.keepAwake(false);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]];
   $("rank").innerHTML=rk.map(p=>`<div class="rk ${P.length>1&&scores[p]===top?'first':''}"><span>${P.length>1&&scores[p]===top?'👑 ':''}${esc(p)}</span><span>${scores[p]} pt${scores[p]>1?'s':''}</span></div>`).join("");
-  /* record : étiquettes bien placées par toute la table, comparable pour un même nombre d'étiquettes */
-  const key="frise.record."+total,best=NuageGames.store.get(key,0),s=good>1?"s":"";
-  if(good>best){NuageGames.store.set(key,good);$("rec").textContent=`🏆 Nouveau record sur cet appareil : ${good} étiquette${s} bien placée${s} sur ${total}.`}
-  else $("rec").textContent=`${good} étiquette${s} bien placée${s} sur ${total}. Record sur cet appareil : ${best}.`;
+  /* record : le moins d'erreurs de toute la table, pour les mêmes thèmes et le même nombre d'étiquettes */
+  const key="frise.erreurs."+total+"."+(chosen.slice().sort().join("+")||"tout"),best=NuageGames.store.get(key,null);
+  const err=n=>n?n+" erreur"+(n>1?"s":""):"aucune erreur";
+  if(best===null||errors<best){NuageGames.store.set(key,errors);$("rec").textContent=`🏆 Nouveau record sur cet appareil : ${err(errors)} pour ${total} étiquettes.`}
+  else $("rec").textContent=`${total} étiquettes posées, ${err(errors)}. Record sur cet appareil : ${err(best)}.`;
   $("info").textContent="";document.body.classList.add("ended");
   drawScores();panel("end");resize();camT=0;wake();
 }
@@ -337,8 +361,28 @@ $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{game++;phase="setup";document.body.classList.remove("playing","ended");$("game").classList.add("hide");$("setup").classList.remove("hide")};
 new ResizeObserver(()=>{if(phase!=="setup"&&!drag.on)resize()}).observe(stage);
 
+/* ------------------------------------------------------------------ */
+/* Choix des thèmes                                                    */
+/* ------------------------------------------------------------------ */
+function drawThemes(){
+  const b=(k,emoji,name,on)=>`<button type="button" data-k="${k}" aria-pressed="${on}"><span aria-hidden="true">${emoji}</span>${esc(name)}</button>`;
+  $("themes").innerHTML=b("","🎲","Tout mélanger",!chosen.length)+THEMES.map(t=>b(t.key,t.emoji,t.label,chosen.includes(t.key))).join("");
+}
+$("themes").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const k=b.dataset.k;
+  chosen=!k?[]:chosen.includes(k)?chosen.filter(x=>x!==k):chosen.concat(k);
+  NuageGames.store.set("frise.themes",chosen);drawThemes();
+  $("themes").querySelector(`[data-k="${k}"]`).focus();
+};
+
 NuageGames.panel({
-  rules:"Une première étiquette est posée sur la frise. À ton tour, fais glisser la nouvelle étiquette à sa place, entre deux dates, puis lâche-la : la date et une explication apparaissent. Un point par étiquette bien placée. Si c’est raté, l’étiquette rejoint toute seule sa vraie place.\n\nFais glisser la frise pour la parcourir. Tu peux aussi toucher un emplacement, puis « Poser ici ». Les dates sont des repères historiques courants.",
+  rules:"Choisis un ou plusieurs thèmes, ou mélange tout. Une première étiquette est posée sur la frise. À ton tour, fais glisser la nouvelle étiquette entre deux dates, puis lâche-la.\n\nBien placée : tu gagnes un point, et la date et une explication apparaissent. Raté : la même étiquette passe au joueur suivant, et une croix marque la place déjà essayée.\n\nFais glisser la frise pour la parcourir. Tu peux aussi toucher un emplacement, puis « Poser ici ». Les dates sont des repères courants : sortie, création ou inauguration.",
   options:[{id:"etiquettes",label:"Nombre d’étiquettes",def:10,choices:[[10,"10 étiquettes"],[15,"15 étiquettes"],[20,"20 étiquettes"]]}]
 });
-NuageGames.boot("data/frise.json",d=>{E=d.items.map(i=>({text:i.text,year:i.year,explanation:i.explanation,emoji:i.emoji}))});
+NuageGames.boot("data/frise.json",d=>{
+  THEMES=d.themes;
+  ALL=d.items.map(i=>({text:i.text,year:i.year,explanation:i.explanation,emoji:i.emoji,theme:i.theme,one:THEMES.find(t=>t.key===i.theme).one}));
+  chosen=NuageGames.store.get("frise.themes",[]).filter(k=>THEMES.some(t=>t.key===k));
+  drawThemes();
+});

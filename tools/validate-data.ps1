@@ -152,9 +152,11 @@ foreach($file in $files){
       }
     }
     if($type -eq 'timeline'){
-      # La Frise express : année entière, unique dans le fichier
+      # La Frise express : thème déclaré, année entière, unique dans le thème
+      if(@($doc.themes | % { $_.key }) -notcontains $it.theme){ Err $f "$where thème inconnu : '$($it.theme)'" }
+      $yk = "$($it.theme)|$($it.year)"
       if(-not ($it.year -is [int] -or $it.year -is [long])){ Err $f "$where 'year' doit être un entier" }
-      elseif($years.ContainsKey([string]$it.year)){ Err $f "$where année en double : $($it.year)" } else { $years[[string]$it.year]=1 }
+      elseif($years.ContainsKey($yk)){ Err $f "$where année en double dans le thème : $yk" } else { $years[$yk]=1 }
     }    foreach($res in 'image','sound','icon'){
       $p = $it.$res
       if(IsText $p){ if(-not (Test-Path (Join-Path $Root $p) -PathType Leaf)){ Err $f "$where ressource inexistante ($res) : $p" } }

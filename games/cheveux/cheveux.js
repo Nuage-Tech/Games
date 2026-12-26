@@ -75,12 +75,16 @@ function buildThemes(){
   const g=$("themeGrid"); g.innerHTML="";
   const mk=(label,icon,count,cls,theme)=>{
     const b=document.createElement("button"); b.className="theme "+cls;
-    b.innerHTML=`<span class="ic">${icon}</span>${label}<small>${count} personnages</small>`;
+    b.innerHTML=`<span class="lab"><span class="ic">${NuageGames.icon(icon)}</span>${label}<small>${count} personnages</small></span>`;
     b.onclick=()=>startGame(theme); g.appendChild(b);};
   mk("Tous les thèmes","🎲",PEOPLE.length,"all",null);
   THEMES.forEach(([t,ic])=>mk(t,ic,PEOPLE.filter(p=>p.category===t).length,"",t));
   $("credits").innerHTML=PEOPLE.map(p=>`<li><b>${esc(p.name)}</b> : ${creditHtml(p)}</li>`).join("");
 }
+
+/* Pluie de mèches de cheveux colorées */
+const locks=()=>NuageGames.confetti(["#c2256b","#1fa89c","#ffc400","#7a4a2a","#8b5cf6","#ff5d8f"],46,
+  c=>`<svg viewBox="0 0 22 46" width="22" height="46"><path d="M11 2C-3 12 21 19 9 29q-6 6 3 14" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M9 6C1 13 20 19 8 29" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/></svg>`);
 
 /* ---------- Jeu ---------- */
 const card=$("card");
@@ -114,7 +118,7 @@ async function nextRound(my){
   }
   card.innerHTML=`<div class="end fill"><h2>Partie terminée !</h2><b>${score}/${played}</b><p>coiffures reconnues</p></div>
     <div class="actions duo"><button class="big-btn" id="again">Rejouer</button><button class="alt" id="chg">Changer de thème</button></div>`;
-  if(score)NuageGames.confetti(["#c2256b","#1fa89c","#ffc400"]);$("tag").textContent="";
+  if(score)locks();$("tag").textContent="";
   $("again").onclick=()=>startGame(themeName); $("chg").onclick=()=>{gid++;show("themes");};
 }
 function renderRound(p,crop){
@@ -150,7 +154,7 @@ function submit(){
   res.className="result "+(ok?"ok":"ko");
   res.innerHTML=`<span>${ok?"✓ Bien coiffé !":"✕ Raté, c’était"}</span><b>${cur.name}</b>`;NuageGames.tap(ok?20:[40,40,40]);
   $("form").classList.add("hide");$("host").parentNode.classList.add("hide");$("next").className="big-btn";$("next").textContent="Suivant";
-  if(ok)NuageGames.confetti(["#c2256b","#1fa89c","#ffc400"]);
+  if(ok)locks();
   input.disabled=true; $("valid").disabled=true;
   const f=$("frame"); f.classList.add("full");               // la photo complète n'apparaît qu'après la réponse
   f.innerHTML=`<img alt="${cur.name}" src="${cur.photo}">`;

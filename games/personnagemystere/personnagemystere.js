@@ -32,7 +32,8 @@ function run(){
   clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},200);
 }
 function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");session.add(player,{m:1,mots:found,"^record":found});$("final").textContent=found+" trouvé"+(found>1?"s":"");
-  $("log").innerHTML=log.map(l=>`<li class="${l[0]?"yes":"no"}">${NuageGames.esc(l[1])}</li>`).join("");show("end");if(found)NuageGames.confetti(["#ffe14d","#35d07f","#c2166e","#fff"])}
+  const part=(ok,t)=>{const l=log.filter(x=>x[0]===ok);return l.length?`<h3>${t}</h3>`+l.map(x=>`<p class="${ok?"":"no"}">${NuageGames.esc(x[1])}</p>`).join(""):""};
+  $("log").innerHTML=(player?`<h3>Dans le rôle principal</h3><p>${NuageGames.esc(player)}</p>`:"")+part(true,"Avec, par ordre d’apparition")+part(false,"Coupés au montage")||"<h3>Personne à l’affiche cette fois</h3>";show("end");$("screen").scrollTop=0;if(found)NuageGames.confetti(["#ffe14d","#35d07f","#c2166e","#fff"])}
 $("go").onclick=begin;$("again").onclick=begin;
 
 /* Bonus : inclinaison du téléphone (bas = trouvé, haut = passer), si disponible */

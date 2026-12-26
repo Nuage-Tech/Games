@@ -11,8 +11,18 @@ h2{font-size:1.5rem;margin:8px 0 4px}
 #themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 12px;margin-top:8px}
 #themes button{margin:0;min-height:112px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:1rem;background:#2a3a86;color:#fff;box-shadow:0 6px 0 #050b29;hyphens:auto}
 #themes button:active{box-shadow:0 1px 0 #050b29!important}
-#themes span{font-size:2.1rem;line-height:1}
-#thq{font-weight:700;font-size:1.05rem;margin-bottom:10px}
+#themes span{font-size:2.5rem;line-height:1;color:#1fd6b5}#themes button:nth-child(even) span{color:#ff8a3d}
+.run{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;text-align:left}
+#thq{font-weight:700;font-size:1.05rem;line-height:1.25}
+#thq .ng-ic{margin-right:6px}
+/* série en grand : elle grossit et chauffe à 3, 5 puis 10 */
+#streak{flex:none;display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:18px;background:#2a3a86;font-weight:800;transform-origin:100% 50%;transition:background .3s,color .3s}
+#streak b{font:800 2.7rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:.7em;text-align:center}
+[data-heat="1"] #streak{background:#ffc98f;color:#101b4d}
+[data-heat="2"] #streak{background:#ff8a3d;color:#101b4d}
+[data-heat="2"] #streak b{font-size:3.1rem}
+[data-heat="3"] #streak{background:#ffe14d;color:#101b4d;box-shadow:0 0 0 5px #ff5a1f}
+[data-heat="3"] #streak b{font-size:3.4rem}
 .duel{flex:1;display:flex;flex-direction:column}
 .side{position:relative;overflow:hidden;flex:1;min-height:132px;border-radius:26px;padding:14px 16px 26px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;will-change:transform}
 .side.a{background:#2a3a86;box-shadow:0 7px 0 #050b29}
@@ -44,7 +54,7 @@ h2{font-size:1.5rem;margin:8px 0 4px}
   .duel{flex-direction:row;align-items:stretch}
   .side{min-height:0;padding:8px 14px 20px}
   .vs{align-self:center;margin:0 -14px;max-width:190px;font-size:.95rem}
-  #thq{margin-bottom:4px}
+  .run{margin-bottom:4px}#streak{padding:2px 12px}#streak b,[data-heat] #streak b{font-size:1.7rem}
   .nm{font-size:1.2rem}.val{font-size:1.9rem}
   .big{font-size:5rem}
 }

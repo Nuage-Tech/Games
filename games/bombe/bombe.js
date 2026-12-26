@@ -23,14 +23,22 @@ function burn(){
   clearInterval(timer);
   timer=setInterval(()=>{
     const now=Date.now(),rest=end-now;
-    if(rest<=0){clearInterval(timer);boom();return}
+    if(rest<=0){clearInterval(timer);freeze();return}
     if(now>=nextBeep){beep(rest<4000?900:600,.08);pulse(rest);nextBeep=now+Math.max(120,rest/10)}
   },40);
+}
+/* Mèches brûlées d'un joueur : six au plus, puis le nombre en toutes lettres */
+const FUSE='<path d="M8 23C3 17 13 13 8 7" fill="none" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M8.600 9.500Q9 8 8 6" fill="none" stroke="#1a1023" stroke-width="4.600" stroke-linecap="round"/><circle cx="8" cy="4" r="2.600" fill="#e5280e"/>';
+const fuses=(n,hit)=>`<span class="fuses" role="img" aria-label="${n} explosion${n>1?"s":""}">${n?Array.from({length:Math.min(n,6)},(_,i,m=Math.min(n,6))=>`<svg viewBox="0 0 16 25" class="${hit&&i===m-1?"new":""}">${FUSE}</svg>`).join("")+(n>6?" × "+n:""):"Intact"}</span>`;
+/* Arrêt net : plus un bruit ni un geste possible, puis tout saute */
+function freeze(){
+  $("play").classList.add("frozen");["pass","hold"].forEach(x=>$(x).disabled=true);
+  setTimeout(()=>{$("play").classList.remove("frozen");["pass","hold"].forEach(x=>$(x).disabled=false);boom()},500);
 }
 function boom(){
   NuageGames.keepAwake(false);scores[P[cur]]++;P.forEach((p,i)=>session.add(p,{m:1,boum:i===cur?1:0}));beep(90,.9);document.body.classList.add("boom");
   $("loser").innerHTML=avatar(P[cur])+"<b>"+esc(P[cur])+"</b>";NuageGames.tap([60,40,300]);NuageGames.announce("Boum ! La bombe a explosé chez "+P[cur]);
-  $("scores").innerHTML=P.map(p=>`<div class="rw">${avatar(p)}<span class="n">${esc(p)}<small>${scores[p]} explosion${scores[p]>1?"s":""}</small></span></div>`).join("");
+  $("scores").innerHTML=P.map((p,i)=>`<div class="rw">${avatar(p)}<span class="n">${esc(p)}${fuses(scores[p],i===cur)}</span></div>`).join("");
   show("over");
 }
 $("pass").onclick=()=>{

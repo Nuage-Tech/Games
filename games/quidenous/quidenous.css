@@ -28,6 +28,24 @@ button.pl span{max-width:100%;overflow-wrap:anywhere;font-size:1.1rem}
 #elu .ng-av:not(:only-child){width:64px;height:64px}
 #elu b{font:400 clamp(1.7rem,9vw,2.6rem)/1.1 var(--display);color:#ffd23f}
 #elu span{font-weight:700}
+/* podium : les marches sortent de la troisième à la première, et l'élu a droit à son affiche */
+#podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:2px 0 14px}
+#podium:empty,#elu:empty{display:none}
+.pod{flex:1 1 0;min-width:0;max-width:170px;display:flex;flex-direction:column;align-items:center}
+.pod .top{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding-bottom:8px;animation:elu .45s calc(var(--d) + .2s) cubic-bezier(.3,1.5,.5,1) backwards}
+.pod .ng-av{width:min(60px,8vh);height:min(60px,8vh)}
+.pod .nm{max-width:100%;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.pod .stair{width:100%;height:var(--h);border-radius:12px 12px 0 0;background:#ff6b5e;color:#1e1140;display:grid;place-content:center;font:400 1.7rem/1 var(--display);transform-origin:50% 100%;animation:stair .35s var(--d) ease-out backwards}
+.pod .stair small{font:700 .95rem/1 Rubik,sans-serif;margin-top:3px}
+.pod.win{flex-grow:1.35}
+.pod.win .stair{background:#ffd23f}
+.pod.win .top{padding:6px 6px 10px;margin-bottom:8px;border-radius:12px;background:#fff6e5;color:#1e1140;box-shadow:0 0 0 4px #ff6b5e}
+.pod.win .top::before{content:"Élu";width:100%;background:#ff6b5e;border-radius:6px;font:400 1.1rem/1.5 var(--display)}
+.pod.win .ng-av{width:min(88px,11vh);height:min(88px,11vh)}
+.pod.win .nm{font:400 1.2rem/1.1 var(--display)}
+.crown{width:58px;height:34px;margin:2px 0 -14px;z-index:1;animation:crown .4s calc(var(--d) + .55s) cubic-bezier(.4,0,.7,1) backwards}
+@keyframes stair{from{transform:scaleY(0)}}
+@keyframes crown{from{transform:translateY(-120px) rotate(-25deg);opacity:0}}
 @keyframes elu{from{transform:scale(.4);opacity:0}}
 #bars .rw{position:relative;overflow:hidden;background:rgba(30,17,64,.4);animation:enter .3s var(--d) ease-out backwards;isolation:isolate;padding:5px 16px 5px 6px}
 #bars .rw::before{content:"";position:absolute;inset:0;z-index:-1;background:#ff6b5e;transform-origin:0 50%;transform:scaleX(var(--w));animation:bar .5s var(--d) ease-out backwards}
@@ -46,4 +64,5 @@ button.pl span{max-width:100%;overflow-wrap:anywhere;font-size:1.1rem}
   button.pl{padding:8px 4px}
   #bars{grid-template-columns:1fr 1fr}
   #elu{margin:0 0 8px}#elu .ng-av{width:60px;height:60px}
+  #podium{margin-bottom:8px}.pod .ng-av,.pod.win .ng-av{width:38px;height:38px}.pod.win .top::before{display:none}.pod .stair{height:calc(var(--h)*.5);font-size:1.2rem;grid-auto-flow:column;gap:6px;align-items:baseline}.crown{height:24px}
 }

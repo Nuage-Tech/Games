@@ -18,6 +18,11 @@ h2 small{display:block;font:600 1rem Rubik,sans-serif;margin-top:6px}
 #play .actions{padding-top:12px}
 #pause p{font-weight:600}
 #pause .cat{font-size:2rem}
+/* Arrêt net : une demi-seconde de silence, tout se fige avant l'explosion */
+.frozen #spark{animation-play-state:paused;opacity:0}
+.frozen #bomb{transform:scale(1.14)}
+.frozen .actions,.frozen .note{opacity:.35}
+.frozen::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(26,16,35,.55)}
 /* Explosion : éclair, onomatopée, puis le perdant sort de la fumée */
 body.boom::after{content:"";position:fixed;inset:0;z-index:70;background:#fff;pointer-events:none;animation:flash .5s ease-out forwards}
 @keyframes flash{to{opacity:0}}
@@ -27,12 +32,19 @@ body.boom::after{content:"";position:fixed;inset:0;z-index:70;background:#fff;po
 .boum b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(2rem,min(11.5vw,5.3vh),3.4rem) var(--display);padding-left:5%;transform:rotate(-7deg);animation:word .6s .12s cubic-bezier(.2,1.7,.4,1) backwards}
 @keyframes boom{from{transform:scale(.1) rotate(-40deg)}}
 @keyframes word{from{transform:scale(0) rotate(20deg)}}
+.puff{position:absolute;left:var(--x);bottom:-26%;width:34%;aspect-ratio:1;border-radius:50%;background:#5b5168;opacity:0;pointer-events:none;animation:puff 1.1s .3s ease-out backwards}
+.puff:nth-of-type(1){--x:2%}.puff:nth-of-type(2){--x:20%;background:#7b7189}.puff:nth-of-type(3){--x:36%}.puff:nth-of-type(4){--x:50%;background:#7b7189}.puff:nth-of-type(5){--x:66%}
+@keyframes puff{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:translateY(-60%) scale(1.7);opacity:0}}
 #over>p{font-weight:700;font-size:1.1rem}
 #loser{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 14px;animation:smoke .6s .45s ease-out backwards}
 #loser .ng-av{width:min(92px,12vh);height:min(92px,12vh);filter:brightness(.55)}
 #loser b{font:400 clamp(2rem,10vw,3rem)/1 var(--display)}
 #scores{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
 #scores .rw{padding:6px 10px 6px 6px;gap:8px;line-height:1.15}
+/* compteur : une mèche brûlée par explosion */
+.fuses{display:flex;flex-wrap:wrap;align-items:center;gap:0 1px;min-height:24px;font-weight:800;font-size:.95rem}
+.fuses svg{width:17px;height:24px;flex:none}
+.fuses svg.new{animation:pop .5s .9s cubic-bezier(.3,1.5,.5,1) backwards}
 @keyframes smoke{from{opacity:0;transform:translateY(24px) scale(.8)}}
 
 @media (orientation:landscape) and (max-height:520px){

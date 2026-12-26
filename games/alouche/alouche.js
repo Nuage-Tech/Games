@@ -58,11 +58,23 @@ function play(){
   NuageGames.announce(open?"À "+turns[pi]+" de jouer. "+cur.question:cur.question);
 }
 $("ready").onclick=play;
-$("rng").oninput=()=>setVal(+$("rng").value);
+/* un cran à chaque vingtième du curseur */
+let notch=-1;
+$("rng").oninput=()=>{const r=$("rng"),k=Math.round((r.value-r.min)/(r.max-r.min)*20);if(k!==notch){notch=k;NuageGames.tap(6)}setVal(+r.value)};
 $("minus").onclick=()=>setVal(+$("rng").value-cur.step);
 $("plus").onclick=()=>setVal(+$("rng").value+cur.step);
 $("ok").onclick=()=>{NuageGames.tap(12);guesses[turns[pi]]=+$("rng").value;pi++;if(pi<P.length)turn();else reveal()};
 
+/* Marmite ravie (0), moyenne (1) ou brûlée (2) */
+function pot(m){
+  const ink='fill="none" stroke="#3a1b10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"';
+  const eyes=[`<path d="M94 106q10-14 20 0M146 106q10-14 20 0" ${ink}/>`,`<circle cx="104" cy="102" r="8" fill="#3a1b10"/><circle cx="156" cy="102" r="8" fill="#3a1b10"/>`,`<path d="M95 94l16 14M111 94l-16 14M149 94l16 14M165 94l-16 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`][m];
+  const mouth=[`<path d="M108 120h44q-4 24-22 24t-22-24z" fill="#c9331a" stroke="#3a1b10" stroke-width="6" stroke-linejoin="round"/>`,`<path d="M114 128h32" ${ink}/>`,`<path d="M108 136l11-9 11 9 11-9 11 9" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`][m];
+  const air=[`<path class="steam" d="M84 22q-8-9 0-17M130 20q-8-9 0-17M176 22q-8-9 0-17" fill="none" stroke="#f5a623" stroke-width="7" stroke-linecap="round"/>`,"",
+    `<g class="steam" fill="#6b5a52"><circle cx="86" cy="12" r="15"/><circle cx="112" cy="-2" r="19"/><circle cx="142" cy="2" r="22"/><circle cx="170" cy="14" r="14"/></g><path d="M62 186q-14-20 4-30 0 12 10 8 8-10 2-20 24 14 14 42zM126 190q-14-20 4-30 0 12 10 8 8-10 2-20 24 14 14 42z" fill="#f5a623" transform="translate(10 -6)"/>`][m];
+  const c=["#fff","#fff","#4b3a33"][m];
+  return `<svg viewBox="0 -24 260 214"><g class="${["joy","","burn"][m]}">${air}<path d="M40 62H20q-10 0-10 11v10q0 10 10 10h20M220 62h20q10 0 10 11v10q0 10-10 10h-20" fill="none" stroke="#3a1b10" stroke-width="10"/><path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="${c}" stroke="#3a1b10" stroke-width="8"/><rect x="28" y="32" width="204" height="20" rx="10" fill="${m===2?"#2b1a13":"#c9331a"}" stroke="#3a1b10" stroke-width="7"/>${eyes}${mouth}</g></svg>`;
+}
 function reveal(){
   const gaps=turns.map(p=>Math.abs(guesses[p]-cur.answer)),best=Math.min.apply(null,gaps);
   $("ans").textContent=fmt(cur.answer,cur.step)+" "+cur.unit;$("expl").textContent=cur.note||"";
@@ -80,7 +92,8 @@ function reveal(){
   }).join("")+`<b style="--p:${pos(cur.answer)}"></b>`;
   $("ruler").style.setProperty("--n",lv.length);
   const rel=best/(cur.max-cur.min);
-  $("mood").textContent=rel===0?"Pile dans la marmite ! La réponse :":rel<=.02?"À une pincée près ! La réponse :":rel<=.15?"Pas mal du tout. La réponse :":"Ouh là, trop de sel ! La réponse :";
+  $("face").innerHTML=pot(rel<=.02?0:rel<=.15?1:2);
+  $("mood").textContent=rel===0?"Pile dans la marmite ! La réponse :":rel<=.02?"À une pincée près ! La réponse :":rel<=.15?"Pas mal du tout. La réponse :":"Aïe, ça a brûlé ! La réponse :";
   $("next").textContent=qi+1<ROUNDS?"Question suivante":"Voir le résultat final";
   show("reveal");
   NuageGames.announce("La réponse était "+$("ans").textContent);

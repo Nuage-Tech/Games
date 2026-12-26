@@ -27,15 +27,20 @@ section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;
 #line .it .ng-av{border-radius:50%;box-shadow:0 0 0 5px #f2b84b}
 .starts{margin-top:22px;font-size:1.15rem}
 .starts b{display:block;font:400 2.6rem/1.1 var(--display)}
-/* révélation : les suspects sont innocentés, puis le tampon tombe */
-#line2{margin:6px 0 20px}
-#line2 span:not(.it){animation:clear .4s .7s ease-out both}
-#line2 .it{animation:guilty .4s .9s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes clear{to{opacity:.25;transform:scale(.85)}}
-@keyframes guilty{to{transform:scale(1.18)}}
-#who{animation-delay:1.15s;animation-fill-mode:backwards;animation-duration:.4s}
+/* révélation : trois dossiers s'ouvrent l'un après l'autre (--o : ordre), celui de l'intrus en dernier, puis le tampon tombe */
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 22px}
+.file{position:relative;perspective:500px;min-width:0}
+.file .in{position:relative;height:126px;padding:12px 4px 6px;border-radius:3px 10px 5px 5px;background:#fffaf0;box-shadow:0 0 0 2px #c7b287,0 5px 0 rgba(35,26,20,.3);display:flex;flex-direction:column;align-items:center;gap:5px}
+.file .ng-av{width:52px;height:52px}
+.file small{max-width:100%;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.file em{font:400 1rem/1 var(--display);color:#1f5b3a;margin-top:auto}
+.file.it em{color:#fff;background:#b5162b;padding:6px 8px 3px;border-radius:4px;font-size:1.05rem;transform:rotate(-6deg);animation:stamp .35s 1.75s cubic-bezier(.3,1.3,.6,1) backwards}
+.file .cover{position:absolute;inset:-2px;z-index:1;border-radius:3px 12px 6px 6px;background:#d9c598;border:2px solid #a58f5e;transform-origin:50% 0;backface-visibility:hidden;visibility:hidden;animation:unfold .45s calc(.35s + var(--o)*.45s) ease-in backwards;display:grid;place-items:center;font:400 2.2rem/1 var(--display);color:#8a7344}
+.file .cover::before{content:"";position:absolute;top:-10px;left:-2px;width:48%;height:10px;border-radius:6px 6px 0 0;background:#d9c598;border:2px solid #a58f5e;border-bottom:0}
+@keyframes unfold{from{transform:none;visibility:visible}to{transform:rotateX(100deg);visibility:visible}}
+#who{animation-delay:2.05s;animation-fill-mode:backwards;animation-duration:.4s}
 #who{padding:14px 14px 5px}
-.words{margin:18px 0 6px;font-size:1.1rem;animation:enter .3s 1.4s ease-out backwards}
+.words{margin:18px 0 6px;font-size:1.1rem;animation:enter .3s 2.3s ease-out backwards}
 #out{margin-top:6px}
 #out button{min-height:50px;padding:6px}
 #end .note{font-size:.95rem}
@@ -49,5 +54,5 @@ section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;
   #word{display:flex;align-items:center;justify-content:center;gap:28px}#word.hide{display:none!important}
   .lab{display:none}.near{margin-top:0}
   .starts{margin-top:8px}.starts b{display:inline;font-size:1.6rem}
-  #line2{margin-bottom:14px}.words{margin:14px 0 4px}
+  .files{margin:12px auto 12px;max-width:420px}.file .in{height:92px;padding-top:6px}.file .ng-av{width:36px;height:36px}.words{margin:14px 0 4px}
 }

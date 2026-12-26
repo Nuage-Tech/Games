@@ -1,5 +1,5 @@
 let Q = [];  /* chargé depuis data/dansordre.json */
-let P=[],order=[],qi=0,pi=0,scores={},round={},cur,arr=[],timer,ROUNDS=5,stats={};
+let P=[],order=[],qi=0,pi=0,scores={},round={},cur,arr=[],timer,ROUNDS=5,stats={},best=null,fixing=0;
 const $=id=>document.getElementById(id);
 const show=id=>["setup","pass","play","reveal","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const esc=NuageGames.esc;
@@ -13,7 +13,7 @@ function newGame(){
   qi=0;nextRound();
 }
 function nextRound(){
-  cur=Q[order[qi]];pi=0;round={};
+  cur=Q[order[qi]];pi=0;round={};best=null;
   $("info").textContent="Manche "+(qi+1)+"/"+ROUNDS;
   turn();
 }
@@ -95,19 +95,37 @@ $("ok").onclick=validate;
 function validate(){
   clearInterval(timer);NuageGames.keepAwake(false);drop();NuageGames.tap(12);
   const pts=arr.filter((it,i)=>it===cur.sorted[i]).length;
-  round[P[pi]]=pts;scores[P[pi]]+=pts;
+  round[P[pi]]=pts;if(!best||pts>best.pts)best={p:P[pi],pts,arr:arr.slice()};scores[P[pi]]+=pts;
   stats[P[pi]]=NuageGames.tally(stats[P[pi]],{m:1,sur:cur.sorted.length,parfait:pts===cur.sorted.length?1:0});pi++;
   if(pi<P.length)turn();else reveal();
 }
+/* Range les blocs un par un : à l'étape i, le bon bloc vient se poser à la place i */
+function sortOut(start){
+  const box=$("good"),run=++fixing,calm=NuageGames.calm();
+  box.innerHTML=start.map(it=>`<li data-k="${cur.sorted.indexOf(it)}" class="k${cur.items.indexOf(it)%5}"><span class="rk" aria-hidden="true"></span><span class="nm">${esc(it.name)}</span><span class="vl">${esc(fmt(it.value))}</span></li>`).join("");
+  const number=()=>[...box.children].forEach((li,i)=>{li.firstChild.textContent=i+1});
+  function place(i){
+    const all=[...box.children],li=all.find(x=>+x.dataset.k===i),was=all.map(x=>[x.offsetLeft,x.offsetTop]);
+    const moved=all[i]!==li;if(moved)box.insertBefore(li,all[i]);number();li.classList.add("set");
+    if(calm)return;
+    if(!moved){NuageGames.fx(li,[{transform:"none"},{transform:"scale(1.05)"},{transform:"none"}],260);return}
+    li.style.zIndex=2;setTimeout(()=>{li.style.zIndex=""},420);
+    all.forEach((x,k)=>{const dx=was[k][0]-x.offsetLeft,dy=was[k][1]-x.offsetTop;if(dx||dy)NuageGames.fx(x,[{transform:`translate(${dx}px,${dy}px)`+(x===li?" scale(1.04)":"")},{transform:"none"}],400,"cubic-bezier(.3,1.2,.5,1)")});
+  }
+  number();
+  const next=i=>{if(run!==fixing||i>=start.length)return;place(i);if(calm)next(i+1);else setTimeout(()=>next(i+1),480)};
+  if(calm)next(0);else setTimeout(()=>next(0),700);
+}
 function reveal(){
-  $("good").innerHTML=cur.sorted.map((it,i)=>`<li class="k${cur.items.indexOf(it)%5}" style="animation-delay:${i*130}ms"><span class="rk" aria-hidden="true">${i+1}</span><span class="nm">${esc(it.name)}</span><span class="vl">${esc(fmt(it.value))}</span></li>`).join("");
-  const best=Math.max.apply(null,P.map(p=>round[p]));
-  $("rows").innerHTML=P.map(p=>`<div class="rw ${P.length>1&&round[p]===best&&best?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}</span><span class="v">${round[p]} / ${cur.sorted.length}</span></div>`).join("");
+  const start=best.arr;
+  $("from").textContent=P.length>1?(best.pts===cur.sorted.length?best.p+" a tout juste !":"Départ : le classement de "+best.p):best.pts===cur.sorted.length?"Tout est juste !":"";
+  const high=Math.max.apply(null,P.map(p=>round[p]));
+  $("rows").innerHTML=P.map(p=>`<div class="rw ${P.length>1&&round[p]===high&&high?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}</span><span class="v">${round[p]} / ${cur.sorted.length}</span></div>`).join("");
   $("next").textContent=qi+1<ROUNDS?"Manche suivante":"Voir le résultat final";
-  show("reveal");
+  show("reveal");sortOut(start);
   NuageGames.announce("Bon ordre : "+cur.sorted.map(it=>it.name+", "+fmt(it.value)).join(" ; "));
 }
-$("next").onclick=()=>{qi++;if(qi<ROUNDS)nextRound();else finish()};
+$("next").onclick=()=>{fixing++;qi++;if(qi<ROUNDS)nextRound();else finish()};
 function finish(){
   NuageGames.saveGame("dansordre",Object.fromEntries(P.map(p=>[p,scores[p]])),stats);
   const rk=P.slice().sort((a,b)=>scores[b]-scores[a]),top=scores[rk[0]],max=ROUNDS*5;

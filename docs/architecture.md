@@ -45,7 +45,7 @@ Constats :
 ├── shared/
 │   ├── js/common.js            chargement JSON, erreurs, shuffle, saisie des joueurs, échappement HTML
 │   └── css/base.css            squelette CSS commun des 8 jeux « arcade » (variables CSS pour les variantes)
-├── assets/<jeu>/               images, sons, icônes (aucune pour l'instant)
+├── assets/<jeu>/               images, sons, icônes (photos de Haircut)
 ├── tools/
 │   ├── validate-data.ps1       contrôle qualité des données
 │   ├── serve.ps1               serveur HTTP local (comme GitHub Pages)
@@ -159,11 +159,15 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 - Vérification : données identiques (100 personnages, 6 thèmes) ; accueil et écran des thèmes identiques à 1 000 px et 375 px ; partie réelle jouée sur l'ancienne et la nouvelle page
   (photos chargées, détection de visage, réponse acceptée, score 1/1, aucune erreur JS). Les API Wikimedia limitent parfois les requêtes rapprochées : un message d'erreur « Impossible de charger les photos » peut alors apparaître, sur l'ancienne comme sur la nouvelle page.
 
+**Mise à jour (photos stockées).** Haircut n'utilise plus ni `face-api` ni les API Wikimedia. Les photos, choisies une par une sur Wikimedia Commons pour leur coiffure, sont recadrées et rangées dans
+`assets/cheveux/` : `<id>-coiffure.webp` (cheveux et front) et `<id>.webp` (photo complète). `data/cheveux.json` compte 125 personnages ; `wikipedia` et `commons` sont remplacés par `image`, `photo` et `credit`.
+Les identifiants des personnages conservés n'ont pas changé, les nouveaux commencent à `cheveux-101`. L'auteur et la licence s'affichent après chaque réponse et dans « Crédits photos » (écran des thèmes).
+Pour ajouter un personnage : une photo Commons sous licence libre, ses deux fichiers WebP, son crédit, puis `tools\validate-data.ps1`.
+
 ## 6. Problèmes restants / limites
 
 - **`file://`** : `pref.html`, `plusoumoins.html` et les 7 jeux du lot A ne fonctionnent plus en double-clic (le navigateur bloque `fetch`). Sur GitHub Pages aucun impact.
 - Le validateur est en PowerShell (pas de Node ni Python sur le poste) : à porter en Node si une CI GitHub Actions est souhaitée.
-- `cheveux.html` dépend de CDN et d'API externes (hors connexion impossible).
 - Le CSS commun n'est pas encore extrait (voir plan).
 
 ## 7. Plan de migration des autres jeux (après validation)
@@ -174,7 +178,7 @@ Le validateur contrôle les clés de thème, les ids, les noms, les valeurs num�
 | B | `plusoumoins` | **Fait** (JSON `values@1`, clé `pm_best` conservée). | Faible |
 | C | `shared/css/base.css` | **Fait** (voir 5 quater). | Moyen |
 | D | `quiz` | **Fait** (voir 5 quinquies). | Moyen |
-| E | `cheveux` | **Fait** (voir 5 sexies). Décision CDN : `face-api` et les API Wikimedia sont conservés (voir limites). | Élevé |
+| E | `cheveux` | **Fait** (voir 5 sexies). Depuis, photos stockées dans `assets/cheveux/`, sans CDN ni API. | Élevé |
 | F | `index.html` | Générer la grille depuis `data/games.json` (optionnel). | Faible |
 
 Chaque lot : branche dédiée, empreinte visuelle avant/après, `tools\test-site.ps1` et `tools\validate-data.ps1` au vert, aucune URL cassée.

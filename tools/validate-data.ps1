@@ -125,9 +125,12 @@ foreach($file in $files){
       }
     }
     if($expected -eq 'cheveux'){
-      # chaque personnage doit avoir une source de photo (titre Wikipédia ou fichier Commons) et des alias en liste
-      if(-not ((IsText $it.wikipedia) -or (IsText $it.commons))){ Err $f "$where ni 'wikipedia' ni 'commons' : aucune photo possible" }
-      if($it.commons -and $it.commons -notmatch '^File:'){ Err $f "$where 'commons' doit commencer par 'File:'" }
+      # chaque personnage doit avoir ses deux photos dans le dépôt (coiffure et photo complète), leur crédit et des alias en liste
+      foreach($k in 'image','photo'){
+        if(-not (IsText $it.$k)){ Err $f "$where champ '$k' manquant" }
+        elseif(-not (Test-Path (Join-Path $Root $it.$k) -PathType Leaf)){ Err $f "$where ressource inexistante ($k) : $($it.$k)" }
+      }
+      foreach($k in 'author','license','source'){ if(-not (IsText $it.credit.$k)){ Err $f "$where crédit photo incomplet : '$k' manquant" } }
       if($null -eq $it.aliases){ Err $f "$where champ 'aliases' absent (liste, éventuellement vide)" }
     }
     if($type -eq 'estimate'){

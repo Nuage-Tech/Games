@@ -14,7 +14,7 @@ const P100=v=>v===null?"–":nb(v*100)+" %",N0=v=>v===null?"–":nb(v),N1=v=>v==
 const wins=["Victoires",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"];
 const GAMES={
   quiz:{name:"Le Grand Défi",icon:"🧠",cols:[wins,["Bonnes réponses",rate,P100],["Points",m=>m.pts||0,N0],["Plus haut niveau réussi",m=>m["^niveau"]||0,N0]]},
-  frise:{name:"La Frise express",icon:"📜",cols:[["Réussite",rate,P100],["Bien placées",m=>m.ok||0,N0],["Erreurs",m=>m.ko||0,N0],wins]},
+  frise:{name:"La Frise express",icon:"📜",cols:[["Réussite",rate,P100],["Bien placées",m=>m.ok||0,N0],["Erreurs",m=>m.ko||0,N0],wins,["Revanches gagnées",m=>m.rg||0,(v,m)=>m.rv?`${nb(v)} sur ${nb(m.rv)}`:"–"],["Meilleure série No Limit",m=>m["^serie"]||0,(v)=>v?nb(v):"–"]]},
   alouche:{name:"À la louche",icon:"🥄",cols:[wins,["Points",m=>m.pts||0,N0],["Écart moyen",per("ecart","q"),v=>v===null?"–":nb(v,1)+" %"],["Réponses exactes",m=>m.pile||0,N0]]},
   dansordre:{name:"Dans l'ordre",icon:"🔢",cols:[["Bien placés",per("pts","sur"),P100],wins,["Classements parfaits",m=>m.parfait||0,N0],["Manches",m=>m.m||0,N0]]},
   intrus:{name:"L'Intrus",icon:"🕵️",cols:[wins,["Fois intrus",m=>m.intrus||0,N0],["Bluffs réussis",per("bluff","intrus"),P100]]},

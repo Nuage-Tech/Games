@@ -188,6 +188,8 @@ Le validateur (`tools/validate-data.ps1`) et les tests (`tools/test-site.ps1`) l
 **La Frise express en 3D** : les joueurs construisent une seule frise en y glissant une étiquette chacun leur tour, sur un ou plusieurs thèmes au choix. Une étiquette ratée passe au joueur suivant sans que sa date soit dévoilée. La scène est en CSS 3D, sans bibliothèque ni WebGL : la frise est enroulée sur un cylindre
 (`put3d` convertit une abscisse `s` en angle), la bande est faite de facettes fixes dont seul le motif défile, et la boucle d'animation s'arrête dès que plus rien ne bouge.
 On peut aussi jouer sans glisser (toucher un emplacement puis « Poser ici », ou flèches et Entrée), et `prefers-reduced-motion` supprime les animations.
+Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suivant peut replacer l'étiquette : +2 s'il a raison, −2 sinon ; si le précédent avait raison il garde son point ; si les deux se trompent, l'étiquette passe au joueur d'après) ;
+**No Limit** (la n-ième bonne réponse d'affilée met n points en jeu, encaissés en s'arrêtant et perdus au premier raté). La « Vue d'en haut » (`drawOver`) déroule toute la frise en lacets sur un plan incliné, ajusté à l'écran.
 
 ## Fonctions communes ajoutées (amélioration Top 10)
 

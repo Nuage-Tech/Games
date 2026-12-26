@@ -31,7 +31,7 @@ function IsText($v){ return ($v -is [string]) -and ($v.Trim().Length -gt 0) }
 
 # Champs obligatoires par type de jeu (schéma standardisé : voir docs/data-schema.md)
 $schemas = @{
-  'pref'  = @{ list='questions'; required=@('id','a','b') }
+  'pref'  = @{ list='questions'; required=@('id','category','a','b'); categories=$true }
   'quiz'  = @{ list='questions'; required=@('id','category','subject','level','question','answer'); categories=$true; levels=$true }
   'words' = @{ list='items';     required=@('id','text') }
   'people'= @{ list='items';     required=@('id','category','name'); categories=$true }
@@ -61,6 +61,7 @@ foreach($file in $files){
     $keys = @{}; $vids = @{}; $total = 0
     foreach($th in $themes){
       foreach($r in $sch.required){ if(-not (IsText $th.$r)){ Err $f "thème '$($th.key)' : champ manquant ou vide '$r'" } }
+      if($null -ne $th.format -and $th.format -ne 'year'){ Err $f "thème '$($th.key)' : format inconnu '$($th.format)' (attendu : year)" }
       if($th.key -and $keys.ContainsKey([string]$th.key)){ Err $f "clé de thème en double : $($th.key)" } else { $keys[[string]$th.key]=1 }
       $its = @($th.items); if($its.Count -lt 2){ Err $f "thème '$($th.key)' : au moins 2 éléments requis" }
       $names = @{}

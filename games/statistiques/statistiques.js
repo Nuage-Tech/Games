@@ -23,7 +23,7 @@ const GAMES={
   "10secondes":{name:"10 secondes chrono",icon:"⏱️",cols:[["Réussite",rate,P100],["Record cité",m=>m["^record"]||0,N0],["Moyenne citée",per("cites","m"),N1],["Essais",m=>m.m||0,N0]]},
   plusoumoins:{name:"Plus ou moins ?",icon:"📈",cols:[["Meilleure série",m=>m["^record"]||0,N0],["Série moyenne",per("ok","m"),N1],["Essais",m=>m.m||0,N0]]},
   lelien:{name:"Le lien",icon:"🔗",cols:[["Points",m=>m.pts||0,N0],["Liens trouvés",m=>m.ok||0,N0],["Dès le premier indice",m=>m.eclair||0,N0]]},
-  motinterdit:{name:"Mot interdit",icon:"🚫",cols:[["Mots par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Mots devinés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0]]},
+  motinterdit:{name:"Mot interdit",icon:"🚫",cols:[["Mots par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Mots devinés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0],["Victoires en équipe",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"]]},
   personnagemystere:{name:"Personnage mystère",icon:"🎭",cols:[["Trouvés par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Personnages trouvés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0]]},
   cheveux:{name:"Haircut",icon:"💇",cols:[["Réussite",rate,P100],["Trouvés",m=>m.ok||0,N0],["Ratés",m=>m.ko||0,N0]]},
   pref:{name:"Tu préfères ?",icon:"⚖️",cols:[["Choix faits",m=>m.m||0,N0]]}

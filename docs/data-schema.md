@@ -21,9 +21,10 @@ Règles communes à tous les types :
 
 ```json
 { "schema": "nuage-games/pref@1", "game": "pref", "title": "Tu préfères ?",
-  "questions": [ { "id": "pref-001", "a": "Pouvoir voler", "b": "Être invisible" } ] }
+  "categories": ["normal", "adultes", "enfants"],
+  "questions": [ { "id": "pref-001", "category": "normal", "a": "Pouvoir voler", "b": "Être invisible" } ] }
 ```
-Obligatoires : `id`, `a`, `b` (non vides, différents). Doublon détecté si la même paire existe (ordre indifférent).
+Obligatoires : `id`, `category` (thème, parmi `categories`), `a`, `b` (non vides, différents). Doublon détecté si la même paire existe (ordre indifférent).
 
 ## `quiz@1` — Le Grand Défi (implémenté, `data/quiz.json`)
 
@@ -57,6 +58,7 @@ Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs 
   { "key": "pop", "title": "Population des pays", "question": "a-t-il plus ou moins d'habitants que", "unit": "millions d'hab.",
     "items": [ { "id": "plusoumoins-001", "name": "France", "value": 68 } ] } ] }
 ```
+Facultatif par thème : `format` = `year` pour afficher les valeurs comme des années (1994, sans séparateur de milliers).
 
 Obligatoires par thème : `key` (unique), `title`, `question`, `unit`, au moins 2 `items` ; par élément : `id` unique, `name`, `value` (nombre >= 0).
 

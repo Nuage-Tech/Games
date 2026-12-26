@@ -1,4 +1,4 @@
-let Q = [];
+let Q = [], theme = 'normal';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('next');
 let deck = [], i = 0, locked = false, timer = null, idleTimer = null;
@@ -6,7 +6,7 @@ let deck = [], i = 0, locked = false, timer = null, idleTimer = null;
 const session = NuageGames.session('pref');
 const who = NuageGames.who([document.querySelector('[data-who]')], {label:'Qui répond ?'});
 const shuffle = NuageGames.shuffle;
-function start(){deck = shuffle(Q.map(q=>q.slice())); i = 0; show()}
+function start(){deck = shuffle(Q.filter(q=>q.theme===theme).map(q=>[q.a,q.b])); i = 0; show()}
 
 function show(){
   clearTimeout(timer); clearTimeout(idleTimer);
@@ -54,10 +54,14 @@ document.addEventListener('keydown', e => {
   else if(e.key==='ArrowRight') choose('b');
   else if((e.key==='Enter'||e.key===' ') && locked){ e.preventDefault(); next.click() }
 });
-NuageGames.panel({rules:'Deux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
+NuageGames.panel({rules:'Choisis un thème : Normal, Adultes (questions coquines, entre adultes) ou Enfants.\nDeux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
 /* Chargement des questions depuis data/pref.json puis démarrage */
 NuageGames.loadJSON('data/pref.json').then(d => {
   if(!d || !Array.isArray(d.questions) || !d.questions.length) throw new Error('Fichier de questions vide ou invalide');
-  Q = d.questions.map(q => [q.a, q.b]);
+  Q = d.questions.map(q => ({theme:q.category, a:q.a, b:q.b}));
+  /* « Adultes » n'est jamais mémorisé : la page ne se rouvre pas dessus par surprise */
+  theme = NuageGames.modes($('mode'), {id:'preftheme', def:'normal', label:'Thème', keep:v => v !== 'adultes',
+    choices:[['normal','⚖️ Normal'],['adultes','🔞 Adultes'],['enfants','🧸 Enfants']],
+    onChange:v => { theme = v; start() }}).value();
   start();
 }).catch(err => NuageGames.showError('Impossible de charger les questions.', err));

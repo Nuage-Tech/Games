@@ -81,7 +81,7 @@ td .ng-av{margin-right:8px}
   .trophies{grid-template-columns:1fr}
   .trophy{display:grid;grid-template-columns:54px 1fr auto;gap:0 12px;text-align:left;padding:10px 14px 8px}
   .trophy .cup{grid-row:1/3}.trophy p{grid-column:2}.trophy b{grid-column:2;grid-row:2}
-  .trophy .faces{grid-column:3;grid-row:1}.trophy>span:last-child{grid-column:3;grid-row:2;text-align:right}
+  .trophy .faces{grid-column:3;grid-row:1;justify-self:end}.trophy>span:last-child{grid-column:3;grid-row:2;text-align:right}
   .figs{gap:10px}
   .figs dd{font-size:1.9rem}
   .figs dd.txt{font-size:1.1rem}

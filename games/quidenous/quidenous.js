@@ -34,7 +34,7 @@ function show(){
   /* dépouillement du dernier au premier */
   $("bars").innerHTML=rest.map((p,i)=>`<div class="rw ${votes[p]===max?"top":""}" style="--w:${votes[p]/P.length};--d:${(rest.length-1-i)*step}ms">${av(p)}<span class="n">${esc(p)}</span><span class="v">${votes[p]}</span></div>`).join("");
   const place=p=>1+pod.filter(q=>votes[q]>votes[p]).length;   /* à égalité, même marche */
-  const col=(p,i)=>`<div class="pod ${votes[p]===max?"win":""}" style="--d:${at(i)}ms;--h:${[0,74,54,38][place(p)]}px"><div class="top">${votes[p]===max?CROWN:""}${av(p)}<span class="nm">${esc(p)}</span></div><div class="stair">${place(p)}<small>${votes[p]} voix</small></div></div>`;
+  const col=(p,i)=>`<div class="pod ${votes[p]===max?"win":""}" style="--d:${at(i)}ms;--h:${[0,82,64,48][place(p)]}px"><div class="top">${votes[p]===max?CROWN:""}${av(p)}<span class="nm">${esc(p)}</span></div><div class="stair">${place(p)}<small>${votes[p]} voix</small></div></div>`;
   const cols=pod.map(col);
   $("podium").innerHTML=(cols.length>2?[cols[1],cols[0],cols[2]]:cols).join("");
   $("elu").innerHTML=crowd?`<div class="faces">${top.map(av).join("")}</div><b>Égalité !</b><span>${max} voix chacun sur ${P.length}</span>`:"";

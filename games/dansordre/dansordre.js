@@ -118,7 +118,7 @@ function sortOut(start){
 }
 function reveal(){
   const start=best.arr;
-  $("from").textContent=P.length>1?(best.pts===cur.sorted.length?best.p+" a tout juste !":"Départ : le classement de "+best.p):best.pts===cur.sorted.length?"Tout est juste !":"";
+  $("from").textContent=P.length>1?(best.pts===cur.sorted.length?best.p+" a tout juste !":"Départ : le classement de "+best.p):best.pts===cur.sorted.length?"Tout est juste !":"Départ : ton classement";
   const high=Math.max.apply(null,P.map(p=>round[p]));
   $("rows").innerHTML=P.map(p=>`<div class="rw ${P.length>1&&round[p]===high&&high?'top':''}">${NuageGames.avatar(p)}<span class="n">${esc(p)}</span><span class="v">${round[p]} / ${cur.sorted.length}</span></div>`).join("");
   $("next").textContent=qi+1<ROUNDS?"Manche suivante":"Voir le résultat final";

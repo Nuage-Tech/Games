@@ -25,7 +25,7 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
 .track{position:relative;flex:1;min-width:0;display:flex;padding-bottom:8px}
 .notches{position:absolute;left:22px;right:22px;bottom:6px;height:10px;pointer-events:none;background:repeating-linear-gradient(90deg,#3a1b10 0 3px,transparent 3px 10%);background-position:-1px 0;width:calc(100% - 42px)}
 /* la marmite réagit à la meilleure réponse */
-#face{height:min(17vh,130px);margin:-4px 0 2px}
+#face{height:min(12vh,100px);margin:-4px 0 2px}
 #face svg{height:100%;overflow:visible;animation:pop .5s .75s cubic-bezier(.3,1.5,.5,1) backwards}
 #face .joy{animation:hop .5s 1.3s ease-in-out 2}
 #face .burn{transform-box:fill-box;animation:shake .12s 1.2s linear 6}
@@ -50,7 +50,7 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
 #rows{margin-top:12px}
 #rows .rw{padding:5px 14px 5px 6px;animation:enter .3s .8s ease-out backwards}
 
-@media (max-height:700px) and (orientation:portrait){.q{min-height:2.5em;font-size:1.45rem}.val b{font-size:2.4rem}}
+@media (max-height:700px) and (orientation:portrait){.q{min-height:2.5em;font-size:1.45rem}.val b{font-size:2.4rem}#face{height:62px}.big{font-size:2rem}}
 @media (orientation:landscape) and (max-height:520px){
   #guess:not(.hide){display:grid;grid-template-columns:26vh 1fr;column-gap:20px;align-content:center;align-items:center}
   #guess>*{grid-column:2}
@@ -59,10 +59,11 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   .q{min-height:0;font-size:1.3rem}
   .val{margin:0}.val b{font-size:2.1rem}
   .pins{margin-bottom:-14px;height:30px}
-  .bounds{margin-top:-8px}
+  .bounds{margin-top:0}
   .turn small{display:inline;margin-left:8px}.turn .ng-av{width:30px;height:30px}
   .seen{display:none}
   .big{font-size:2rem}
-  #face{height:64px}.track{padding-bottom:2px}.notches{bottom:0}
+  #reveal:not(.hide){display:grid;grid-template-columns:1fr 1.3fr;column-gap:20px;align-content:start}#reveal>*{grid-column:1}#reveal .ruler{grid-column:2;grid-row:1/span 4;align-self:center}#reveal #rows,#reveal .actions{grid-column:1/-1}
+  #face{height:56px}.track{padding-bottom:2px}.notches{bottom:0}
   #rows,#rank{grid-template-columns:1fr 1fr}
 }

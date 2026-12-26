@@ -521,7 +521,7 @@ const VIEWS={
     for(let l=1;l<=10;l++)b+='<button style="--n:'+l+'" data-act="level" data-v="'+l+'"'+(av.includes(l)?'':' disabled')+'>'+l+'<span>'+LEVEL_NAMES[l-1]+'</span><small>+'+l+' pt'+(l>1?'s':'')+'</small></button>';
     return '<div><p class="who"><b>'+esc(p.name)+'</b>, évalue tes connaissances</p>'+
       '<div class="center">'+badge(c.color,NuageGames.icon(c.icon)+' '+txt(s.subject))+'</div>'+
-      '<p class="sub" style="margin-bottom:0">1 = je ne connais rien · 10 = je suis un expert<br>Une bonne réponse rapporte autant de points que le niveau choisi.</p>'+
+      '<p class="sub" style="margin-bottom:0">Plus tu montes, plus la bonne réponse rapporte.</p>'+
       '<div class="lv">'+b+'</div></div>';
   },
   question(){

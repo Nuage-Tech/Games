@@ -242,3 +242,12 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **Accueil** : la grande tuile « Jeu du jour » change chaque jour, et les illustrations hors écran sont mises en pause.
 - **Dans l'ordre** : les étiquettes se glissent, ou se déplacent avec les boutons ▲▼ et le clavier.
 - **La Frise express** : la préparation est répartie en trois onglets, et la teinte du décor suit l'époque affichée.
+
+### Compléments (fin décembre 2026)
+
+- **Pictogrammes** : `shared/js/icons.js` fournit `NuageGames.icon('🎬')`, le dessin au trait qui remplace un émoji de l'interface. Les fichiers de `data/` gardent leurs émojis ; un émoji sans dessin s'affiche tel quel. Pour un nouveau thème, ajouter une ligne dans ce fichier. Page à charger après `common.js`.
+- **Confettis dessinés** : `NuageGames.confetti(couleurs, nombre, dessin)` accepte une fonction `dessin(couleur)` qui rend un SVG (mèches de cheveux dans Haircut).
+- **L'Intrus** : le mot ne s'affiche que pendant l'appui sur « Maintiens pour lire » (doigt, Entrée ou Espace). « Au suivant » s'active après une première lecture.
+- **10 secondes chrono** : écran `#count`, décompte de trois fois 700 ms avant les 10 secondes.
+- **Dans l'ordre** : au corrigé, `sortOut` part du meilleur classement de la manche et déplace les blocs un par un.
+- **Accueil** : nombre de joueurs et durée (estimation) sont écrits à la main dans chaque tuile de `index.html`.

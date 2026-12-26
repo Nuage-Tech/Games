@@ -27,9 +27,9 @@ function burn(){
     if(now>=nextBeep){beep(rest<4000?900:600,.08);pulse(rest);nextBeep=now+Math.max(120,rest/10)}
   },40);
 }
-/* Mèches brûlées d'un joueur : six au plus, puis le nombre en toutes lettres */
+/* Mèches brûlées d'un joueur : cinq au plus, puis le nombre en toutes lettres */
 const FUSE='<path d="M8 23C3 17 13 13 8 7" fill="none" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M8.600 9.500Q9 8 8 6" fill="none" stroke="#1a1023" stroke-width="4.600" stroke-linecap="round"/><circle cx="8" cy="4" r="2.600" fill="#e5280e"/>';
-const fuses=(n,hit)=>`<span class="fuses" role="img" aria-label="${n} explosion${n>1?"s":""}">${n?Array.from({length:Math.min(n,6)},(_,i,m=Math.min(n,6))=>`<svg viewBox="0 0 16 25" class="${hit&&i===m-1?"new":""}">${FUSE}</svg>`).join("")+(n>6?" × "+n:""):"Intact"}</span>`;
+const fuses=(n,hit)=>`<span class="fuses" role="img" aria-label="${n} explosion${n>1?"s":""}">${n?Array.from({length:Math.min(n,5)},(_,i,m=Math.min(n,5))=>`<svg viewBox="0 0 16 25" class="${hit&&i===m-1?"new":""}">${FUSE}</svg>`).join("")+(n>5?" × "+n:""):"Aucune"}</span>`;
 /* Arrêt net : plus un bruit ni un geste possible, puis tout saute */
 function freeze(){
   $("play").classList.add("frozen");["pass","hold"].forEach(x=>$(x).disabled=true);

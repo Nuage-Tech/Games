@@ -38,7 +38,7 @@ ol li.held{z-index:3;transition:none;box-shadow:0 14px 0 rgba(11,59,42,.25)}
 
 @media (max-height:700px) and (orientation:portrait){.tip{display:none}ol{gap:11px}ol li{min-height:54px}.clock{margin-bottom:14px}#good li{min-height:46px;padding:3px 12px}#good .rk{width:30px;height:30px}#rows{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-top:14px}#rows .rw{padding:5px 10px 5px 5px;gap:6px}}
 @media (orientation:landscape) and (max-height:520px){
-  .tip,.theme{display:none}
+  .tip,.theme,#reveal h2{display:none}#from{margin:0 0 10px}
   .crit{font-size:1.25rem;margin:0 0 4px}
   .clock{height:22px;margin-bottom:10px}.clock span{line-height:16px;font-size:.9rem}
   ol{grid-template-columns:1fr 1fr;gap:10px 12px}

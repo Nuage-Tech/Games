@@ -1,17 +1,49 @@
-:root{--btn-pad:13px 24px}
-  body{min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#5a4a12,#241d0a 60%,#0d0a04);padding:16px;display:flex;flex-direction:column;align-items:center}
-  .clues{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-  .clue{min-height:110px;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:12px;font-size:clamp(1.2rem,4.5vw,1.8rem);font-weight:800;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.25);opacity:.9}
-  .clue.on{background:linear-gradient(160deg,#e0a82f,#8a5a0b);border:2px solid #ffe08a;animation:pop .35s}
-  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
-  .pts{font-size:1.1rem;margin-bottom:10px;opacity:.9}
-  .ans{font-size:clamp(1.8rem,8vw,3rem);font-weight:900;color:#ffd166;margin:10px 0}
-  .note{opacity:.75}
+/* Le lien : constellation */
+:root{--bg:#0b1437;--ink:#fff;--display:Sora,sans-serif;--title:800;--paper:#22327a;--paper-ink:#fff;--paper-lip:#050a20;
+  --btn:#ffc94d;--btn-ink:#0b1437;--btn-lip:#a37510;--alt:#22327a;--alt-ink:#fff;--alt-lip:#0f1a4c;--chip:rgba(157,178,255,.2);--hot:#ffc94d;--hot-ink:#0b1437}
+/* ciel étoilé, dessiné une seule fois */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(circle at 20% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/170px 190px,radial-gradient(circle at 70% 60%,rgba(157,178,255,.5) 0 1.5px,transparent 2px) 0 0/130px 150px,
+  radial-gradient(circle at 45% 85%,rgba(255,255,255,.4) 0 1px,transparent 1.6px) 0 0/90px 110px,linear-gradient(#0b1437,#1a2560)}
+.pts{font-weight:700;margin-bottom:10px;color:#c4d0ff}
+#rule{margin-bottom:10px}
+.sky{position:relative;flex:1;min-height:270px;max-height:480px;display:flex}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky path{fill:none;stroke:#ffc94d;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+.lit path{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease-out}
+.lit path:nth-child(2){transition-delay:.1s}.lit path:nth-child(3){transition-delay:.2s}.lit path:nth-child(4){transition-delay:.3s}
+.clues{position:relative;flex:1;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:44px 14px}
+.clue{display:flex;align-items:center;justify-content:center;padding:12px 10px;border-radius:24px;min-width:0;font:700 clamp(1.15rem,5.2vw,1.6rem)/1.2 var(--display);border:3px dashed #5468b8;color:#9db2ff}
+.clue span{min-width:0;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.clue.on{background:#fff;color:#0b1437;border:3px solid #fff;box-shadow:0 6px 0 #6f82cf;animation:star .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes star{from{transform:scale(.5) rotate(-8deg);opacity:0}}
+.lit .clue{border-color:#ffc94d}
+.node{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:#0b1437;border:4px solid #ffc94d;color:#ffc94d;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.node b{font:800 2.3rem/1 var(--display)}
+.node small{font-size:.9rem;font-weight:700}
+.lit .node{background:#ffc94d;color:#0b1437}
+#reveal{margin:16px 0 4px;animation:enter .3s .35s ease-out backwards}
+.ans,#verdict b{display:block;font:800 clamp(1.4rem,6.6vw,2rem)/1.15 var(--display);color:#ffc94d;margin:4px 0 6px;text-wrap:balance}
+.duo2{grid-template-columns:2fr 3fr;gap:12px}
+#reveal .alt{background:#0b1437;box-shadow:0 6px 0 #050a20}
+#verdict{margin-top:18px}
+.stars{display:block;font-size:2.4rem;line-height:1.1;color:#ffc94d}
+.stars i{font-style:normal;display:inline-block;animation:star .4s backwards}
+.stars i:nth-child(2){animation-delay:.12s}.stars i:nth-child(3){animation-delay:.24s}.stars i:nth-child(4){animation-delay:.36s}
+.stars .off{color:#3d4f9c}
+.ng-who{margin:6px auto!important}
 
-/* Smartphone en paysage : les quatre indices sur une ligne, boutons visibles */
+@media (max-height:700px) and (orientation:portrait){#rule{font-size:.95rem}#reveal{padding:10px 14px}.sky{min-height:220px}.clues{gap:36px 12px}.node{width:80px;height:80px;margin:-40px 0 0 -40px}#reveal{margin-top:12px}}
 @media (orientation:landscape) and (max-height:520px){
-  .clues{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
-  .clue{min-height:64px;font-size:1.1rem;padding:6px}
-  .pts{margin-bottom:4px}
-  .ans{margin:2px 0;font-size:1.8rem}
+  #reveal .ng-who button{padding:2px 12px 2px 4px!important;font-size:.95rem!important}
+  #rule{display:none}.pts{margin-bottom:4px}
+  .sky{min-height:100px}
+  .clues{grid-template:1fr/1fr 1fr 96px 1fr 1fr;gap:10px}
+  .clue:nth-child(3){grid-column:4}.clue:nth-child(4){grid-column:5}
+  .clue{font-size:1.1rem;padding:8px 6px}
+  .node{width:84px;height:84px;margin:-42px 0 0 -42px}
+  .sky svg{display:none}
+  #reveal{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}#reveal.hide{display:none!important}
+  #reveal .note{display:none}.ans{font-size:1.4rem;margin:0}.duo2{grid-column:1/-1}
+  #verdict{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px}.stars{font-size:1.8rem}
 }

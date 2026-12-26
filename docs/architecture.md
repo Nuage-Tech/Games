@@ -229,3 +229,16 @@ Tout est dans `localStorage`, sur l'appareil : `ng.players` (joueurs connus), `n
 - Une mesure est un nombre additionné d'une partie à l'autre ; le préfixe `^` garde le maximum, et `ok@Thème` / `ko@Thème` donnent la réussite par thème.
 - `statistiques.html` (`games/statistiques/`) lit ces données. Pour un nouveau jeu, ajouter une ligne à `GAMES` dans `statistiques.js`. La page permet aussi de renommer ou supprimer un joueur, et d'enregistrer ou de rouvrir une sauvegarde.
 - Les noms par défaut (« Joueur 1 ») ne sont pas enregistrés.
+
+## Refonte visuelle (décembre 2026)
+
+Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun. Les règles, les données et les clés `localStorage` n'ont pas changé.
+
+- **Polices** : `shared/css/fonts.css` déclare toutes les polices, servies depuis `assets/fonts/` (WOFF2, licences dans `LICENCES.txt`). Le navigateur ne télécharge que celles utilisées par la page. La feuille est liée avant `base.css` sur toutes les pages.
+- **Thème d'un jeu** : `shared/css/base.css` lit des variables déclarées dans le `:root` du CSS du jeu : `--bg`, `--ink`, `--display` et `--title` (titres), `--paper`, `--paper-ink`, `--paper-lip` (cartes), `--btn`, `--btn-ink`, `--btn-lip` et leurs équivalents `--alt…` (boutons), `--chip`, `--hot`, `--hot-ink` (accent), `--w` (largeur maximale). Le panneau « Aide et réglages » les reprend.
+- **Blocs communs** : `.actions` (bouton principal collé en bas de l'écran, `.two` et `.duo` pour deux boutons), `.fill` (occupe la hauteur libre), `.handoff` et `.who-big` (passage du téléphone), `.rows` et `.rw` (classements).
+- **Joueurs** : `NuageGames.avatar(nom)` et `NuageGames.color(nom)` donnent à chacun la même couleur dans tous les jeux. Son numéro `c` est enregistré dans `ng.players`.
+- **Animations** : `NuageGames.fx` (Web Animations), `tap` (vibration), `confetti` et `roll` (nombre qui défile). `NuageGames.calm` est vrai quand l'appareil demande moins d'animations ; ces fonctions s'y adaptent. Animer de préférence `transform` et `opacity`.
+- **Accueil** : la grande tuile « Jeu du jour » change chaque jour, et les illustrations hors écran sont mises en pause.
+- **Dans l'ordre** : les étiquettes se glissent, ou se déplacent avec les boutons ▲▼ et le clavier.
+- **La Frise express** : la préparation est répartie en trois onglets, et la teinte du décor suit l'époque affichée.

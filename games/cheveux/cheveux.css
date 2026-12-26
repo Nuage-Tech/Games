@@ -1,78 +1,66 @@
-:root{--bg:#14121f;--card:#1f1b33;--ink:#f4f1ff;--mute:#a49fc0;--acc:#ffb703;--ok:#2ecc71;--ko:#ff4d5e;--line:#352f55}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#2a2350,var(--bg) 60%);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
-/* En-tête identique à celui des autres jeux (shared/css/base.css n'est pas chargé ici) */
-header{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
-header small{min-width:72px}
-header a{color:#ffb703;text-decoration:none;font-weight:600;display:inline-block;min-width:44px;min-height:44px;line-height:20px;padding:12px;margin:-12px}
-main{width:100%;max-width:640px}
-.screen{display:none}.screen.on{display:block}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:.95rem;font-weight:600;color:var(--ink);background:#3a3363;font-family:inherit}
-button:hover:not(:disabled){filter:brightness(1.2)}
-button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--acc);color:#222}
-
-/* ---------- Accueil ---------- */
-#home{text-align:center;padding-top:1vh}
-.logo{font-size:clamp(3rem,13vw,5.2rem);font-weight:900;margin:0;letter-spacing:.02em;
-  background:linear-gradient(90deg,#ffb703,#ff5d8f,#8b5cf6,#3cb6f0,#ffb703);background-size:300% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 6s linear infinite}
-@keyframes slide{to{background-position:300% 0}}
-.tagline{color:var(--mute);margin:4px 0 0}
-.stage{width:min(300px,70vw);margin:18px auto 8px;animation:float 3s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-8px)}}
-.stage svg{width:100%;height:auto;display:block;overflow:visible}
-.hairgrp.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .35s ease-out}
-@keyframes pop{0%{transform:scale(.6);opacity:.2}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.stylename{height:1.4em;color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
-#play{font-size:1.4rem;padding:16px 56px;border-radius:999px;margin-top:10px;box-shadow:0 8px 28px rgba(255,183,3,.35)}
-
-/* ---------- Thèmes ---------- */
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.top h2{margin:0;font-size:1.4rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.theme{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 12px;text-align:center;font-size:1.05rem}
-.theme .ic{font-size:2rem;display:block;margin-bottom:6px}
-.theme small{display:block;color:var(--mute);font-weight:500;margin-top:2px}
-.theme.all{grid-column:1/-1;background:linear-gradient(135deg,#ffb703,#ff5d8f);color:#222;font-size:1.3rem}
-.theme.all small{color:#4a2a2a}
-.theme:hover{transform:translateY(-2px)}
-
-/* ---------- Jeu ---------- */
-.score{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;color:var(--mute);margin-left:auto}
-.score b{color:var(--ink)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin-bottom:10px}
-.tag{background:#2d2750;color:var(--acc);padding:2px 10px;border-radius:999px}
-.frame{position:relative;width:100%;aspect-ratio:2.2/1;overflow:hidden;border-radius:12px;background:#0d0b1a;display:grid;place-items:center}
+/* Haircut : salon de coiffure pop */
+:root{--bg:#ffe3ec;--ink:#2b1020;--display:"Bagel Fat One",sans-serif;--paper:#fff;--paper-ink:#2b1020;--paper-lip:#f3afc7;
+  --btn:#c2256b;--btn-ink:#fff;--btn-lip:#7c0f3f;--alt:#fff;--alt-ink:#2b1020;--alt-lip:#f3afc7;--chip:#ffc9da;--hot:#1fa89c;--hot-ink:#2b1020}
+/* papier peint à rayures du salon */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#ffe3ec 0 30px,#ffd7e4 30px 60px)}
+.screen:not(.on){display:none}
+.tagline{font-size:clamp(1.9rem,9vw,2.7rem);margin:6px 0 12px}
+/* miroir à ampoules */
+.mirror{padding:26px;border-radius:34px;background:radial-gradient(circle,#fff6c9 0 6px,#ffb3cc 7px 9px,transparent 10px) 50% 50%/32px 32px round,#c2256b;box-shadow:0 7px 0 #7c0f3f}
+.stage{position:relative;flex:1;min-height:230px;max-height:460px}
+.stage svg{position:absolute;inset:26px;width:calc(100% - 52px);height:calc(100% - 52px);border-radius:14px;background:linear-gradient(135deg,#d6f7f3 45%,#fff 45% 55%,#d6f7f3 55%)}
+.hairgrp.pop{transform-box:fill-box;transform-origin:50% 100%;animation:hair .35s ease-out}
+@keyframes hair{0%{transform:scale(.6);opacity:.2}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.stylename{font:400 1.6rem/1.2 var(--display);color:#c2256b;margin-top:18px;min-height:1.2em}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px;text-align:left}
+.top h2{margin:0;font-size:1.6rem}
+#tag{font-weight:700;margin-left:auto;text-align:right}
+button.pill{min-height:44px;margin:0;padding:6px 16px;border-radius:999px;font-size:1rem;background:#ffc9da;color:#2b1020;box-shadow:none}
+/* thèmes : flacons sur l'étagère */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:6px}
+.theme{margin:0;padding:14px 8px 12px;background:#fff;color:#2b1020;box-shadow:0 7px 0 #1fa89c}
+.theme:active:not(:disabled){box-shadow:0 2px 0 #1fa89c}
+.theme .ic{font-size:2.2rem;line-height:1.15;display:block;margin-bottom:2px}
+.theme small{display:block;font-weight:500;font-size:.95rem;margin-top:2px}
+.theme.all{grid-column:1/-1;background:#c2256b;color:#fff;box-shadow:0 7px 0 #7c0f3f;font-size:1.3rem}
+.theme.all:active:not(:disabled){box-shadow:0 2px 0 #7c0f3f}
+#card{flex:1;display:flex;flex-direction:column}
+.frame{position:relative;width:100%;aspect-ratio:2.2/1;overflow:hidden;border-radius:14px;background:#2b1020;display:grid;place-items:center}
 .frame img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.frame.full{aspect-ratio:auto;height:420px}
-.frame.full img{width:100%;height:100%;object-fit:contain}
-.loading{color:var(--mute);padding:40px 10px;text-align:center}
-.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-input[type=text]{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#14112a;color:var(--ink);font-size:1rem}
-input[type=text]:focus{outline:2px solid var(--acc)}
-.result{margin-top:14px;padding:14px;border-radius:12px;font-weight:700;text-align:center;font-size:1.3rem;display:none}
-.result.ok{display:block;background:rgba(46,204,113,.15);color:var(--ok);border:1px solid var(--ok)}
-.result.ko{display:block;background:rgba(255,77,94,.15);color:var(--ko);border:1px solid var(--ko)}
-.result small{display:block;font-weight:500;color:var(--ink);font-size:.95rem;margin-top:4px}
-.host{margin-top:14px;padding:12px;border:2px dashed var(--acc);border-radius:12px;text-align:center;font-size:1.2rem;display:none}
-.host.show{display:block}
-.host span{display:block;font-size:.75rem;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
-.spacer{flex:1}
-.end{text-align:center;padding:30px 10px}
-.err{color:var(--ko);text-align:center;padding:30px 10px}
-
-/* ---------- Crédits photos ---------- */
-.credit{margin:6px 0 0;font-size:.75rem;color:var(--mute);text-align:right}
+/* réponse : la photo entière apparaît quand la cape du salon se retire */
+.frame.full{aspect-ratio:auto;height:min(46vh,420px)}
+.frame.full img{object-fit:contain}
+.frame.full::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#1fa89c 0 24px,#178a80 24px 48px);animation:cape .6s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes cape{to{transform:translateY(-101%)}}
+.loading{color:#fff;font-weight:600}
+#form{display:flex;gap:10px;margin-top:18px}
+#form button{min-height:58px;padding:8px 20px}
+#form input{background:#fff;min-height:58px}
+.hostrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:12px}
+.hostrow b{font-size:1.2rem}
+.result{margin-top:12px;padding:12px;border-radius:20px;animation:pop .45s .35s cubic-bezier(.3,1.5,.5,1) backwards}
+.result span{display:block;font-weight:700}
+.result b{font:400 clamp(1.6rem,8vw,2.2rem)/1.1 var(--display)}
+.result.ok{background:#1fa89c;color:#2b1020}.result.ko{background:#2b1020;color:#fff}
+.end b{font:400 clamp(5rem,28vw,8rem)/1 var(--display);color:#c2256b}
+.end h2{font-size:2.2rem}
+.err{font-weight:700;text-align:center;padding:60px 10px}
+.credit{margin:12px 0 0;font-size:.9rem}
 .credit:empty{display:none}
-.credits{margin-top:18px;font-size:.8rem;color:var(--mute)}
-.credits summary{cursor:pointer;padding:12px 0}
-.credits ul{margin:0;padding-left:18px;line-height:1.6}
-.credit a,.credits a{color:inherit}
+.credits{margin-top:20px;font-size:.9rem;text-align:left}
+.credits summary{cursor:pointer;padding:12px 0;font-weight:700}
+.credits ul{padding-left:18px;line-height:1.6;overflow-wrap:anywhere}
 
-/* Smartphone en paysage : en-tête compact, comme dans shared/css/base.css */
+@media (max-height:700px) and (orientation:portrait){.frame.full{height:34vh}}
+@media (min-width:700px) and (min-height:521px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media (orientation:landscape) and (max-height:520px){
-  body{padding:8px 16px}
-  header{margin-bottom:6px}
+  #home.on{display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-content:center}
+  .stage{grid-row:1/span 3;height:72vh;min-height:0;aspect-ratio:1}.mirror{padding:22px}.stage svg{inset:22px;width:calc(100% - 44px);height:calc(100% - 44px)}
+  .tagline{align-self:end}.stylename{margin:0}
+  .grid{grid-template-columns:repeat(4,1fr);gap:12px}.theme.all{grid-column:auto;font-size:1rem}
+  .top{margin-bottom:6px}
+  #card{display:grid;grid-template-columns:1.2fr 1fr;column-gap:18px;align-content:start}
+  #card>.mirror{grid-row:1/span 5}#card>:not(.mirror){grid-column:2}
+  #card>.end{grid-column:1/-1}
+  .frame.full{height:52vh}.credit,#form,.result{margin-top:0}
 }

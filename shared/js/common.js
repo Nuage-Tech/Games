@@ -68,12 +68,12 @@
     $('name').setAttribute('aria-label', 'Prénom du joueur');
     function chips() {
       $('chips').innerHTML = o.players.map(function (p, i) {
-        return '<span data-i="' + i + '" role="button" tabindex="0" aria-label="Retirer ' + NG.esc(p) + '">' + NG.esc(p) + ' ✕</span>';
+        return '<span data-i="' + i + '" role="button" tabindex="0" aria-label="Retirer ' + NG.esc(p) + '">' + NG.avatar(p) + NG.esc(p) + ' <i class="x" aria-hidden="true">✕</i></span>';
       }).join('');
       $('start').disabled = o.players.length < o.min;
       const others = NG.roster().filter(function (p) { return !has(p.n); });
       saved.innerHTML = others.length && o.players.length < max
-        ? '<p>Joueurs enregistrés</p>' + others.map(function (p) { return '<button type="button" data-n="' + NG.esc(p.n) + '">＋ ' + NG.esc(p.n) + '</button>'; }).join('')
+        ? '<p>Joueurs enregistrés</p>' + others.map(function (p) { return '<button type="button" data-n="' + NG.esc(p.n) + '">' + NG.avatar(p.n) + '＋ ' + NG.esc(p.n) + '</button>'; }).join('')
         : '';
     }
     const has = function (n) { return o.players.some(function (p) { return same(p, n); }); };
@@ -97,7 +97,7 @@
       $('name').focus();
     };
     $('chips').onclick = function (e) {
-      const i = e.target.dataset.i;
+      const s = e.target.closest('[data-i]'), i = s ? s.dataset.i : undefined;
       if (i !== undefined) { o.players.splice(+i, 1); chips(); }
     };
     $('start').addEventListener('click', function () { NG.setGroup(o.players); });
@@ -133,6 +133,31 @@
     if (p) p.t = Date.now(); else all.push({ n: n, t: Date.now() });
     NG.store.set('players', all);
     return p ? p.n : n;
+  };
+  /* Avatar : un visage et une couleur par joueur, les mêmes dans tous les jeux. La couleur (c) est enregistrée avec le joueur. */
+  const FACES = ['#2f6fed', '#e5484d', '#12805a', '#8e44ec', '#d9480f', '#0e7c86', '#c2256b', '#8a5a00', '#3b3b98', '#5b6475'];
+  const EYES = ['<circle cx="22" cy="28" r="4"/><circle cx="42" cy="28" r="4"/>',
+    '<path d="M17 30q5-8 10 0M37 30q5-8 10 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    '<circle cx="22" cy="28" r="4"/><path d="M37 28h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'];
+  const MOUTHS = ['<path d="M20 40q12 13 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    '<path d="M20 39h24q-2 13-12 13T20 39z"/>', '<path d="M23 43q9 6 19-3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    '<circle cx="32" cy="44" r="5"/>'];
+  /** Numéro de visage d'un joueur : le premier libre au premier affichage, puis toujours le même. */
+  function faceOf(n) {
+    const all = NG.store.get('players', []), p = all.find(function (x) { return same(x.n, n); });
+    if (!p) return String(n).split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) % 120;
+    if (!Number.isInteger(p.c) || p.c < 0) {
+      const used = all.map(function (x) { return x.c; });
+      let k = 0; while (used.includes(k)) k++;
+      p.c = k; NG.store.set('players', all);
+    }
+    return p.c;
+  }
+  NG.color = function (n) { return FACES[faceOf(n) % FACES.length]; };
+  NG.avatar = function (n) {
+    const k = faceOf(n);
+    return '<i class="ng-av" aria-hidden="true"><svg viewBox="0 0 64 64" fill="#fff"><circle cx="32" cy="32" r="30" fill="' + FACES[k % FACES.length] + '" stroke="#fff" stroke-width="4"/>' +
+      EYES[k % EYES.length] + MOUTHS[(k + (k / 12 | 0)) % MOUTHS.length] + '</svg></i>';
   };
   NG.group = function () { return NG.store.get('group', []); };
   NG.setGroup = function (names) { NG.store.set('group', names.filter(function (n) { return !anon(n); })); };
@@ -183,14 +208,17 @@
     if (cssDone) return; cssDone = true;
     const css = document.createElement('style');
     css.textContent =
-      '.ng-saved p{margin:10px 0 2px;font-size:.9rem;opacity:.85}' +
-      '.ng-saved button,.ng-who button{font:600 .95rem/1.2 system-ui,sans-serif!important;min-height:44px;margin:3px!important;padding:8px 14px!important;border-radius:999px;' +
-      'background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer;width:auto;box-shadow:none}' +
-      '.ng-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:10px auto;font:600 .95rem system-ui,sans-serif}' +
-      '.ng-who>span{margin-right:6px}' +
-      '.ng-who button[aria-pressed=true]{background:#fff;color:#1c1840;border-color:#fff}' +
-      '.ng-who form{display:flex;align-items:center}' +
-      '.ng-who input{font:16px system-ui,sans-serif;width:130px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff}';
+      '.ng-saved p{margin:14px 0 6px;font-size:.95rem;opacity:.85}' +
+      '.ng-saved button,.ng-who button{display:inline-flex;align-items:center;gap:8px;font:700 1rem/1.2 Rubik,system-ui,sans-serif!important;min-height:44px!important;margin:3px!important;padding:4px 14px 4px 5px!important;' +
+      'border-radius:999px!important;background:var(--chip,rgba(127,127,127,.25))!important;color:inherit!important;border:2px solid transparent;cursor:pointer;width:auto!important;box-shadow:none!important}' +
+      '.ng-av{flex:none;display:inline-block;width:2.2em;height:2.2em;vertical-align:middle}.ng-av svg{display:block;width:100%;height:100%}' +
+      '.ng-saved .ng-av,.ng-who .ng-av{width:34px;height:34px}' +
+      '.ng-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:12px auto;font:600 1rem Rubik,system-ui,sans-serif}' +
+      '.ng-who>span{width:100%;margin-bottom:4px}' +
+      '.ng-who button[data-add]{padding:4px 15px!important}' +
+      '.ng-who button[aria-pressed=true]{border-color:currentColor;background:transparent!important}' +
+      '.ng-who form{display:flex;align-items:center}.ng-who form button{padding:4px 15px!important}' +
+      '.ng-who input{font:600 16px Rubik,system-ui,sans-serif;width:130px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit}';
     document.head.appendChild(css);
   }
   /**
@@ -212,7 +240,7 @@
       els.forEach(function (el) {
         el.className = 'ng-who'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', o.label || 'Qui joue ?');
         el.innerHTML = '<span>' + NG.esc(o.label || 'Qui joue ?') + '</span>' + list.map(function (n) {
-          return '<button type="button" data-n="' + NG.esc(n) + '" aria-pressed="' + (n === cur) + '">' + NG.esc(n) + '</button>';
+          return '<button type="button" data-n="' + NG.esc(n) + '" aria-pressed="' + (n === cur) + '">' + NG.avatar(n) + NG.esc(n) + '</button>';
         }).join('') + (adding === el
           ? '<form><input maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur" autocomplete="off"><button>OK</button></form>'
           : '<button type="button" data-add aria-label="Ajouter un joueur">＋' + (list.length ? '' : ' Ajouter un joueur') + '</button>');
@@ -249,12 +277,12 @@
     if (!modesCss) {
       modesCss = document.createElement('style');
       modesCss.textContent =
-        '.ng-modes{margin:0 auto 14px;font:600 1rem/1.3 system-ui,sans-serif;text-align:center}' +
-        '.ng-modes div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}' +
-        '.ng-modes button{font:inherit!important;min-height:44px;margin:0!important;padding:8px 16px!important;border-radius:999px;cursor:pointer;' +
-        'background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}' +
-        '.ng-modes button[aria-checked=true]{background:#ffb703;color:#222;border-color:#ffb703}' +
-        '.ng-modes p{margin:8px 0 0;font-weight:400;font-size:.9rem;opacity:.85}.ng-modes p:empty{display:none}';
+        '.ng-modes{margin:0 auto 14px;font:700 1rem/1.3 Rubik,system-ui,sans-serif;text-align:center;width:100%}' +
+        '.ng-modes div{display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--chip,rgba(127,127,127,.25))}' +
+        '.ng-modes button{flex:1;font:inherit!important;min-height:48px;margin:0!important;padding:6px 8px!important;border:0;border-radius:14px!important;cursor:pointer;' +
+        'background:transparent!important;color:inherit!important;box-shadow:none!important}' +
+        '.ng-modes button[aria-checked=true]{background:var(--hot,#ffc400)!important;color:var(--hot-ink,#1b1b3a)!important}' +
+        '.ng-modes p{margin:10px 0 0;font-weight:500;font-size:1rem;opacity:.86}.ng-modes p:empty{display:none}';
       document.head.appendChild(modesCss);
     }
     el.className = 'ng-modes';
@@ -330,12 +358,51 @@
     const b = document.createElement('div');
     b.textContent = text; b.setAttribute('aria-hidden', 'true');
     b.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:95;padding:10px 20px;' +
-      'border-radius:999px;background:#ffb703;color:#222;font:800 1.1rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)';
+      'border-radius:18px;background:#1b1b3a;color:#fff;font:800 1.15rem Rubik,system-ui,sans-serif;border:3px solid #fff;white-space:nowrap;pointer-events:none';
     document.body.appendChild(b);
     setTimeout(function () { b.remove(); }, 1800);
     NG.announce(text);
     NG.beep(880, 0.15); setTimeout(function () { NG.beep(660, 0.25); }, 200);
     if (NG.soundOn() && navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) { /* ignoré */ } }
+  };
+  /* ------------------------------------------------------------------ */
+  /* Effets (tous ignorés si le téléphone demande moins d'animations)    */
+  /* ------------------------------------------------------------------ */
+  const calm = w.matchMedia('(prefers-reduced-motion:reduce)');
+  NG.calm = function () { return calm.matches; };
+  /** Anime un élément (Web Animations) : renvoie l'animation, ou null si les animations sont réduites. */
+  NG.fx = function (el, frames, ms, easing) {
+    return calm.matches || !el || !el.animate ? null : el.animate(frames, { duration: ms, easing: easing || 'ease-out' });
+  };
+  /** Petite vibration liée à un geste (Android ; sans effet sur iPhone). */
+  NG.tap = function (ms) { if (NG.soundOn() && navigator.vibrate) { try { navigator.vibrate(ms || 8); } catch (e) { /* ignoré */ } } };
+  /** Gerbe de confettis aux couleurs du jeu, retirée toute seule. */
+  NG.confetti = function (colors, n) {
+    if (calm.matches) return;
+    const box = document.createElement('div'); box.className = 'ng-conf'; box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden';
+    document.body.appendChild(box);
+    for (let i = 0; i < (n || 44); i++) {
+      const e = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 260;
+      e.style.cssText = 'position:absolute;left:50%;top:40%;width:12px;height:18px;border-radius:3px;background:' + colors[i % colors.length];
+      box.appendChild(e);
+      const x = Math.cos(a) * d, y = Math.sin(a) * d - 120, t = Math.random() * 900 - 450;
+      e.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 1 },
+        { transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + t + 'deg)', opacity: 1, offset: .35, easing: 'ease-in' },
+        { transform: 'translate(' + x * 1.25 + 'px,' + (y + 620) + 'px) rotate(' + t * 3 + 'deg)', opacity: 0 }],
+      { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(function () { box.remove(); }, 2100);
+  };
+  /** Fait défiler un nombre jusqu'à sa valeur. show(v) écrit la valeur ; la dernière est toujours exacte. */
+  NG.roll = function (from, to, ms, show) {
+    if (calm.matches) { show(to); return; }
+    const t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      show(k === 1 ? to : from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
   };
   let lock = null, wantLock = false;
   function takeLock() {
@@ -352,7 +419,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') takeLock(); });
 
   /* ------------------------------------------------------------------ */
-  /* Panneau « Aide et réglages » (bouton ? flottant)                    */
+  /* Panneau « Aide et réglages » (bouton ? de l'en-tête)                    */
   /* ------------------------------------------------------------------ */
   /**
    * o.rules   : texte des règles (quelques lignes)
@@ -363,19 +430,21 @@
     o = o || {};
     const css = document.createElement('style');
     css.textContent =
-      '.ng-fab{position:fixed;right:12px;bottom:12px;z-index:90;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;' +
-      'background:#ffb703;color:#222;border:0;font:800 1.3rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}' +
-      '.ng-ov{position:fixed;inset:0;z-index:96;background:rgba(5,3,20,.78);display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '.ng-ov{position:fixed;inset:0;z-index:96;background:rgba(8,6,20,.72);display:flex;align-items:flex-end;justify-content:center}' +
       '.ng-ov[hidden]{display:none}' +
-      '.ng-box{max-width:460px;width:100%;max-height:90vh;overflow:auto;background:#1c1840;color:#fff;border:1px solid rgba(255,255,255,.25);' +
-      'border-radius:20px;padding:20px;font:16px/1.5 system-ui,sans-serif;text-align:left}' +
-      '.ng-box h2{font-size:1.2rem;margin:0 0 8px}.ng-box p{margin:0 0 14px;opacity:.9;white-space:pre-line}' +
-      '.ng-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;min-height:44px}' +
-      '.ng-row select{font:inherit;padding:8px 10px;border-radius:10px;background:#0d0b24;color:#fff;border:1px solid rgba(255,255,255,.4);min-height:44px}' +
-      '.ng-row input[type=checkbox]{width:24px;height:24px}' +
-      '.ng-close{display:block;width:100%;margin:14px 0 0;padding:12px;min-height:44px;border:0;border-radius:999px;background:#ffb703;color:#222;font:700 1rem system-ui,sans-serif;cursor:pointer}' +
-      'html.ng-big{font-size:125%}' +
-      ':focus-visible{outline:3px solid #ffb703;outline-offset:2px}';
+      '.ng-box{max-width:560px;width:100%;max-height:92vh;overflow:auto;background:#fff;color:#1b1b3a;border-radius:28px 28px 0 0;padding:24px 20px 26px;' +
+      'font:500 16px/1.5 Rubik,system-ui,sans-serif;text-align:left;animation:ng-up .22s ease-out}' +
+      '@keyframes ng-up{from{transform:translateY(60px);opacity:0}}' +
+      '@media (min-width:700px) and (min-height:521px){.ng-ov{align-items:center}.ng-box{border-radius:28px}}' +
+      '.ng-box h2{font:400 1.6rem/1.1 "Bagel Fat One",Rubik,sans-serif;margin:0 0 12px;color:#2b2bd6}.ng-box p{margin:0 0 14px;white-space:pre-line}' +
+      '.ng-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;min-height:48px;font-weight:700}' +
+      '.ng-row select{font:600 1rem Rubik,sans-serif;padding:8px 10px;border-radius:12px;background:#eaf4ff;color:#1b1b3a;border:2px solid #1b1b3a;min-height:48px;max-width:58%}' +
+      '.ng-row input[type=checkbox]{width:28px;height:28px;accent-color:#2b2bd6}' +
+      '.ng-box a{color:#2b2bd6;font-weight:700;display:inline-block;padding:12px 0}' +
+      '.ng-box :focus-visible{outline:3px solid #1b1b3a;outline-offset:2px}' +
+      '.ng-close{display:block;width:100%;margin:10px 0 0;padding:12px;min-height:60px;border:0;border-radius:18px;background:#2b2bd6;color:#fff;font:800 1.1rem Rubik,sans-serif;cursor:pointer;box-shadow:0 6px 0 #17178a}' +
+      '.ng-close:active{transform:translateY(5px);box-shadow:0 1px 0 #17178a}' +
+      'html.ng-big{font-size:125%}';
     document.head.appendChild(css);
 
     const ov = document.createElement('div');
@@ -410,8 +479,7 @@
     const big = document.createElement('input'); big.type = 'checkbox'; big.checked = !!NG.store.get('big', false);
     big.onchange = function () { NG.store.set('big', big.checked); applyBig(); };
     row('Grands caractères', big);
-    const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = '📊 Voir les statistiques';
-    st.style.cssText = 'display:inline-block;padding:12px 0;color:#ffd166;font-weight:700';
+    const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = 'Voir les statistiques';
     box.appendChild(st);
     const close = document.createElement('button'); close.type = 'button'; close.className = 'ng-close'; close.textContent = 'Fermer';
     box.appendChild(close);
@@ -424,7 +492,7 @@
     fab.onclick = openP; close.onclick = closeP;
     ov.onclick = function (e) { if (e.target === ov) closeP(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closeP(); });
-    document.body.appendChild(fab); document.body.appendChild(ov);
+    (document.querySelector('header') || document.body).appendChild(fab); document.body.appendChild(ov);
   };
 
   /**
@@ -436,8 +504,8 @@
     const box = document.createElement('div');
     box.setAttribute('role', 'alert');
     box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100;' +
-      'max-width:min(90vw,520px);padding:20px 24px;border-radius:18px;background:#2a1030;color:#fff;' +
-      'border:2px solid #ff5d8f;font:16px/1.5 system-ui,sans-serif;text-align:center';
+      'max-width:min(90vw,520px);padding:20px 24px;border-radius:24px;background:#fff;color:#1b1b3a;' +
+      'border:4px solid #c4142a;font:16px/1.5 Rubik,system-ui,sans-serif;text-align:center';
     const t = document.createElement('div');
     t.textContent = message;
     t.style.fontWeight = '800';

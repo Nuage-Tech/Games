@@ -49,6 +49,8 @@ const catById=id=>CATS.find(c=>c.id===id)||CATS[0];
    ===================================================================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* texte affiché : espaces insécables devant « ? ! : ; » et dans les guillemets */
+const txt=s=>esc(s).replace(/« /g,'«\u00a0').replace(/ (?=[»?!:;])/g,'\u00a0');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
 
@@ -99,12 +101,7 @@ let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('show')}
 function closeModal(){$('#modal').classList.remove('show')}
-function confetti(){
-  const em=['🎉','🎊','⭐','🏆','✨'];
-  for(let i=0;i<36;i++){const s=document.createElement('span');s.className='conf';s.textContent=rnd(em);
-    s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2.5+Math.random()*2.5)+'s';s.style.animationDelay=Math.random()*1.2+'s';
-    document.body.appendChild(s);setTimeout(()=>s.remove(),7000)}
-}
+function confetti(){NuageGames.confetti(['#ffb703','#19d3f3','#6a2fe8','#fff'],60)}
 
 /* =====================================================================
    4. CONFIGURATION DES MODES
@@ -391,8 +388,8 @@ function renderCar(){
     '<div class="ct">'+esc(v.t||'')+'</div>'+
     '<div class="cq">'+esc(v.q||'')+'</div>'+
     (v.c!==''&&v.c!==undefined?'<div class="cn">'+esc(v.c)+'</div>':'')+
-    (v.a?'<div class="ca">✔ '+esc(v.a)+'</div>':'')+
-    '<button class="btn alt" data-act="carStop" style="margin-top:24px;min-height:70px;font-size:1.3rem">⏹ Arrêter</button></div>';
+    (v.a?'<div class="ca">'+esc(v.a)+'</div>':'')+
+    '<button class="btn alt" data-act="carStop" style="margin-top:24px;min-height:70px;font-size:1.3rem">Arrêter</button></div>';
 }
 
 /* =====================================================================
@@ -417,9 +414,9 @@ function render(){
   $('#main').innerHTML=f();
   $('#main').firstElementChild&&$('#main').firstElementChild.classList.add('scr');
   document.body.classList.toggle('big-txt',!!st.settings.big);
-  $('#btnSound').textContent=st.settings.sound?'🔊':'🔇';
+  $('#btnSound').classList.toggle('mute',!st.settings.sound);$('#btnSound').setAttribute('aria-pressed',st.settings.sound);
   const back=$('#btnBack');
-  const canBack=(SETUP_FLOW.includes(st.screen)&&st.screen!=='home')||st.screen==='settings'||st.screen==='level';
+  const canBack=SETUP_FLOW.includes(st.screen)||st.screen==='settings'||st.screen==='level';
   back.hidden=!canBack;
   renderBoard();
   if(st.screen==='question'&&st.game&&st.game.timer)startTimer(st.game.tEnd||(Date.now()+30000));
@@ -428,7 +425,7 @@ function renderBoard(){
   const b=$('#board'),g=st.game;
   if(!g||g.over||!GAME_SCREENS.includes(st.screen)){b.innerHTML='';return}
   const cur=st.screen==='ranking'?g.order[g.pos%g.order.length]:curIdx(g);
-  b.innerHTML=g.players.map((p,i)=>'<div class="chip'+(i===cur?' on':'')+'"><span>'+esc(p.name)+'</span><b>'+p.score+'</b></div>').join('');
+  b.innerHTML=g.players.map((p,i)=>'<div class="chip'+(i===cur?' on':'')+(st.screen==='ranking'&&g.last&&g.last.name===p.name&&g.last.pts?' up':'')+'">'+NuageGames.avatar(p.name)+'<span>'+esc(p.name)+'</span><b>'+p.score+'</b></div>').join('');
 }
 function startTimer(end){
   stopTimer();
@@ -436,15 +433,14 @@ function startTimer(end){
   timerId=setInterval(function(){
     const r=Math.max(0,Math.ceil((end-Date.now())/1000)),e=$('#tm');
     if(r!==lastR){lastR=r;if(r<=5&&r>0)sfx.tick()}
-    if(e){e.textContent=r;e.classList.toggle('low',r<=5&&r>0);
-      if(r<=0){e.classList.add('done');e.textContent='⏰'}}
+    if(e){e.textContent=r;e.style.setProperty('--r',r/30);e.classList.toggle('low',r<=5&&r>0);
+      if(r<=0){e.classList.add('done');e.textContent='0'}}
     if(r<=0){stopTimer();if(!expired){sfx.ko();toast('Temps écoulé !')}}
   },250);
 }
 function rankingHTML(g,hl){
   const rk=ranking(g),max=Math.max(1,g.mode==='rapide'?Math.max.apply(null,rk.map(x=>x.score)):g.target);
-  const medal=['🥇','🥈','🥉'];
-  return rk.map(x=>'<div class="rk'+(x.i===hl?' me':'')+'"><div class="p">'+(medal[x.rank-1]||x.rank)+'</div><div class="n">'+esc(x.name)+
+  return rk.map(x=>'<div class="rk'+(x.rank===1&&x.score?' me':'')+'"><div class="p">'+x.rank+'</div>'+NuageGames.avatar(x.name)+'<div class="n">'+esc(x.name)+
     '<i style="width:'+Math.min(100,Math.round(x.score/max*100))+'%"></i></div><div class="s">'+x.score+'</div></div>').join('');
 }
 const badge=(c,t)=>'<span class="badge" style="--c:'+c+'">'+t+'</span>';
@@ -453,12 +449,12 @@ const VIEWS={
   home(){
     const sv=loadGame(),total=SUBJECTS.reduce((n,s)=>n+Object.keys(s.qs).length,0);
     let resume='';
-    if(sv){resume='<button class="btn blue" data-act="resume">▶ Reprendre la partie ('+esc(MODES[sv.mode].name)+' · '+plural(sv.qCount,'question')+')</button>'}
-    return '<div><div class="center" style="font-size:4.5rem;margin-top:10px">🧠</div><h1>LE GRAND<br>DÉFI</h1>'+
+    if(sv){resume='<button class="btn blue" data-act="resume">Reprendre la partie ('+esc(MODES[sv.mode].name)+' · '+plural(sv.qCount,'question')+')</button>'}
+    return '<div class="hello"><div class="logo"><h1>Le Grand <br>Défi</h1></div>'+
       '<p class="sub">Évalue tes connaissances de 1 à 10, puis relève le défi !<br>Plus le niveau est haut, plus tu gagnes de points.</p>'+
       resume+
-      '<button class="btn" data-act="new">🎮 Nouvelle partie</button>'+
-      '<button class="btn alt" data-act="rules">📖 Comment jouer</button>'+
+      '<button class="btn" data-act="new">Nouvelle partie</button>'+
+      '<button class="btn alt" data-act="rules">Comment jouer</button>'+
       '<p class="info" style="margin-top:14px">'+total+' questions · '+CATS.length+' catégories · 1 seul téléphone pour tous</p></div>';
   },
   mode(){
@@ -470,101 +466,101 @@ const VIEWS={
     const S=st.setup,m=S.mode,seg=(key,vals,fmt)=>'<div class="seg">'+vals.map(v=>'<button class="'+(S[key]===v?'on':'')+'" data-act="set" data-k="'+key+'" data-v="'+v+'">'+(fmt?fmt(v):v)+'</button>').join('')+'</div>';
     let o='';
     if(m==='classique'||m==='soiree'||m==='famille')o+='<div class="opt"><div><b>Score à atteindre</b><small>Premier à ce nombre de points</small></div>'+seg('target',[30,50,80])+'</div>';
-    if(m==='rapide')o+='<div class="opt"><div><b>Partie de '+RAPIDE_N+' questions</b><small>Égalité : mort subite</small></div><span>⚡</span></div>';
+    if(m==='rapide')o+='<div class="opt"><div><b>Partie de '+RAPIDE_N+' questions</b><small>Égalité : mort subite</small></div></div>';
     if(m==='famille'||m==='voiture')o+='<div class="opt"><div><b>Difficulté maximale</b><small>Niveaux de 1 à '+S.maxDiff+' seulement</small></div>'+seg('maxDiff',[3,5,7,10])+'</div>';
     if(m!=='voiture')o+='<div class="opt"><div><b>Chronomètre de 30 s</b><small>Pour répondre à chaque question</small></div><button class="sw '+(S.timer?'on':'')+'" data-act="toggleTimer" aria-label="Chronomètre"></button></div>';
     if(m==='voiture')o+='<div class="opt"><div><b>Lecture vocale</b><small>Questions et réponses lues à voix haute</small></div><button class="sw '+(st.settings.voice?'on':'')+'" data-act="voice" aria-label="Lecture vocale"></button></div>'+
       '<p class="info" style="margin-top:12px">Le jeu pose une question, laisse '+CAR_DELAY+' secondes pour répondre, donne la réponse puis enchaîne tout seul. Le conducteur n\'a rien à toucher.'+(speechOK()?'':' <b>La synthèse vocale n\'est pas disponible sur cet appareil : le texte reste affiché.</b>')+'</p>';
-    return '<div><h2>'+MODES[m].icon+' Mode '+MODES[m].name+'</h2><p class="sub">'+MODES[m].desc+'</p><div class="card">'+o+'</div><button class="btn" data-act="toCats">Choisir les catégories →</button></div>';
+    return '<div><h2>'+MODES[m].icon+' Mode '+MODES[m].name+'</h2><p class="sub">'+MODES[m].desc+'</p><div class="card">'+o+'</div><button class="btn" data-act="toCats">Choisir les catégories</button></div>';
   },
   cats(){
     const S=st.setup,m=S.mode;
     const total=CATS.filter(c=>S.cats.includes(c.id)).reduce((n,c)=>n+countQuestions(m,c.id,S.maxDiff),0);
     const need=m==='rapide'?RAPIDE_N:10;
     return '<div><h2>Catégories autorisées</h2><p class="sub">Touche une catégorie pour l\'activer ou la désactiver</p>'+
-      '<div class="row"><button class="btn alt" data-act="catsAll" style="min-height:44px">Toutes</button><button class="btn alt" data-act="catsNone" style="min-height:44px">Aucune</button><button class="btn alt" data-act="catsFun" style="min-height:44px">🎉 Fun</button></div>'+
+      '<div class="row"><button class="btn alt" data-act="catsAll" style="min-height:44px">Toutes</button><button class="btn alt" data-act="catsNone" style="min-height:44px">Aucune</button><button class="btn alt" data-act="catsFun" style="min-height:44px">Fun</button></div>'+
       '<div class="cats">'+CATS.map(c=>{const n=countQuestions(m,c.id,S.maxDiff);return '<button class="cat'+(S.cats.includes(c.id)?' on':'')+'" style="--c:'+c.color+'" data-act="toggleCat" data-v="'+c.id+'"><span class="i">'+c.icon+'</span><b>'+esc(c.name)+'</b><small>'+n+' questions</small></button>'}).join('')+'</div>'+
-      '<p class="info" style="margin-top:12px">'+total+' questions disponibles'+(total<need?' — il en faut au moins '+need:'')+'</p>'+
-      '<button class="btn" data-act="'+(m==='voiture'?'carGo':'toPlayers')+'"'+(total<need?' disabled':'')+'>'+(m==='voiture'?'🚗 Démarrer la route':'Saisir les joueurs →')+'</button></div>';
+      '<p class="info" style="margin-top:12px">'+total+' questions disponibles'+(total<need?', il en faut au moins '+need:'')+'</p>'+
+      '<button class="btn" data-act="'+(m==='voiture'?'carGo':'toPlayers')+'"'+(total<need?' disabled':'')+'>'+(m==='voiture'?'Démarrer la route':'Saisir les joueurs')+'</button></div>';
   },
   players(){
     const S=st.setup,m=MODES[S.mode],P=S.players;
     return '<div><h2>Qui joue ?</h2><p class="sub">'+(m.min===m.max?m.min:m.min+' à '+m.max)+' joueurs ou équipes</p><div class="card plist">'+
-      P.map((nm,i)=>'<div class="prow"><span class="num">'+(i+1)+'</span><input data-in="'+i+'" value="'+esc(nm)+'" maxlength="16" aria-label="Nom du joueur '+(i+1)+'" autocomplete="off">'+
+      P.map((nm,i)=>'<div class="prow">'+(isDefault(nm)?'<span class="num">'+(i+1)+'</span>':NuageGames.avatar(nm))+'<input data-in="'+i+'" value="'+esc(nm)+'" maxlength="16" aria-label="Nom du joueur '+(i+1)+'" autocomplete="off">'+
         (P.length>m.min?'<button class="ib" data-act="delP" data-v="'+i+'" aria-label="Retirer">✕</button>':'')+'</div>').join('')+
       (P.length<m.max?'<button class="btn alt" data-act="addP" style="min-height:46px">＋ Ajouter un joueur</button>':'')+
-      '</div>'+savedPlayers()+'<button class="btn" data-act="start"'+(P.length<m.min?' disabled':'')+'>🚀 Lancer la partie</button></div>';
+      '</div>'+savedPlayers()+'<button class="btn" data-act="start"'+(P.length<m.min?' disabled':'')+'>Lancer la partie</button></div>';
   },
   subject(){
     const g=st.game,s=SUBJBYID.get(g.cur),c=catById(s.cat),p=curPlayer(g);
     const alt=pickAltExists(g);
-    return '<div><p class="who">C\'est au tour de <b>'+esc(p.name)+'</b></p>'+
+    return '<div><p class="who">'+NuageGames.avatar(p.name)+'<span>Au tour de <b>'+esc(p.name)+'</b></span></p>'+
       (g.msg?'<p class="info" style="margin-bottom:8px">'+esc(g.msg)+'</p>':'')+
-      '<div class="subj" style="--c:'+c.color+'"><div class="big">'+c.icon+'</div><div class="cn">'+esc(c.name)+'</div><div class="sn">'+esc(s.subject)+'</div><div class="st">'+esc(s.sub)+'</div></div>'+
-      '<button class="btn" data-act="toLevel">🎯 Choisir mon niveau</button>'+
-      '<button class="btn alt" data-act="joker"'+(p.joker>0&&alt?'':' disabled')+'>🃏 Joker : changer de sujet'+(p.joker>0?'':' (utilisé)')+'</button></div>';
+      '<div class="subj" style="--c:'+c.color+'"><div class="big">'+c.icon+'</div><div class="cn">'+esc(c.name)+'</div><div class="sn">'+txt(s.subject)+'</div><div class="st">'+esc(s.sub)+'</div></div>'+
+      '<button class="btn" data-act="toLevel">Choisir mon niveau</button>'+
+      '<button class="btn alt" data-act="joker"'+(p.joker>0&&alt?'':' disabled')+'>Joker : changer de sujet'+(p.joker>0?'':' (utilisé)')+'</button></div>';
   },
   level(){
     const g=st.game,s=SUBJBYID.get(g.cur),c=catById(s.cat),av=availLevels(g,s),p=curPlayer(g);
     let b='';
     for(let l=1;l<=10;l++)b+='<button style="--n:'+l+'" data-act="level" data-v="'+l+'"'+(av.includes(l)?'':' disabled')+'>'+l+'<small>+'+l+' pt'+(l>1?'s':'')+'</small></button>';
     return '<div><p class="who"><b>'+esc(p.name)+'</b>, évalue tes connaissances</p>'+
-      '<div class="center">'+badge(c.color,c.icon+' '+esc(s.subject))+'</div>'+
+      '<div class="center">'+badge(c.color,c.icon+' '+txt(s.subject))+'</div>'+
       '<p class="sub" style="margin-bottom:0">1 = je ne connais rien · 10 = je suis un expert<br>Une bonne réponse rapporte autant de points que le niveau choisi.</p>'+
-      '<div class="lv">'+b+'</div><div class="legend"><span>😅 '+LEVEL_NAMES[0]+'</span><span>'+LEVEL_NAMES[9]+' 🤓</span></div></div>';
+      '<div class="lv">'+b+'</div><div class="legend"><span>1 : '+LEVEL_NAMES[0]+'</span><span>10 : '+LEVEL_NAMES[9]+'</span></div></div>';
   },
   question(){
     const g=st.game,q=QBYID.get(g.qid),c=catById(q.cat),p=curPlayer(g);
     let bets='';
     if(g.mode==='soiree'&&g.players.length>1){
-      bets='<div class="card center"><b>🎲 Paris</b><p class="info">Parie sur la réussite de '+esc(p.name)+' : +1 point si tu as raison</p><div class="bets">'+
-        g.players.map((x,i)=>i===curIdx(g)?'':'<button class="'+(g.bets[i]||'')+'" data-act="bet" data-v="'+i+'">'+esc(x.name)+' : '+(g.bets[i]==='y'?'✅ réussit':g.bets[i]==='n'?'❌ échoue':'—')+'</button>').join('')+'</div></div>';
+      bets='<div class="card center"><b>Paris</b><p class="info">Parie sur la réussite de '+esc(p.name)+' : +1 point si tu as raison</p><div class="bets">'+
+        g.players.map((x,i)=>i===curIdx(g)?'':'<button class="'+(g.bets[i]||'')+'" data-act="bet" data-v="'+i+'">'+esc(x.name)+' : '+(g.bets[i]==='y'?'réussit':g.bets[i]==='n'?'échoue':'aucun pari')+'</button>').join('')+'</div></div>';
     }
     return '<div><p class="who"><b>'+esc(p.name)+'</b> · niveau '+q.level+' · <b>'+q.level+' pt'+(q.level>1?'s':'')+'</b></p>'+
-      '<div class="qcard"><div class="badges">'+badge(c.color,c.icon+' '+esc(c.name))+badge('#4a35c9','Niveau '+q.level+' · '+LEVEL_NAMES[q.level-1])+'</div>'+
-      '<div class="qt">'+esc(q.q)+'</div>'+(g.timer?'<div class="tm" id="tm">30</div>':'')+'</div>'+
+      '<div class="qcard"><div class="badges">'+badge(c.color,c.icon+' '+esc(c.name))+badge('#6a2fe8','Niveau '+q.level+' · '+LEVEL_NAMES[q.level-1])+'</div>'+
+      '<div class="qt">'+txt(q.q)+'</div>'+(g.timer?'<div class="tm" id="tm">30</div>':'')+'</div>'+
       bets+
-      '<button class="btn" data-act="reveal">👁 Révéler la réponse</button>'+
-      (speechOK()?'<button class="btn alt" data-act="read" style="min-height:46px">🔊 Lire la question</button>':'')+'</div>';
+      '<button class="btn" data-act="reveal">Révéler la réponse</button>'+
+      (speechOK()?'<button class="btn alt" data-act="read" style="min-height:46px">Lire la question</button>':'')+'</div>';
   },
   reveal(){
     const g=st.game,q=QBYID.get(g.qid),p=curPlayer(g);
     let tail='';
     if(g.step==='defi'){
-      tail='<div class="defi">🎉 Défi bonus (+2 pts)<br><br>'+esc(g.defi||'')+'</div><div class="row"><button class="btn ok" data-act="defi" data-v="1">✔ Relevé</button><button class="btn ko" data-act="defi" data-v="0">✘ Raté</button></div>';
+      tail='<div class="defi">🎉 Défi bonus (+2 pts)<br><br>'+esc(g.defi||'')+'</div><div class="row"><button class="btn ok" data-act="defi" data-v="1">Relevé</button><button class="btn ko" data-act="defi" data-v="0">Raté</button></div>';
     }else{
-      tail='<p class="who">'+esc(p.name)+' a-t-il bien répondu ?</p><div class="row"><button class="btn ok" data-act="judge" data-v="1">✔ Bonne réponse<br><small>+'+q.level+' pt'+(q.level>1?'s':'')+'</small></button><button class="btn ko" data-act="judge" data-v="0">✘ Mauvaise<br><small>0 point</small></button></div>';
+      tail='<p class="who">'+esc(p.name)+' a-t-il bien répondu ?</p><div class="row"><button class="btn ok" data-act="judge" data-v="1">Bonne réponse<br><small>+'+q.level+' pt'+(q.level>1?'s':'')+'</small></button><button class="btn ko" data-act="judge" data-v="0">Mauvaise<br><small>0 point</small></button></div>';
     }
-    const last=g.last&&g.step==='defi'?'<p class="info">✔ +'+g.last.pts+' pts pour '+esc(g.last.name)+(g.last.bets.length?' · paris gagnés : '+esc(g.last.bets.join(', ')):'')+'</p>':'';
-    return '<div><div class="ans"><div><small>La réponse était</small><b>'+esc(q.a)+'</b>'+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div></div>'+
-      '<div class="recall"><small>La question était</small><p>'+esc(q.q)+'</p></div>'+last+tail+'</div>';
+    const last=g.last&&g.step==='defi'?'<p class="info">+'+g.last.pts+' pts pour '+esc(g.last.name)+(g.last.bets.length?' · paris gagnés : '+esc(g.last.bets.join(', ')):'')+'</p>':'';
+    return '<div><div class="ans"><div><small>La réponse était</small><b>'+txt(q.a)+'</b>'+(q.e?'<p>'+txt(q.e)+'</p>':'')+'</div></div>'+
+      '<div class="recall"><small>La question était</small><p>'+txt(q.q)+'</p></div>'+last+tail+'</div>';
   },
   ranking(){
     const g=st.game,L=g.last,nextIdx=g.order[g.pos%g.order.length];
     let res='';
     if(L){
-      res='<div class="card center">'+(L.correct?'<b style="color:#86efac">✔ '+esc(L.name)+' marque +'+L.pts+' pt'+(L.pts>1?'s':'')+'</b>':'<b style="color:#fda4af">✘ '+esc(L.name)+' ne marque rien</b>')+
-        (L.defi?'<p class="info">Défi relevé : +'+L.defi+' pts</p>':'')+(L.bets.length?'<p class="info">🎲 Paris gagnés (+1) : '+esc(L.bets.join(', '))+'</p>':'')+'</div>';
+      res='<div class="card center">'+(L.correct?'<b class="gain">+'+L.pts+'</b><b>'+esc(L.name)+' marque '+L.pts+' point'+(L.pts>1?'s':'')+'</b>':'<b>'+esc(L.name)+' ne marque rien</b>')+
+        (L.defi?'<p class="info">Défi relevé : +'+L.defi+' pts</p>':'')+(L.bets.length?'<p class="info">Paris gagnés (+1) : '+esc(L.bets.join(', '))+'</p>':'')+'</div>';
     }
     return '<div><h2>Classement</h2><p class="sub">'+(g.mode==='rapide'?'Question '+Math.min(g.qCount,RAPIDE_N)+' / '+RAPIDE_N:'Premier à '+g.target+' points')+(g.sd?' · mort subite':'')+'</p>'+res+
       (g.msg?'<p class="info" style="margin:6px 0">'+esc(g.msg)+'</p>':'')+
       rankingHTML(g,null)+
-      '<button class="btn" data-act="next">Au tour de '+esc(g.players[nextIdx].name)+' →</button></div>';
+      '<button class="btn" data-act="next">Au tour de '+esc(g.players[nextIdx].name)+'</button></div>';
   },
   victory(){
     const g=st.game,w=leaders(g),names=w.map(i=>g.players[i].name);
     setTimeout(function(){if(st.screen==='victory'){sfx.win();confetti()}},150);
-    return '<div><div class="win">🏆</div><h2>'+(names.length>1?'Égalité parfaite !':'Victoire !')+'</h2>'+
+    return '<div><div class="win">'+w.map(i=>NuageGames.avatar(g.players[i].name)).join('')+'</div><h2>'+(names.length>1?'Égalité parfaite !':'Victoire !')+'</h2>'+
       '<h1 style="font-size:clamp(1.8rem,7vw,3rem);margin:6px 0 4px">'+esc(names.join(' & '))+'</h1>'+
       '<p class="sub">'+(names.length>1?'Ils se partagent la première place avec ':'avec ')+g.players[w[0]].score+' points'+(g.reason?'<br>'+esc(g.reason):'')+'</p>'+
       rankingHTML(g,null)+
-      '<button class="btn" data-act="replay">🔄 Rejouer (mêmes joueurs)</button>'+
-      '<button class="btn alt" data-act="new">⚙️ Nouvelle configuration</button>'+
-      '<button class="btn alt" data-act="homeNow">🏠 Accueil</button></div>';
+      '<button class="btn" data-act="replay">Rejouer (mêmes joueurs)</button>'+
+      '<button class="btn alt" data-act="new">Nouvelle configuration</button>'+
+      '<button class="btn alt" data-act="homeNow">Accueil</button></div>';
   },
   settings(){
     const S=st.settings,seen=(store.get('gd_seen')||[]).length;
-    return '<div><h2>⚙️ Paramètres</h2><div class="card">'+
+    return '<div><h2>Paramètres</h2><div class="card">'+
       '<div class="opt"><div><b>Sons</b><small>Bruitages et chronomètre</small></div><button class="sw '+(S.sound?'on':'')+'" data-act="sound" aria-label="Sons"></button></div>'+
       '<div class="opt"><div><b>Lecture vocale</b><small>'+(speechOK()?'Mode voiture et bouton « Lire »':'Non disponible sur cet appareil')+'</small></div><button class="sw '+(S.voice?'on':'')+'" data-act="voice" aria-label="Lecture vocale"></button></div>'+
       '<div class="opt"><div><b>Grands caractères</b><small>Texte plus lisible partout</small></div><button class="sw '+(S.big?'on':'')+'" data-act="big" aria-label="Grands caractères"></button></div>'+
@@ -578,7 +574,7 @@ const VIEWS={
 function savedPlayers(){
   const P=st.setup.players,full=P.length>=MODES[st.setup.mode].max&&!P.some(isDefault);
   const o=NuageGames.roster().filter(p=>!P.some(n=>n.trim().toLowerCase()===p.n.toLowerCase()));
-  return o.length&&!full?'<div class="ng-saved"><p>Joueurs enregistrés</p>'+o.map(p=>'<button type="button" data-act="savedP" data-v="'+esc(p.n)+'">＋ '+esc(p.n)+'</button>').join('')+'</div>':'';
+  return o.length&&!full?'<div class="ng-saved"><p>Joueurs enregistrés</p>'+o.map(p=>'<button type="button" data-act="savedP" data-v="'+esc(p.n)+'">'+NuageGames.avatar(p.n)+'＋ '+esc(p.n)+'</button>').join('')+'</div>':'';
 }
 const isDefault=n=>/^\s*(joueur \d+)?\s*$/i.test(n);
 function pickAltExists(g){
@@ -613,7 +609,7 @@ function act(a,d){
       if(st.screen==='settings'){go(st.from&&!['settings','car'].includes(st.from)?st.from:'home');break}
       if(st.screen==='level'){go('subject');break}
       const i=SETUP_FLOW.indexOf(st.screen);
-      if(i>0)go(SETUP_FLOW[i-1]);
+      if(i>0)go(SETUP_FLOW[i-1]);else if(i===0)location.href='index.html';   /* comme la flèche des autres jeux */
       break;
     }
     case 'settings':if(st.screen!=='settings')go('settings');break;
@@ -622,7 +618,7 @@ function act(a,d){
     case 'big':st.settings.big=!st.settings.big;saveSettings();render();break;
     case 'resetSeen':store.del('gd_seen');toast('Historique effacé');render();break;
     case 'delSave':store.del('gd_save');if(st.game&&!st.game.over)st.game=null;toast('Sauvegarde supprimée');render();break;
-    case 'rules':modal('<h2>📖 Comment jouer</h2><p style="line-height:1.5;margin:8px 0 14px">1. Un sujet est tiré pour le joueur actif.<br>2. Il évalue ses connaissances de <b>1 à 10</b>.<br>3. Une question de ce niveau exact est posée.<br>4. La réponse est révélée, les autres valident.<br>5. Bonne réponse = autant de points que le niveau. Mauvaise = 0.<br>6. Chaque joueur a un <b>joker</b> pour changer de sujet, une fois par partie.<br><br>Un seul téléphone suffit : passez-le à chaque tour !</p><button class="btn" data-act="closeModal">Compris</button>');break;
+    case 'rules':modal('<h2>Comment jouer</h2><p style="line-height:1.5;margin:8px 0 14px">1. Un sujet est tiré pour le joueur actif.<br>2. Il évalue ses connaissances de <b>1 à 10</b>.<br>3. Une question de ce niveau exact est posée.<br>4. La réponse est révélée, les autres valident.<br>5. Bonne réponse = autant de points que le niveau. Mauvaise = 0.<br>6. Chaque joueur a un <b>joker</b> pour changer de sujet, une fois par partie.<br><br>Un seul téléphone suffit : passez-le à chaque tour !</p><button class="btn" data-act="closeModal">Compris</button>');break;
     case 'new':closeModal();go('mode');break;
     case 'resume':{
       const sv=loadGame();

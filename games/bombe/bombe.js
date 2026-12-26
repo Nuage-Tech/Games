@@ -9,31 +9,42 @@ function round(){
   $("cat").textContent=C[n];cur=Math.floor(Math.random()*P.length);prev=-1;document.body.classList.remove("boom");
   left=(15+Math.random()*30)*1000*({courte:.6,normale:1,longue:1.6}[NuageGames.opt("meche","normale")]||1);burn();
 }
+const avatar=NuageGames.avatar,esc=NuageGames.esc,bomb=$("bomb");
+const turn=()=>{$("who").innerHTML=avatar(P[cur])+"<span>À "+esc(P[cur])+" !</span>"};
+/* À chaque bip, la bombe sursaute ; sa tête change en même temps que les bips s'accélèrent */
+function pulse(rest){
+  bomb.dataset.mood=rest<4000?3:rest<12000?2:1;
+  NuageGames.fx(bomb,[{transform:"none"},{transform:"scale(1.09) rotate("+(Math.random()<.5?-4:4)+"deg)"},{transform:"none"}],Math.min(220,Math.max(110,rest/10)));
+}
 /* Allume (ou rallume après un temps mort) la mèche pour les « left » millisecondes restantes */
 function burn(){
-  $("who").textContent="👉 "+P[cur];show("play");NuageGames.keepAwake(true);
+  turn();show("play");NuageGames.keepAwake(true);
   let nextBeep=Date.now();end=nextBeep+left;
   clearInterval(timer);
   timer=setInterval(()=>{
     const now=Date.now(),rest=end-now;
     if(rest<=0){clearInterval(timer);boom();return}
-    if(now>=nextBeep){beep(rest<4000?900:600,.08);nextBeep=now+Math.max(120,rest/10)}
+    if(now>=nextBeep){beep(rest<4000?900:600,.08);pulse(rest);nextBeep=now+Math.max(120,rest/10)}
   },40);
 }
 function boom(){
   NuageGames.keepAwake(false);scores[P[cur]]++;P.forEach((p,i)=>session.add(p,{m:1,boum:i===cur?1:0}));beep(90,.9);document.body.classList.add("boom");
-  $("loser").textContent=P[cur];NuageGames.announce("Boum ! La bombe a explosé chez "+P[cur]);
-  $("scores").innerHTML="💥 explosions : "+P.map(p=>`${NuageGames.esc(p)} ${scores[p]}`).join(" · ");
+  $("loser").innerHTML=avatar(P[cur])+"<b>"+esc(P[cur])+"</b>";NuageGames.tap([60,40,300]);NuageGames.announce("Boum ! La bombe a explosé chez "+P[cur]);
+  $("scores").innerHTML=P.map(p=>`<div class="rw">${avatar(p)}<span class="n">${esc(p)}<small>${scores[p]} explosion${scores[p]>1?"s":""}</small></span></div>`).join("");
   show("over");
 }
-$("pass").onclick=()=>{prev=cur;cur=(cur+1)%P.length;$("who").textContent="👉 "+P[cur]};
+$("pass").onclick=()=>{
+  prev=cur;cur=(cur+1)%P.length;turn();NuageGames.tap(15);
+  NuageGames.fx(bomb,[{transform:"none"},{transform:"translate(70vw,-40px) rotate(60deg)",offset:.45},{transform:"translate(-70vw,-40px) rotate(-60deg)",offset:.46},{transform:"none"}],340,"ease-in-out");
+  NuageGames.fx($("who"),[{transform:"scale(.7)",opacity:0},{transform:"none",opacity:1}],220);
+};
 /* Temps mort : la mèche garde son temps restant. Si la réponse est refusée, la bombe revient au joueur précédent. */
 $("hold").onclick=()=>{
   left=Math.max(0,end-Date.now());clearInterval(timer);
   $("pcat").textContent=$("cat").textContent;
-  $("resume").textContent="▶ Reprendre avec "+P[cur];
+  $("resume").textContent="Reprendre avec "+P[cur];
   $("refuse").classList.toggle("hide",prev<0);
-  if(prev>=0)$("refuse").textContent="↩ Réponse refusée : retour à "+P[prev];
+  if(prev>=0)$("refuse").textContent="Réponse refusée : retour à "+P[prev];
   show("pause");$("resume").focus();NuageGames.announce("Temps mort, la mèche est arrêtée");
 };
 $("resume").onclick=burn;

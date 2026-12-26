@@ -1,11 +1,53 @@
-:root{--hdr-gap:18px;--card-pad:24px;--card-gap:16px}
-  body{min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#5a1f3a,#1b0f20 60%,#0c0610);padding:16px;display:flex;flex-direction:column;align-items:center}
-  h2{margin-bottom:12px}
-  .big{font-size:clamp(2rem,9vw,3.6rem);font-weight:900;margin:18px 0;word-break:break-word}
-  .intrus{color:#ff4d6d}
-  button.pl{background:#8a2f5c;color:#fff;min-width:120px}
-  input{font:inherit;padding:12px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;width:220px;margin:4px}
-  .chips span{display:inline-block;background:#8a2f5c;border-radius:999px;padding:6px 14px;margin:4px;cursor:pointer}
-  .note{opacity:.75;font-size:.95rem}
-  .near{font-size:1.2rem;margin-bottom:14px}
-  .near b{display:block;font-size:1.8rem;color:#ffb703}
+/* L'Intrus : dossier secret, film noir */
+:root{--bg:#1d1613;--ink:#f6e9cc;--display:"Special Elite",monospace;--paper:#efe0be;--paper-ink:#231a14;--paper-lip:rgba(0,0,0,.5);
+  --btn:#231a14;--btn-ink:#f6e9cc;--btn-lip:rgba(35,26,20,.45);--alt:#d9c598;--alt-ink:#231a14;--alt-lip:#a58f5e;--chip:rgba(120,90,50,.24);--hot:#f2b84b;--hot-ink:#231a14}
+/* halo de la lampe de bureau */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 40%,#4a3a2a 0,#1d1613 62%,#120d0b)}
+h2{font-size:2rem;margin-bottom:8px}
+h2 small{display:block;font:600 1rem Rubik,sans-serif;margin-top:4px}
+.hint{margin-top:10px}
+/* chaque écran est une chemise cartonnée avec son onglet */
+section.card{position:relative;margin:30px 2px 12px;border-radius:4px 24px 6px 6px;box-shadow:0 0 0 1px #c7b287,8px 10px 0 rgba(0,0,0,.45);padding:22px 18px 14px}
+section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;left:-1px;height:27px;padding:6px 18px 0;border-radius:10px 10px 0 0;background:#d9c598;color:#231a14;font:400 .95rem/1.3 var(--display)}
+.pname{display:flex;align-items:center;gap:12px;text-align:left}
+.pname h2{margin:0;font-size:2.3rem;overflow-wrap:anywhere}
+.pname .ng-av{width:54px;height:54px}
+#pass>.note{text-align:left;margin-top:8px}
+#sealed svg{width:min(78%,300px);display:block;margin:auto}
+.lab{font-weight:700;margin-bottom:14px}
+.stamp{font:400 clamp(2rem,11.5vw,3.3rem)/1.05 var(--display);color:#b5162b;border:5px solid currentColor;border-radius:10px;padding:20px 12px 10px;margin:0 auto;width:fit-content;max-width:100%;overflow-wrap:anywhere;transform:rotate(-5deg);animation:stamp .32s cubic-bezier(.3,1.3,.6,1)}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2);opacity:0}}
+.near{margin-top:40px}
+.near b{display:table;margin:6px auto 0;padding:0 10px;font:400 2.2rem/1.2 var(--display);background:linear-gradient(transparent 58%,#f2b84b 58% 90%,transparent 90%)}
+.near.ghost{visibility:hidden}
+.line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
+.line span{width:64px;text-align:center}
+.line .ng-av{width:52px;height:52px}
+.line small{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#line .it .ng-av{border-radius:50%;box-shadow:0 0 0 5px #f2b84b}
+.starts{margin-top:22px;font-size:1.15rem}
+.starts b{display:block;font:400 2.6rem/1.1 var(--display)}
+/* révélation : les suspects sont innocentés, puis le tampon tombe */
+#line2{margin:6px 0 20px}
+#line2 span:not(.it){animation:clear .4s .7s ease-out both}
+#line2 .it{animation:guilty .4s .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes clear{to{opacity:.25;transform:scale(.85)}}
+@keyframes guilty{to{transform:scale(1.18)}}
+#who{animation-delay:1.15s;animation-fill-mode:backwards;animation-duration:.4s}
+#who{padding:14px 14px 5px}
+.words{margin:18px 0 6px;font-size:1.1rem;animation:enter .3s 1.4s ease-out backwards}
+#out{margin-top:6px}
+#out button{min-height:50px;padding:6px}
+#end .note{font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+
+@media (orientation:landscape) and (max-height:520px){
+  section.card{margin:26px 2px 8px;padding:12px 18px 8px}
+  .pname .ng-av{width:40px;height:40px}.pname h2{font-size:1.7rem}
+  #sealed svg{width:150px}
+  .stamp{font-size:2.1rem;padding:12px 14px 4px}
+  #word{display:flex;align-items:center;justify-content:center;gap:28px}#word.hide{display:none!important}
+  .lab{display:none}.near{margin-top:0}
+  .starts{margin-top:8px}.starts b{display:inline;font-size:1.6rem}
+  #line2{margin-bottom:14px}.words{margin:14px 0 4px}
+}

@@ -8,6 +8,12 @@ const who = NuageGames.who([document.querySelector('[data-who]')], {label:'Qui r
 const shuffle = NuageGames.shuffle;
 function start(){deck = shuffle(Q.filter(q=>q.theme===theme).map(q=>[q.a,q.b])); i = 0; show()}
 
+/* Résumé du thème et du joueur, visible quand le panneau est fermé */
+const THEMES = {normal:'Normal', adultes:'Adultes', enfants:'Enfants'};
+function label(){ $('sum').textContent = THEMES[theme] + (who.name() ? ', ' + who.name() + ' répond' : ', choisir qui répond') }
+$('set').addEventListener('click', () => setTimeout(label));
+document.addEventListener('click', e => { if($('set').open && e.isTrusted && !e.target.closest('#set') && document.contains(e.target)) $('set').open = false });
+
 function show(){
   clearTimeout(timer); clearTimeout(idleTimer);
   if(i >= deck.length){ i = 0; shuffle(deck) }
@@ -15,7 +21,7 @@ function show(){
   A.firstElementChild.textContent = x;
   B.firstElementChild.textContent = y;
   A.className = B.className = 'opt';
-  main.classList.remove('locked');
+  main.classList.remove('locked');document.body.classList.remove('to-a','to-b');label();
   // la balance revient à l'équilibre puis reprend son balancement
   if(stage.classList.contains('idle')){ /* déjà en idle */ }
   else{
@@ -24,7 +30,7 @@ function show(){
   }
   locked = false; next.disabled = true;
   $('count').textContent = (i+1) + ' / ' + deck.length;
-  $('prog').style.width = ((i+1)/deck.length*100) + '%';
+  $('prog').style.transform = 'scaleX(' + (i+1)/deck.length + ')';
 }
 
 /* ---------- choix ---------- */
@@ -41,7 +47,7 @@ function choose(side){
 
   const chosen = side==='a' ? A : B, other = side==='a' ? B : A;
   chosen.classList.add('chosen'); other.classList.add('other');
-  main.classList.add('locked');
+  main.classList.add('locked');document.body.classList.add('to-'+side);NuageGames.tap(15);
   next.disabled = false;
   timer = setTimeout(() => next.click(), 2000);
 }
@@ -61,7 +67,7 @@ NuageGames.loadJSON('data/pref.json').then(d => {
   Q = d.questions.map(q => ({theme:q.category, a:q.a, b:q.b}));
   /* « Adultes » n'est jamais mémorisé : la page ne se rouvre pas dessus par surprise */
   theme = NuageGames.modes($('mode'), {id:'preftheme', def:'normal', label:'Thème', keep:v => v !== 'adultes',
-    choices:[['normal','⚖️ Normal'],['adultes','🔞 Adultes'],['enfants','🧸 Enfants']],
+    choices:[['normal','Normal'],['adultes','Adultes'],['enfants','Enfants']],
     onChange:v => { theme = v; start() }}).value();
   start();
 }).catch(err => NuageGames.showError('Impossible de charger les questions.', err));

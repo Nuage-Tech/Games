@@ -3,26 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b2be0">
 <title>Qui de nous ?</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/quidenous/quidenous.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>🫵 QUI DE NOUS ?</div><small id="count"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Qui de nous ?</div><small id="count"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>Qui joue ? (2 à 12 joueurs)</h2>
+    <h2>Qui joue ? <small>2 à 12 joueurs</small></h2>
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
-    <p style="opacity:.7;font-size:.9rem;margin:8px 0">Touche un prénom pour le retirer.</p>
-    <button id="start" disabled>Jouer</button>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Ouvrir le vote</button></div>
   </section>
 
   <section id="game" class="hide">
     <div class="card"><div class="q" id="q"></div></div>
-    <div class="card" id="vote"><h2 id="who"></h2><div id="btns"></div></div>
-    <div class="card hide" id="result"><h2>Résultat</h2><div id="bars"></div><button id="next">Affirmation suivante →</button></div>
-    <button class="alt" id="end">Terminer</button>
+    <div id="vote"><h2 id="who"></h2><div id="btns"></div></div>
+    <div id="urn" class="hide" aria-hidden="true"><svg viewBox="0 0 220 240">
+      <g class="ballot"><rect x="70" y="10" width="80" height="92" rx="8" fill="#fff6e5" stroke="#1e1140" stroke-width="6"/><path d="M92 58l14 14 24-30" fill="none" stroke="#ff6b5e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <path d="M26 118h168l-12 104q-1 10-12 10H50q-11 0-12-10z" fill="#ffd23f" stroke="#1e1140" stroke-width="6"/><rect x="14" y="100" width="192" height="30" rx="10" fill="#ffd23f" stroke="#1e1140" stroke-width="6"/><rect x="60" y="110" width="100" height="10" rx="5" fill="#1e1140"/>
+      <circle cx="92" cy="172" r="7" fill="#1e1140"/><circle cx="128" cy="172" r="7" fill="#1e1140"/><path d="M94 194q16 13 32 0" fill="none" stroke="#1e1140" stroke-width="6" stroke-linecap="round"/></svg><p>A voté !</p></div>
+    <div class="hide" id="result"><div id="elu"></div><div id="bars" class="rows"></div></div>
+    <div class="actions duo"><button id="next" class="big-btn hide">Affirmation suivante</button><button class="alt" id="end">Terminer</button></div>
   </section>
 </main>
 

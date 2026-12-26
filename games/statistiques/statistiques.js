@@ -19,14 +19,14 @@ const GAMES={
   dansordre:{name:"Dans l'ordre",icon:"🔢",cols:[["Bien placés",per("pts","sur"),P100],wins,["Classements parfaits",m=>m.parfait||0,N0],["Manches",m=>m.m||0,N0]]},
   intrus:{name:"L'Intrus",icon:"🕵️",cols:[wins,["Fois intrus",m=>m.intrus||0,N0],["Bluffs réussis",per("bluff","intrus"),P100]]},
   bombe:{name:"La Bombe",icon:"💣",rev:true,cols:[["Explosions par manche",per("boum","m"),P100],["Explosions",m=>m.boum||0,N0],["Manches",m=>m.m||0,N0]]},
-  quidenous:{name:"Qui de nous ?",icon:"👑",cols:[["Fois élu",m=>m.elu||0,N0],["Voix reçues",m=>m.voix||0,N0],["Affirmations",m=>m.m||0,N0]]},
+  quidenous:{name:"Qui de nous ?",icon:"👑",cols:[["Fois élu",m=>m.elu||0,N0],["Voix reçues",m=>m.voix||0,N0],["Affirmations",m=>m.m||0,N0]]},
   "10secondes":{name:"10 secondes chrono",icon:"⏱️",cols:[["Réussite",rate,P100],["Record cité",m=>m["^record"]||0,N0],["Moyenne citée",per("cites","m"),N1],["Essais",m=>m.m||0,N0]]},
-  plusoumoins:{name:"Plus ou moins ?",icon:"📈",cols:[["Meilleure série",m=>m["^record"]||0,N0],["Série moyenne",per("ok","m"),N1],["Essais",m=>m.m||0,N0]]},
+  plusoumoins:{name:"Plus ou moins ?",icon:"📈",cols:[["Meilleure série",m=>m["^record"]||0,N0],["Série moyenne",per("ok","m"),N1],["Essais",m=>m.m||0,N0]]},
   lelien:{name:"Le lien",icon:"🔗",cols:[["Points",m=>m.pts||0,N0],["Liens trouvés",m=>m.ok||0,N0],["Dès le premier indice",m=>m.eclair||0,N0]]},
   motinterdit:{name:"Mot interdit",icon:"🚫",cols:[["Mots par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Mots devinés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0],["Victoires en équipe",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"]]},
   personnagemystere:{name:"Personnage mystère",icon:"🎭",cols:[["Trouvés par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Personnages trouvés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0]]},
   cheveux:{name:"Haircut",icon:"💇",cols:[["Réussite",rate,P100],["Trouvés",m=>m.ok||0,N0],["Ratés",m=>m.ko||0,N0]]},
-  pref:{name:"Tu préfères ?",icon:"⚖️",cols:[["Choix faits",m=>m.m||0,N0]]}
+  pref:{name:"Tu préfères ?",icon:"⚖️",cols:[["Choix faits",m=>m.m||0,N0]]}
 };
 
 let LOG=[],tab="players",who=null,game=null,edit=null;  /* edit : {n, mode:"rename"|"delete"} ou {mode:"wipe"} */
@@ -39,7 +39,7 @@ const when=t=>new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",ho
 const title=g=>`<span aria-hidden="true">${GAMES[g].icon}</span> ${esc(GAMES[g].name)}`;
 const figs=l=>`<dl class="figs">${l.map(([t,v,txt])=>`<div><dt>${esc(t)}</dt><dd${txt?' class="txt"':''}>${esc(v)}</dd></div>`).join("")}</dl>`;
 const picker=(list,cur,label)=>`<div class="pick" role="group" aria-label="${label}">${list.map(([k,t])=>`<button type="button" data-pick="${esc(k)}" aria-pressed="${k===cur}">${t}</button>`).join("")}</div>`;
-const nothing=t=>`<div class="empty"><p>${t}</p><p><a href="index.html">Choisir un jeu</a></p></div>`;
+const nothing=t=>`<div class="empty"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M52 104a30 30 0 01-3-60 40 40 0 0176-8 32 32 0 0123 68z" fill="#fff" stroke="#2b2bd6" stroke-width="6"/><circle cx="84" cy="66" r="6" fill="#1b1b3a"/><circle cx="118" cy="66" r="6" fill="#1b1b3a"/><path d="M90 84q11-8 22 0" stroke="#1b1b3a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><p>${t}</p><p><a href="index.html">Choisir un jeu</a></p></div>`;
 
 /* Réussite par thème (mesures « ok@Thème » et « ko@Thème ») */
 function themes(m){
@@ -71,14 +71,14 @@ const VIEWS={
     if(!list.length)return nothing("Aucun joueur enregistré pour l’instant. Ajoute des prénoms dans un jeu : ils seront proposés dans tous les autres.");
     if(!list.includes(who))who=NG.roster()[0].n;
     const mine=entries(who),all=sum(who,mine);
-    let h=picker(list.map(n=>[n,esc(n)]),who,"Joueur")+`<h2>${esc(who)}</h2>`;
+    let h=picker(list.map(n=>[n,NG.avatar(n)+esc(n)]),who,"Joueur")+`<h2 class="big">${NG.avatar(who)}${esc(who)}</h2>`;
     if(!mine.length)return h+`<p class="mute">Aucune partie enregistrée pour ce joueur.</p>`;
     const s=streaks(who);
     h+=figs([["Parties",nb(mine.length)],["Victoires",nb(all.v||0)],["Taux de victoire",pct(all.v||0,all.d)],["Série en cours",nb(s.run)],["Meilleure série",nb(s.best)],["Jeu le plus joué",GAMES[most(mine)].name,1]]);
     const t=themes(all).filter(x=>x.n>=3);
     if(t.length)h+=`<h3>Réussite par thème</h3>${bars(t)}<p class="mute" style="margin-top:8px">Tous jeux confondus, à partir de 3 réponses.</p>`;
     const d=duels(who);
-    if(d.length)h+=`<h3>Face-à-face</h3><div class="scroll"><table><thead><tr><th>Contre</th><th>Parties</th><th>${esc(who)} gagne</th><th>L’autre gagne</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.x)}</td><td>${x.n}</td><td>${x.me}</td><td>${x.him}</td></tr>`).join("")}</tbody></table></div>`;
+    if(d.length)h+=`<h3>Face-à-face</h3><div class="scroll"><table><thead><tr><th>Contre</th><th>Parties</th><th>${esc(who)} gagne</th><th>L’autre gagne</th></tr></thead><tbody>${d.map(x=>`<tr><td>${NG.avatar(x.x)}${esc(x.x)}</td><td>${x.n}</td><td>${x.me}</td><td>${x.him}</td></tr>`).join("")}</tbody></table></div>`;
     h+="<h3>Jeu par jeu</h3>"+Object.keys(GAMES).filter(g=>entries(who,g).length).map(g=>{
       const e=entries(who,g),m=sum(who,e);
       return `<div class="game"><b>${title(g)}</b> <span class="mute">${pl(e.length,"partie")}</span><p>${GAMES[g].cols.map(c=>`${c[0]} : ${c[2](c[1](m),m)}`).join(" · ")}</p></div>`;
@@ -95,7 +95,7 @@ const VIEWS={
     rows.sort((a,b)=>key(b)-key(a)||b.c-a.c);
     let h=picker(list.map(g=>[g,title(g)]),game,"Jeu")+`<h2>${title(game)}</h2>`+figs([["Parties",nb(es.length)],["Joueurs",nb(ps.length)],["Dernière partie",when(es[es.length-1].t),1]]);
     if(!rows.length)return h+`<p class="mute">Ces parties ont été jouées sans choisir de joueur.</p>`;
-    h+=`<h3>Classement des joueurs</h3><div class="scroll"><table><thead><tr><th>Joueur</th>${G.cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Parties</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td>${G.cols.map(c=>`<td>${c[2](c[1](r.m),r.m)}</td>`).join("")}<td>${r.c}</td></tr>`).join("")}</tbody></table></div>`;
+    h+=`<h3>Classement des joueurs</h3><div class="scroll"><table><thead><tr><th>Joueur</th>${G.cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Parties</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${NG.avatar(r.n)}${esc(r.n)}</td>${G.cols.map(c=>`<td>${c[2](c[1](r.m),r.m)}</td>`).join("")}<td>${r.c}</td></tr>`).join("")}</tbody></table></div>`;
     if(G.rev)h+=`<p class="mute" style="margin-top:8px">Le joueur le plus prudent est en tête.</p>`;
     const t=themes(rows.reduce((a,r)=>NG.tally(a,r.m),{}));
     if(t.length)h+=`<h3>Réussite par thème, tous joueurs</h3>${bars(t)}`;
@@ -106,7 +106,7 @@ const VIEWS={
     return `<ol class="log">${LOG.slice().sort((a,b)=>b.t-a.t).slice(0,30).map(e=>{
       const n=Object.keys(e.p),duel=n.some(x=>e.p[x].d===1)&&e.g!=="intrus";
       n.sort((a,b)=>(e.p[b].pts||0)-(e.p[a].pts||0));
-      const who=n.map(x=>(duel&&e.p[x].v?"👑 ":"")+esc(x)+(e.p[x].pts!==undefined?" "+nb(e.p[x].pts):"")).join(", ");
+      const who=n.map(x=>NG.avatar(x)+(duel&&e.p[x].v?"<b>★ "+esc(x)+"</b>":esc(x))+(e.p[x].pts!==undefined?" "+nb(e.p[x].pts):"")).map(t=>`<span class="pl">${t}</span>`).join("");
       return `<li><time>${when(e.t)}</time><b>${title(e.g)}</b><br>${who||'<span class="mute">Sans joueur choisi</span>'}</li>`}).join("")}</ol>`;
   },
   manage(){
@@ -114,8 +114,8 @@ const VIEWS={
     return `<h2>Joueurs</h2>`+(list.length?"":`<p class="mute">Aucun joueur enregistré.</p>`)+list.map(n=>{
       const e=edit&&edit.n===n?edit.mode:"";
       if(e==="rename")return `<form class="person" data-rename="${esc(n)}"><input maxlength="16" value="${esc(n)}" aria-label="Nouveau nom de ${esc(n)}"><button>Enregistrer</button><button type="button" data-do="cancel">Annuler</button></form>`;
-      if(e==="delete")return `<div class="person"><span class="ask">Supprimer ${esc(n)} et toutes ses statistiques ?</span><button type="button" class="danger" data-do="delete" data-n="${esc(n)}">Supprimer</button><button type="button" data-do="cancel">Annuler</button></div>`;
-      return `<div class="person"><b>${esc(n)}<small>${pl(entries(n).length,"partie")}</small></b><button type="button" data-do="ask-rename" data-n="${esc(n)}">Renommer</button><button type="button" data-do="ask-delete" data-n="${esc(n)}">Supprimer</button></div>`;
+      if(e==="delete")return `<div class="person"><span class="ask">Supprimer ${esc(n)} et toutes ses statistiques ?</span><button type="button" class="danger" data-do="delete" data-n="${esc(n)}">Supprimer</button><button type="button" data-do="cancel">Annuler</button></div>`;
+      return `<div class="person">${NG.avatar(n)}<b>${esc(n)}<small>${pl(entries(n).length,"partie")}</small></b><button type="button" data-do="ask-rename" data-n="${esc(n)}">Renommer</button><button type="button" data-do="ask-delete" data-n="${esc(n)}">Supprimer</button></div>`;
     }).join("")+`<h2>Sauvegarde</h2><p>Les joueurs et les statistiques restent sur cet appareil, dans ce navigateur. Pour les garder ou les passer sur un autre appareil, enregistre un fichier puis ouvre-le là-bas : les parties s’ajoutent sans doublon.</p>
     <div class="tools" style="margin-top:10px"><button type="button" data-do="export">Enregistrer un fichier</button><button type="button" data-do="import">Ouvrir un fichier</button>${
       edit&&edit.mode==="wipe"?`<p style="margin:12px 0 4px">Effacer tous les joueurs et toutes les parties ? C’est définitif.</p><button type="button" class="danger" data-do="wipe">Tout effacer</button><button type="button" data-do="cancel">Annuler</button>`:`<button type="button" data-do="ask-wipe">Tout effacer</button>`}</div>
@@ -135,7 +135,7 @@ function rename(from,to){
   to=to.trim().slice(0,16);
   if(!to||/^joueur \d+$/i.test(to))return "Ce nom ne peut pas être utilisé.";
   if(!same(from,to)&&names().some(n=>same(n,to)))return `${to} existe déjà.`;
-  NG.store.set("players",NG.store.get("players",[]).map(p=>p.n===from?{n:to,t:p.t}:p));
+  NG.store.set("players",NG.store.get("players",[]).map(p=>p.n===from?Object.assign({},p,{n:to}):p));
   NG.store.set("group",NG.group().map(n=>n===from?to:n));
   if(NG.store.get("who","")===from)NG.store.set("who",to);
   NG.store.set("log",NG.store.get("log",[]).map(e=>{if(e.p[from]&&from!==to){e.p[to]=e.p[from];delete e.p[from]}return e}));

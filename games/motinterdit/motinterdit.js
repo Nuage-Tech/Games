@@ -1,10 +1,10 @@
 let D = [];  /* chargé depuis data/motinterdit.json */
-let order=[],i=0,found=0,t=30,timer,DUR=30,player="";
+let order=[],i=0,found=0,got=[],t=30,timer,DUR=30,player="";
 /* Mode Équipe : P = joueurs, side[nom] = équipe (0 ou 1), turns = ordre de passage, words[nom] = mots devinés */
 let P=[],side={},turns=[],k=0,words={},team=false;
-const TEAMS=["🔴 Rouges","🔵 Bleus"];
+const TEAMS=["Rouges","Bleus"];
 const session=NuageGames.session("motinterdit"),esc=NuageGames.esc;
-const who=NuageGames.who([...document.querySelectorAll("[data-who]")],{label:"Qui fait deviner ?"});
+const who=NuageGames.who([...document.querySelectorAll("[data-who]")],{label:"Qui fait deviner ?"});
 const $=id=>document.getElementById(id);
 const show=id=>["home","pass","play","end","win"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 const plural=n=>n+" mot"+(n>1?"s":"");
@@ -15,24 +15,35 @@ function card(){
 }
 function start(){
   if(!order.length)order=shuffle(D.map((_,k)=>k));
-  DUR=NuageGames.opt("duree",30);found=0;$("sc").textContent=0;player=team?turns[k]:who.name();t=DUR;show("play");card();tick();NuageGames.keepAwake(true);
+  DUR=NuageGames.opt("duree",30);found=0;got=[];$("sc").textContent=0;player=team?turns[k]:who.name();t=DUR;show("play");card();tick();NuageGames.keepAwake(true);
   /* décompte calculé sur l'horloge (Date.now) : reste exact même si le navigateur ralentit les minuteurs */
   const end=Date.now()+DUR*1000;
   clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));tick();if(t<=0){clearInterval(timer);finish()}},200);
 }
-function tick(){$("t").textContent=t;const b=$("b");b.style.width=(t/DUR*100)+"%";b.style.background=t>10?"#4ade80":t>5?"#fbbf24":"#ef4444"}
+function tick(){$("t").textContent=t;$("b").style.transform="scaleX("+t/DUR+")";document.body.classList.toggle("hurry",t<=10&&t>0)}
 function finish(){
-  NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");i++;
+  NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");i++;document.body.classList.remove("hurry");
   $("final").textContent=found;$("endnote").textContent=(found>1?"mots devinés":"mot deviné")+(player?" grâce à "+player:"");
-  $("efree").classList.toggle("hide",team);$("escore").classList.toggle("hide",!team);$("nextturn").classList.toggle("hide",!team);
+  $("got").innerHTML=got.map(x=>`<li>${esc(x)}</li>`).join("");
+  ["efree","again","menu"].forEach(x=>$(x).classList.toggle("hide",team));$("escore").classList.toggle("hide",!team);$("nextturn").classList.toggle("hide",!team);
   if(team){
     words[player]=(words[player]||0)+found;k++;board("escore");
-    $("nextturn").textContent=k<turns.length?"Joueur suivant : "+turns[k]+" →":"Voir le résultat final";
+    $("nextturn").textContent=k<turns.length?"Joueur suivant : "+turns[k]:"Voir le résultat final";
   }else session.end();   /* mode Libre : un tour = une partie */
   session.add(player,{m:1,mots:found,"^record":found});show("end");
 }
-$("ok").onclick=()=>{found++;$("sc").textContent=found;i++;card()};
-$("skip").onclick=()=>{i++;card()};
+/* La fiche suivante arrive tout de suite : l'ancienne n'est qu'une copie qui s'envole */
+function fly(ok){
+  const s=$("sheet");if(NuageGames.calm())return;
+  const c=s.cloneNode(true),b=s.getBoundingClientRect();
+  c.removeAttribute("id");c.setAttribute("aria-hidden","true");c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  c.style.cssText=`position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;margin:0;z-index:5;pointer-events:none`;
+  document.body.appendChild(c);
+  c.animate([{transform:"none",opacity:1},{transform:ok?"translateY(-110vh) rotate(8deg)":"translateX(-110vw) rotate(-10deg)",opacity:1}],{duration:320,easing:"ease-in",fill:"forwards"}).onfinish=()=>c.remove();
+  NuageGames.fx(s,[{transform:"scale(.92)"},{transform:"rotate(-.7deg)"}],220);
+}
+$("ok").onclick=()=>{fly(true);NuageGames.tap(15);found++;got.push(D[order[i]][0]);$("sc").textContent=found;i++;card()};
+$("skip").onclick=()=>{fly(false);i++;card()};
 $("go").onclick=start;$("again").onclick=start;$("ready").onclick=start;
 $("menu").onclick=()=>show("home");
 
@@ -43,7 +54,7 @@ const board=id=>{$(id).innerHTML=TEAMS.map((n,s)=>`<div class="team t${s}"><b>${
 function drawTeams(){
   P.forEach(p=>{if(side[p]===undefined)side[p]=members(0).length<=members(1).length?0:1});
   Object.keys(side).forEach(p=>{if(!P.includes(p))delete side[p]});
-  $("tlist").innerHTML=TEAMS.map((n,s)=>`<div class="team t${s}"><b>${n}</b>${members(s).map(p=>`<button type="button" data-p="${esc(p)}" aria-label="${esc(p)} : passer dans l’autre équipe">${esc(p)} ⇄</button>`).join("")}</div>`).join("");
+  $("tlist").innerHTML=TEAMS.map((n,s)=>`<div class="team t${s}"><b>${n}</b>${members(s).map(p=>`<button type="button" data-p="${esc(p)}" aria-label="${esc(p)} : passer dans l’autre équipe">${NuageGames.avatar(p)}${esc(p)}</button>`).join("")}</div>`).join("");
   const ok=members(0).length>1&&members(1).length>1;
   $("start").disabled=!ok;$("mix").classList.toggle("hide",P.length<4);
   $("tnote").textContent=ok?"Touche un prénom dans une équipe pour le changer de camp.":"Il faut au moins 2 joueurs par équipe.";
@@ -56,8 +67,8 @@ function newMatch(){
 }
 function pass(){
   const s=side[turns[k]];
-  $("pturn").textContent="Tour "+(k+1)+" sur "+turns.length+" · "+TEAMS[s];
-  $("pname").textContent="Au tour de "+turns[k];
+  $("pturn").textContent="Tour "+(k+1)+" sur "+turns.length+" · "+TEAMS[s];$("pass").dataset.team=s;
+  $("pav").innerHTML=NuageGames.avatar(turns[k]);$("pname").textContent=turns[k];
   $("phow").textContent="Prends le téléphone. Seule ton équipe devine : "+members(s).filter(p=>p!==turns[k]).join(", ")+".";
   $("sc").textContent=0;board("pscore");show("pass");
 }
@@ -65,10 +76,10 @@ $("nextturn").onclick=()=>{if(k<turns.length)pass();else result()};
 function result(){
   const a=total(0),b=total(1);
   P.forEach(p=>session.add(p,{d:1,v:a!==b&&side[p]===(a>b?0:1)?1:0}));session.end();
-  $("wtitle").textContent=a===b?"🤝 Égalité !":"🏆 Victoire des "+TEAMS[a>b?0:1]+" !";
+  $("wtitle").textContent=a===b?"Égalité !":"Victoire des "+TEAMS[a>b?0:1]+" !";
   board("wscore");
-  $("wrows").innerHTML=P.slice().sort((x,y)=>(words[y]||0)-(words[x]||0)).map(p=>`<div class="wr"><span>${TEAMS[side[p]].split(" ")[0]} ${esc(p)}</span><span>${plural(words[p]||0)}</span></div>`).join("");
-  show("win");NuageGames.announce($("wtitle").textContent);
+  $("wrows").innerHTML=P.slice().sort((x,y)=>(words[y]||0)-(words[x]||0)).map(p=>`<div class="rw t${side[p]}">${NuageGames.avatar(p)}<span class="n">${esc(p)}<small>${TEAMS[side[p]]}</small></span><span class="v">${plural(words[p]||0)}</span></div>`).join("");
+  show("win");if(a!==b)NuageGames.confetti(a>b?["#c4142a","#ffd23f","#111"]:["#1554c0","#ffd23f","#111"]);NuageGames.announce($("wtitle").textContent);
 }
 $("tlist").onclick=e=>{const b=e.target.closest("button");if(b){side[b.dataset.p]=1-side[b.dataset.p];drawTeams()}};
 $("mix").onclick=()=>{shuffle(P.slice()).forEach((p,n)=>side[p]=n%2);drawTeams()};
@@ -81,8 +92,8 @@ drawTeams();
 
 function setMode(m){team=m==="equipe";$("solo").classList.toggle("hide",team);$("teams").classList.toggle("hide",!team)}
 setMode(NuageGames.modes($("mode"),{id:"motmode",def:"libre",onChange:setMode,choices:[
-  ["libre","🎤 Libre","Une personne fait deviner autant de mots que possible, puis la partie est finie."],
-  ["equipe","👥 Équipe","Chacun fait deviner à son équipe, à tour de rôle. L’équipe qui trouve le plus de mots gagne."]
+  ["libre","Libre","Une personne fait deviner autant de mots que possible, puis la partie est finie."],
+  ["equipe","Équipe","Chacun fait deviner à son équipe, à tour de rôle. L’équipe qui trouve le plus de mots gagne."]
 ]}).value());
 NuageGames.panel({
   rules:'Fais deviner le mot affiché sans prononcer ni ce mot ni les mots interdits. Les autres devinent ; toi, tu valides avec « Trouvé ! » ou tu passes.\nMode Libre : une seule personne fait deviner, puis la partie est finie. Mode Équipe : les deux équipes passent en alternance, et chacune joue le même nombre de tours.',

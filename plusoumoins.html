@@ -3,35 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b4d">
 <title>Plus ou moins ?</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/plusoumoins/plusoumoins.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>📈 PLUS OU MOINS ?</div><small class="stats">Série : <b id="s">0</b> · Record : <b id="r">0</b></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Plus ou moins ?</div><small>Série <b id="s">0</b><br>Record <b id="r">0</b></small></header>
 <main>
-  <section id="home" class="card">
-    <h2 style="margin-bottom:12px">Choisis un thème</h2>
+  <section id="home">
+    <h2>Choisis un thème</h2>
     <div data-who></div>
     <div id="themes"></div>
   </section>
 
   <section id="play" class="hide">
-    <p style="margin-bottom:10px;opacity:.85" id="thq"></p>
+    <p id="thq"></p>
     <div class="duel">
-      <div class="side a" id="A"><div class="nm" id="an"></div><div class="val" id="av"></div><div class="unit" id="au"></div></div>
-      <div class="side b" id="B"><div class="nm" id="bn"></div><div class="val q" id="bv">?</div><div class="unit" id="bu"></div></div>
+      <div class="side a" id="A"><div class="nm" id="an"></div><div class="val" id="av"></div><div class="unit" id="au"></div><i class="bar"></i></div>
+      <div class="vs" id="qq"></div>
+      <div class="side b" id="B"><div class="nm" id="bn"></div><div class="val q" id="bv">?</div><div class="unit" id="bu"></div><i class="bar"></i><b class="sign" aria-hidden="true"></b></div>
     </div>
-    <p style="margin:14px 0 4px" id="qq"></p>
-    <div class="actions" id="act"><button class="more" id="more">⬆ Plus</button><button class="less" id="less">⬇ Moins</button></div>
+    <div class="actions two" id="act"><button class="more big-btn" id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>Plus</button><button class="less big-btn" id="less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg>Moins</button></div>
   </section>
 
-  <section id="over" class="card hide">
-    <h2>Perdu !</h2>
-    <div class="big" id="fs"></div>
-    <p id="msg" style="margin:6px 0 14px"></p>
+  <section id="over" class="hide">
+    <div class="fill">
+      <h2>Fin de la série</h2>
+      <div class="big" id="fs"></div>
+      <p id="msg"></p>
+    </div>
     <div data-who></div>
-    <button id="again">Rejouer</button><button class="alt" id="menu">Changer de thème</button>
+    <div class="actions"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer de thème</button></div>
   </section>
 </main>
 

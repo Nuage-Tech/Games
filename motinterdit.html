@@ -3,65 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c4142a">
 <title>Mot interdit</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/motinterdit/motinterdit.css">
 </head>
 <body>
-<header><a href="index.html">← Accueil</a><div>🚫 MOT INTERDIT</div><small class="score">Mots : <b id="sc">0</b></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Mot interdit</div><small>Mots : <b id="sc">0</b></small></header>
 <main>
   <section id="home" class="card">
-    <h2 style="margin-bottom:10px">Fais deviner un maximum de mots en <span id="dur">30</span> secondes !</h2>
-    <p class="note" style="margin-bottom:14px">Sans prononcer le mot ni les mots interdits.<br>Les autres devinent, toi tu valides sur le téléphone.</p>
+    <h2>Fais deviner un maximum de mots en <span id="dur">30</span> secondes !</h2>
+    <p class="note">Sans prononcer le mot ni les mots interdits. Les autres devinent, toi tu valides sur le téléphone.</p>
     <div id="mode"></div>
     <div id="solo">
       <div data-who></div>
-      <button id="go">▶ Démarrer le chrono</button>
+      <div class="actions"><button id="go" class="big-btn">Démarrer le chrono</button></div>
     </div>
     <div id="teams" class="hide">
       <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
       <div class="chips" id="chips"></div>
       <p class="note" id="tnote"></p>
       <div class="teams" id="tlist"></div>
-      <button class="alt" id="mix">🔀 Mélanger les équipes</button>
-      <button id="start" disabled>Commencer</button>
+      <button class="alt" id="mix">Mélanger les équipes</button>
+      <div class="actions"><button id="start" class="big-btn" disabled>Commencer</button></div>
     </div>
   </section>
 
-  <section id="pass" class="card hide">
-    <div class="note" id="pturn"></div>
-    <h2 id="pname"></h2>
-    <p class="note" id="phow"></p>
-    <div class="teams" id="pscore"></div>
-    <button id="ready">▶ Démarrer le chrono</button>
-    <button class="alt" id="quit">Arrêter la partie</button>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div>
+      <p class="note" id="pturn"></p>
+      <h2 class="who-big" id="pname"></h2>
+      <p class="note" id="phow"></p>
+      <div class="teams" id="pscore"></div>
+    </div>
+    <div class="actions"><button id="ready" class="big-btn">Démarrer le chrono</button>
+    <button class="alt" id="quit">Arrêter la partie</button></div>
   </section>
 
   <section id="play" class="hide">
     <div class="time" id="t">30</div>
     <div class="bar"><i id="b"></i></div>
-    <div class="card">
+    <div class="card" id="sheet">
       <div class="target" id="w"></div>
-      <ul class="forb" id="forb"></ul>
+      <ul class="forb" id="forb" aria-label="Mots interdits"></ul>
     </div>
-    <button class="ok" id="ok">✅ Trouvé !</button>
-    <button class="skip" id="skip">⏭ Passer</button>
+    <div class="actions"><button class="skip big-btn" id="skip">Passer</button>
+    <button class="ok big-btn" id="ok">Trouvé !</button></div>
   </section>
 
   <section id="end" class="card hide">
-    <h2>Temps écoulé !</h2>
+    <h2>Temps écoulé !</h2>
     <div class="big" id="final"></div>
-    <p class="note" id="endnote" style="margin-bottom:12px"></p>
+    <p class="note" id="endnote"></p>
+    <ul id="got" aria-label="Mots devinés"></ul>
     <div class="teams hide" id="escore"></div>
-    <div id="efree"><div data-who></div><button id="again">Rejouer</button><button class="alt" id="menu">Changer de mode</button></div>
-    <button class="hide" id="nextturn"></button>
+    <div id="efree"><div data-who></div></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer de mode</button>
+    <button class="hide big-btn" id="nextturn"></button></div>
   </section>
 
   <section id="win" class="card hide">
     <h2 id="wtitle"></h2>
     <div class="teams" id="wscore"></div>
-    <div id="wrows"></div>
-    <button id="replay">Rejouer</button><button class="alt" id="wmenu">Changer les équipes</button>
+    <div id="wrows" class="rows"></div>
+    <div class="actions duo"><button id="replay" class="big-btn">Rejouer</button><button class="alt" id="wmenu">Changer les équipes</button></div>
   </section>
 </main>
 

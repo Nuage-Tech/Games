@@ -28,7 +28,7 @@ function isCorrect(input,p){
   });
 }
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));}
+function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));$("mark").classList.toggle("hide",name!=="game");}
 
 /* ---------- Écran d'accueil : coiffures animées ---------- */
 const STYLES=[
@@ -77,7 +77,7 @@ function buildThemes(){
     const b=document.createElement("button"); b.className="theme "+cls;
     b.innerHTML=`<span class="ic">${icon}</span>${label}<small>${count} personnages</small>`;
     b.onclick=()=>startGame(theme); g.appendChild(b);};
-  mk("TOUS","🎲",PEOPLE.length,"all",null);
+  mk("Tous les thèmes","🎲",PEOPLE.length,"all",null);
   THEMES.forEach(([t,ic])=>mk(t,ic,PEOPLE.filter(p=>p.category===t).length,"",t));
   $("credits").innerHTML=PEOPLE.map(p=>`<li><b>${esc(p.name)}</b> : ${creditHtml(p)}</li>`).join("");
 }
@@ -99,41 +99,41 @@ function startGame(theme){
 }
 async function nextRound(my){
   if(idx<deck.length){
-    card.innerHTML=`<div class="loading">Préparation de la photo…</div>`;
+    $("tag").textContent="";card.innerHTML=`<div class="mirror"><div class="frame loading">Préparation de la photo…</div></div>`;
     for(let k=1;k<=2;k++) if(deck[idx+k]) prepare(deck[idx+k]).catch(()=>{});   // préchargement
     const p=deck[idx]; let crop;
     try{ crop=await prepare(p); }
     catch(e){
       if(my!==gid) return;
       card.innerHTML=`<div class="err">Impossible de charger la photo.<br>Vérifie ta connexion puis réessaie.</div>
-        <div class="row" style="justify-content:center"><button class="primary" id="retry">Réessayer</button></div>`;
+        <div class="actions"><button class="big-btn" id="retry">Réessayer</button></div>`;
       $("retry").onclick=()=>nextRound(my); return;
     }
     if(my!==gid) return;
     shown++; renderRound(p,crop); return;
   }
-  card.innerHTML=`<div class="end"><h2>🎉 Partie terminée !</h2><p>Score final : <b>${score}</b> / ${played}</p>
-    <div class="row" style="justify-content:center"><button class="primary" id="again">Rejouer</button><button id="chg">Changer de thème</button></div></div>`;
+  card.innerHTML=`<div class="end fill"><h2>Partie terminée !</h2><b>${score}/${played}</b><p>coiffures reconnues</p></div>
+    <div class="actions duo"><button class="big-btn" id="again">Rejouer</button><button class="alt" id="chg">Changer de thème</button></div>`;
+  if(score)NuageGames.confetti(["#c2256b","#1fa89c","#ffc400"]);$("tag").textContent="";
   $("again").onclick=()=>startGame(themeName); $("chg").onclick=()=>{gid++;show("themes");};
 }
 function renderRound(p,crop){
   cur=p; answered=false;
+  $("tag").textContent=`N° ${shown}, indice : ${p.category}`;
   card.innerHTML=`
-    <div class="meta"><span>Personnage ${shown}</span><span class="tag">Indice : ${p.category}</span></div>
-    <div class="frame" id="frame"></div>
-    <div class="row"><span class="spacer"></span><button id="host">👁️ Voir la réponse (animateur)</button></div>
-    <div class="host" id="hostBox"><span>Réponse animateur</span><b>${p.name}</b></div>
-    <form class="row" id="form" autocomplete="off">
-      <input type="text" id="ans" placeholder="Qui est-ce ?">
-      <button class="primary" id="valid" type="submit">Valider</button>
-    </form>
+    <div class="mirror"><div class="frame" id="frame"></div></div>
     <p class="credit" id="credit"></p>
-    <div class="result" id="res"></div>
-    <div class="row"><span class="spacer"></span><button class="primary" id="next">Suivant ➡️</button></div>`;
+    <form id="form" autocomplete="off">
+      <input type="text" id="ans" placeholder="Qui est-ce ?" aria-label="Qui est-ce ?">
+      <button id="valid" type="submit">Valider</button>
+    </form>
+    <div class="hostrow"><button class="pill" id="host">Voir la réponse (animateur)</button><b id="hostBox" class="hide">${p.name}</b></div>
+    <div class="result hide" id="res" role="status"></div>
+    <div class="actions"><button class="alt" id="next">Passer</button></div>`;
   crop.alt="Coiffure à reconnaître"; $("frame").appendChild(crop);
   $("host").onclick=e=>{
-    const on=$("hostBox").classList.toggle("show");
-    e.target.textContent=on?"🙈 Cacher la réponse":"👁️ Voir la réponse (animateur)";
+    const on=!$("hostBox").classList.toggle("hide");
+    e.target.textContent=on?"Cacher la réponse":"Voir la réponse (animateur)";
   };
   $("form").onsubmit=e=>{e.preventDefault();submit();};
   $("next").onclick=()=>{idx++;nextRound(gid);};
@@ -148,7 +148,9 @@ function submit(){
   updateScore();
   const res=$("res");
   res.className="result "+(ok?"ok":"ko");
-  res.innerHTML=(ok?"✅ OK":"❌ KO")+`<small>${ok?"Bravo, c'était bien":"C'était"} <b>${cur.name}</b></small>`;
+  res.innerHTML=`<span>${ok?"✓ Bien coiffé !":"✕ Raté, c’était"}</span><b>${cur.name}</b>`;NuageGames.tap(ok?20:[40,40,40]);
+  $("form").classList.add("hide");$("host").parentNode.classList.add("hide");$("next").className="big-btn";$("next").textContent="Suivant";
+  if(ok)NuageGames.confetti(["#c2256b","#1fa89c","#ffc400"]);
   input.disabled=true; $("valid").disabled=true;
   const f=$("frame"); f.classList.add("full");               // la photo complète n'apparaît qu'après la réponse
   f.innerHTML=`<img alt="${cur.name}" src="${cur.photo}">`;

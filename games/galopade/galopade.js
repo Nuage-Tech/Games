@@ -147,7 +147,7 @@ function pay(){
   bets.forEach(b=>{const r=o.indexOf(b.win),w=WIN[r]||0,l=b.last===o[o.length-1]?LAST:0;gain[b.p]={v:(w+l)*x,r,l};total[b.p]+=(w+l)*x;stats[b.p]=NG.tally(stats[b.p],{paris:2,gagnes:(r===0?1:0)+(l?1:0),flair:r===0?1:0})});
   $("ptitle").innerHTML=`${A[o[0]].n} l’emporte ! <small>${A[o[o.length-1]].n} ferme la marche${x>1?", points doublés":""}</small>`;
   $("podium").innerHTML=[1,0,2].map(k=>`<div style="--h:${[54,38,28][k]}px">${beast(o[k])}${A[o[k]].n}<i>${k+1}</i></div>`).join("");
-  $("prank").innerHTML=P.slice().sort((a,b)=>total[b]-total[a]).map(p=>{const b=bets.find(q=>q.p===p),g=gain[p];return `<div class="rw ${total[p]===Math.max(...P.map(q=>total[q]))?"top":""}">${NG.avatar(p)}<span class="n">${esc(p)}<small>${A[b.win].n} ${g.r?`${g.r+1}e`:"1er"}, dernier : ${A[b.last].n} ${g.l?"✓":"✗"}</small></span><span class="v">+${g.v} <small>total ${total[p]}</small></span></div>`}).join("");
+  $("prank").innerHTML=P.slice().sort((a,b)=>total[b]-total[a]).map(p=>{const b=bets.find(q=>q.p===p),g=gain[p];return `<div class="rw ${total[p]&&total[p]===Math.max(...P.map(q=>total[q]))?"top":""}">${NG.avatar(p)}<span class="n">${esc(p)}<small>${A[b.win].n} ${g.r?`${g.r+1}e`:"1er"}, dernier : ${A[b.last].n} ${g.l?"✓":"✗"}</small></span><span class="v">+${g.v} <small>total ${total[p]}</small></span></div>`}).join("");
   $("dirty").innerHTML=NG.shuffle(bets.slice()).map(b=>`<p><b>${esc(b.p)}</b> : ${TK[b.k].n} pour ${A[b.a].n}</p>`).join("");
   no++;$("pnext").textContent=no<RACES?"Course suivante":"Voir le grand gagnant";show("pay");
 }

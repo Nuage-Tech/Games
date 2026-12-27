@@ -248,7 +248,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 - **Pictogrammes** : `shared/js/icons.js` fournit `NuageGames.icon('🎬')`, le dessin au trait qui remplace un émoji de l'interface. Les fichiers de `data/` gardent leurs émojis ; un émoji sans dessin s'affiche tel quel. Pour un nouveau thème, ajouter une ligne dans ce fichier. Page à charger après `common.js`.
 - **Confettis dessinés** : `NuageGames.confetti(couleurs, nombre, dessin)` accepte une fonction `dessin(couleur)` qui rend un SVG (mèches de cheveux dans Haircut).
-- **L'Intrus** : le mot ne s'affiche que pendant l'appui sur « Maintiens pour lire » (doigt, Entrée ou Espace). « Au suivant » s'active après une première lecture.
+- **L'Intrus** : le mot ne s'affiche que pendant l'appui sur le dessin du dossier (doigt, Entrée ou Espace). « Au suivant » s'active après une première lecture. Le mot s'affiche au-dessus du dossier, pour ne pas être caché par le doigt.
 - **10 secondes chrono** : écran `#count`, décompte de trois fois 700 ms avant les 10 secondes.
 - **Dans l'ordre** : au corrigé, `sortOut` part du meilleur classement de la manche et déplace les blocs un par un.
 - **Accueil** : nombre de joueurs et durée (estimation) sont écrits à la main dans chaque tuile de `index.html`.

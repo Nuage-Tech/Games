@@ -8,7 +8,7 @@ function newGame(){
   first=P[Math.floor(Math.random()*P.length)];idx=0;turn();
 }
 /* Dossier fermé, ou ouvert sur le mot du joueur */
-function seal(on){$("sealed").classList.toggle("hide",!on);$("word").classList.toggle("hide",on);$("show").classList.toggle("held",!on);$("show").textContent=on?"Maintiens pour lire":"Relâche pour cacher"}
+function seal(on){$("sealed").classList.toggle("hide",!on);$("word").classList.toggle("hide",on);$("show").classList.toggle("held",!on)}
 const lineup=win=>P.map(p=>`<span class="${p===win?"it":""}">${NuageGames.avatar(p)}<small>${NuageGames.esc(p)}</small></span>`).join("");
 /* Trois dossiers : l'intrus et deux innocents tirés au sort, à des places tirées au sort */
 function files(){
@@ -52,5 +52,5 @@ function outcome(won){
   $("out").classList.add("hide");NuageGames.confetti(["#b5162b","#f2b84b","#efe0be"]);$("saved").textContent=won?"Victoire de l’intrus enregistrée.":"Victoire du groupe enregistrée.";
 }
 $("wonI").onclick=()=>outcome(true);$("wonG").onclick=()=>outcome(false);
-NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot en maintenant le doigt sur le bouton, sauf l\u2019intrus : il sait qu\u2019il est l\u2019intrus et reçoit seulement un mot proche. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.'});
+NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot en maintenant le doigt sur le dossier, sauf l\u2019intrus : il sait qu\u2019il est l\u2019intrus et reçoit seulement un mot proche. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.'});
 NuageGames.boot('data/intrus.json', function(d){ W = d.items });

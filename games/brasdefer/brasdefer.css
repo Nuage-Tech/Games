@@ -1,0 +1,49 @@
+/* Bras de fer : affiche de cirque ancienne */
+:root{--bg:#8fcbe4;--ink:#1d2b3a;--display:"Alfa Slab One",serif;--paper:#fdf3dc;--paper-ink:#1d2b3a;--paper-lip:#1d2b3a;
+  --btn:#d62828;--btn-ink:#fff;--btn-lip:#8a1212;--alt:#1d4e89;--alt-ink:#fff;--alt-lip:#0f2e54;--chip:#efdfb8;--hot:#ffd23f;--hot-ink:#1d2b3a}
+/* toile du chapiteau : rayons depuis le haut */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(from 90deg at 50% -8%,#8fcbe4 0 7deg,#fdf3dc 7deg 14deg)}
+header>div,header small{background:#fdf3dc;padding:8px 12px;border-radius:12px}
+header small:empty{display:none}
+.back,.ng-fab{background:#1d2b3a;color:#fdf3dc}
+/* filet intérieur, comme sur une affiche */
+.card{border:4px solid #1d2b3a;box-shadow:inset 0 0 0 5px #fdf3dc,inset 0 0 0 7px #d62828,0 7px 0 #1d2b3a;padding:22px 20px}
+h2{font-size:1.75rem}
+.scene{margin:6px 0 10px}
+.scene svg{display:block;width:100%;overflow:visible}
+.team{transition:transform .7s cubic-bezier(.4,1.5,.5,1)}
+.strain .team{animation:strain .16s linear infinite}
+@keyframes strain{25%{translate:-3px 0}75%{translate:3px 0}}
+.strain .man{animation:heave .4s ease-in-out infinite alternate}
+@keyframes heave{to{transform:rotate(-9deg)}}
+.pname{display:flex;align-items:center;gap:12px;text-align:left}
+.pname .ng-av{width:52px;height:52px}
+.pname b{display:block;font:400 1.6rem/1.1 var(--display);overflow-wrap:anywhere}
+.pname span{font-weight:700}
+.bell svg{display:block;width:min(100%,300px,38vh);margin:0 auto}
+.val{font-weight:700;margin:2px 0 8px}
+.val b{font:400 clamp(3rem,17vw,4.6rem)/1 var(--display);color:#d62828}
+[data-side="1"] .val b{color:#1d4e89}
+.slide{display:flex;align-items:center;gap:10px}
+.slide .step{flex:none;width:54px;min-height:54px;padding:0;margin:0 0 6px;font-size:1.7rem;line-height:1}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:56px;margin:0 0 6px;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:20px;border-radius:10px;border:4px solid #1d2b3a;background:linear-gradient(#ffd23f,#ffd23f) 0/calc(20px + (100% - 40px)*var(--p,.5)) 100% no-repeat,#fff}
+input[type=range]::-moz-range-track{height:12px;border-radius:10px;border:4px solid #1d2b3a;background:#fff}
+input[type=range]::-moz-range-progress{height:12px;border-radius:10px;background:#ffd23f}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-15px;border-radius:12px;background:#d62828;border:4px solid #1d2b3a}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:12px;background:#d62828;border:4px solid #1d2b3a}
+.left{font-weight:700;margin-top:4px}
+.bids{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bd{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:16px;color:#fff;background:#b41f1f;transition:transform .3s,opacity .3s;font-weight:700;min-width:0}
+.bd.s1{background:#1d4e89}
+.bd .ng-av{width:44px;height:44px}
+.bd b{font:400 3rem/1.05 var(--display);font-variant-numeric:tabular-nums}
+.bids.w0 .s1,.bids.w1 .s0{opacity:.6;transform:scale(.93)}
+.bids.w0 .s0,.bids.w1 .s1{transform:scale(1.04);box-shadow:0 0 0 5px #ffd23f}
+.say{min-height:2.8em;margin-top:16px;font-size:1.1rem;font-weight:600}
+@media (max-height:700px) and (orientation:portrait){.card{padding:16px}#mini{width:70%;margin:0 auto}.bell svg{width:180px}.val b{font-size:2.6rem}.bd b{font-size:2.3rem}.say{margin-top:8px;min-height:1.5em}}
+@media (orientation:landscape) and (max-height:520px){
+  .card{padding:14px 18px}
+  #bid:not(.hide){display:grid;grid-template-columns:1fr 1.4fr;column-gap:20px;align-content:space-between}#bid .fill{grid-column:2;grid-row:1/span 3}#bid .actions{grid-column:1/-1}#bell{display:none}.pname .ng-av{width:40px;height:40px}.pname b{font-size:1.2rem}.val b{font-size:2.4rem}#mini{width:80%;margin:0 auto}
+  #pull:not(.hide){display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}#pull h2,#pull .actions{grid-column:1/-1}.bd .ng-av{display:none}.bd{padding:6px}.bd b{font-size:2rem}.say{grid-column:1/-1;margin:2px 0;min-height:1.4em}#scene{width:80%;margin:0 auto}
+}

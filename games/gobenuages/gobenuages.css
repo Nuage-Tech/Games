@@ -1,0 +1,40 @@
+/* Gobe-nuages : ciel de fin de journée */
+:root{--bg:#4b3a9b;--ink:#fff;--display:"Bagel Fat One",sans-serif;--paper:#fff;--paper-ink:#2b1b63;--paper-lip:#d8b7d8;
+  --btn:#ffd23f;--btn-ink:#2b1b63;--btn-lip:#c08a00;--alt:#2b1b63;--alt-ink:#fff;--alt-lip:#120733;--chip:rgba(43,27,99,.14);--hot:#ffd23f;--hot-ink:#2b1b63}
+html{background:#4b3a9b}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 112%,#ffe28a 0 90px,transparent 91px),linear-gradient(#43338f 0,#8a4f9e 42%,#e8735f 78%,#ffb066 100%)}
+.back,.ng-fab{background:rgba(255,255,255,.2)}
+h2{font-size:1.9rem}
+#play{user-select:none;-webkit-user-select:none}
+.turn{font:400 1.3rem/1.2 var(--display);min-height:2.4em;display:grid;place-items:center;text-wrap:balance}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,46vh);margin:0 auto}
+.cell{aspect-ratio:1;min-height:0;margin:0;padding:0;border-radius:24px;background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45);display:grid;place-items:center;transition:background .15s;touch-action:none}
+.cell:active:not(:disabled){transform:none;box-shadow:inset 0 0 0 3px #fff}
+.cell.ok{background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 4px #ffd23f}
+.cell.over{background:#ffd23f}
+.cell.win{background:#ffd23f;box-shadow:0 0 0 5px #fff;animation:hop .5s ease-in-out 3 alternate}
+@keyframes hop{to{transform:translateY(-8px)}}
+.cell.sel svg{opacity:.45}
+.cl{display:block;pointer-events:none;overflow:visible}
+.s0{width:46%;height:46%}.s1{width:70%;height:70%}.s2{width:98%;height:98%}
+.tray{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:24px;background:rgba(43,27,99,.55)}
+.me{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;font-weight:800;line-height:1.15;opacity:.75}
+.me span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-weight:500}
+.me .ng-av{width:42px;height:42px}
+.me.on{opacity:1}.me.on .ng-av{border-radius:50%;box-shadow:0 0 0 5px #ffd23f}
+.stock{display:flex;gap:6px;flex:none}
+.pc{position:relative;width:62px;height:62px;min-height:0;margin:0;padding:0;border-radius:18px;background:rgba(255,255,255,.2);box-shadow:none;display:grid;place-items:center;touch-action:none}
+.pc:active:not(:disabled){transform:scale(.95);box-shadow:none}
+.pc:disabled{opacity:.6}
+.pc.sel{background:#ffd23f}
+.pc i{position:absolute;right:-3px;top:-5px;min-width:23px;height:23px;border-radius:12px;background:#fff;color:#2b1b63;font:800 .92rem/23px Rubik,sans-serif}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 12px 8px rgba(26,15,69,.45))}
+#play .actions{padding-top:12px}
+@media (max-width:350px){.pc{width:52px;height:52px}.me .ng-av{display:none}}
+@media (max-height:700px) and (orientation:portrait){.pc{width:52px;height:52px}.board{width:min(100%,43vh)}.turn{font-size:1.1rem;min-height:2em}.tray{padding:6px 10px}}
+@media (orientation:landscape) and (max-height:520px){
+  #play:not(.hide){display:grid;grid-template-columns:1fr auto 1fr;gap:6px 16px;align-items:center;align-content:start}
+  .turn{grid-column:1/-1;grid-row:1;min-height:0}.tray{flex-direction:column}#t0{grid-column:1;grid-row:2}#play .fill{grid-column:2;grid-row:2}#t1{grid-column:3;grid-row:2}
+  .board{width:min(62vh,300px)}#play:has(.actions:not(.hide)) .board{width:46vh}.pc{width:48px;height:48px}#play .actions{grid-column:1/-1}
+}

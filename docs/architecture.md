@@ -252,3 +252,29 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **10 secondes chrono** : écran `#count`, décompte de trois fois 700 ms avant les 10 secondes.
 - **Dans l'ordre** : au corrigé, `sortOut` part du meilleur classement de la manche et déplace les blocs un par un.
 - **Accueil** : nombre de joueurs et durée (estimation) sont écrits à la main dans chaque tuile de `index.html`.
+
+## Huit nouveaux jeux et accueil réorganisé (27 décembre 2026)
+
+| Jeu | Page | Joueurs | Données | Univers et police |
+|---|---|---|---|---|
+| Duel éclair | `duel.html` | 2 | aucune | deux moitiés orange et bleue, Russo One |
+| Le Bonbon piégé | `bonbon.html` | 2 | aucune | confiserie lilas, Titan One |
+| Doigts emmêlés | `doigts.html` | 2 | aucune | tapis à pastilles, Baloo 2 |
+| Gobe-nuages | `gobenuages.html` | 2 | aucune | ciel au couchant, Bagel Fat One |
+| Bras de fer | `brasdefer.html` | 2 | aucune | affiche de cirque, Alfa Slab One |
+| Même longueur d'onde | `longueur.html` | 2 à 12 | `data/longueur.json` (`scale@1`) | radio des années 70, Righteous |
+| Baratin | `baratin.html` | 3 à 8 | `data/baratin.json` (`lexicon@1`) | dictionnaire surligné, Abril Fatface |
+| Silence radio | `silence.html` | 2 à 5 | aucune | nuit, Sora |
+
+- **`playerSetup({duo: true})`** : pour les jeux à deux. La paire est mémorisée dans `ng.duo`, sans toucher au dernier groupe (`ng.group`).
+- **`NuageGames.quit(bouton, action)`** : sortie en deux appuis pour les écrans sans en-tête, où un doigt peut toucher la croix par erreur.
+- **`.flat`** (`base.css`) : écran plein cadre pour le téléphone posé à plat entre les joueurs (Duel éclair, Doigts emmêlés, Silence radio). `.pips` : manches gagnées sous forme de ronds.
+- **Duel éclair** : une micro-épreuve est une entrée de `GAMES` dans `duel.js` (`name`, `how`, `start`).
+- **Doigts emmêlés** : deux doigts par joueur, un seul si l'écran en reconnaît moins de quatre (`navigator.maxTouchPoints`). Si le système annule les appuis, la manche recommence sans perdant.
+- **Records** : `ng.doigts.record` (secondes tenues ensemble) et `ng.silence.record` (niveau atteint).
+
+**Accueil** : les tuiles restent écrites à la main dans `index.html`, rangées en quatre étagères. Pour ajouter un jeu, copier une tuile dans son étagère et renseigner `data-min` et `data-max`.
+
+- « Combien êtes-vous ? » filtre les tuiles sur ces deux attributs ; le choix dure le temps de la visite (`ng.nb`, `sessionStorage`).
+- Le jeu du jour change chaque jour. Le filtre est respecté. « Rejouer » reprend les quatre derniers jeux de `ng.log`. Le dé ouvre un jeu au hasard parmi ceux affichés.
+- La classe `new` affiche la pastille « Nouveau » : la retirer quand le jeu ne l'est plus.

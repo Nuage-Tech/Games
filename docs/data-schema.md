@@ -102,6 +102,21 @@ Obligatoires : `id`, `title`, `order` (consigne affichée), exactement 5 `items`
 ```
 Obligatoires : `id`, `theme` (une `key` de `themes`), `text`, `explanation`, `year` (entier ; négatif = avant J.-C., unique dans son thème). `themes` : `label` pour le choix avant la partie, `one` pour la mention sur l'étiquette. Prévoir au moins 25 étiquettes par thème (une partie en utilise jusqu'à 21). Facultatif : `emoji` (illustration de l'étiquette, 📌 par défaut). Le jeu tire les étiquettes une à une, si possible à plus de 3 ans de celles déjà posées sur la frise. Les dates sont des repères courants ; aucune source par événement n'est enregistrée.
 
+## `scale@1` : échelles entre deux extrêmes (implémenté : longueur, « Même longueur d'onde »)
+
+```json
+{ "schema": "nuage-games/scale@1", "game": "longueur", "items": [ { "id": "longueur-001", "left": "Froid", "right": "Chaud" } ] }
+```
+Obligatoires : `id`, `left`, `right` (différents). Une même paire ne doit apparaître qu'une fois, dans un sens ou dans l'autre. Textes courts : ils tiennent de chaque côté du cadran sur un petit écran.
+
+## `lexicon@1` : mots rares et définitions (implémenté : baratin, « Baratin »)
+
+```json
+{ "schema": "nuage-games/lexicon@1", "game": "baratin", "items": [
+  { "id": "baratin-001", "word": "Callipyge", "grammar": "adjectif", "definition": "Qui a de belles fesses" } ] }
+```
+Obligatoires : `id`, `word` (unique), `grammar`, `definition`. La définition est affichée au milieu de celles des joueurs : courte, sans point final, avec une majuscule, et sans reprendre le mot. Les définitions sont écrites de mémoire ; aucune source n'est enregistrée.
+
 ## Contrôle
 
 ```powershell

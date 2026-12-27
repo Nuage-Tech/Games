@@ -1,0 +1,45 @@
+/* Baratin : page de dictionnaire et surligneur */
+:root{--bg:#e9e4d6;--ink:#1a1a1a;--display:"Abril Fatface",serif;--paper:#fffdf5;--paper-ink:#1a1a1a;--paper-lip:#1a1a1a;
+  --btn:#1a1a1a;--btn-ink:#fffdf5;--btn-lip:#77736a;--alt:#e6ff3d;--alt-ink:#1a1a1a;--alt-lip:#97a81e;--chip:#ece7d8;--hot:#e6ff3d;--hot-ink:#1a1a1a}
+/* colonnes de texte en trompe-l'œil */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 49.6%,#cfc8b4 49.6% 50.4%,transparent 50.4%),repeating-linear-gradient(#d8d2c0 0 5px,transparent 5px 15px);background-size:auto,100% 100%;-webkit-mask:linear-gradient(90deg,#000 0 46%,transparent 46% 54%,#000 54%);mask:linear-gradient(90deg,#000 0 46%,transparent 46% 54%,#000 54%)}
+header{background:#e9e4d6;border-bottom:3px double #1a1a1a;margin-bottom:14px}
+.card{border-radius:6px;border:2px solid #1a1a1a;box-shadow:6px 7px 0 #1a1a1a;margin-right:6px}
+button{border-radius:10px}input[type=text],#name{border-radius:10px}
+h2{font-size:2rem}
+.kick{font-weight:700;border-bottom:1.5px solid #1a1a1a;padding-bottom:8px}
+.entry h2{font-size:clamp(2.3rem,12.5vw,4rem);line-height:1.05;margin:0 0 6px;overflow-wrap:anywhere}
+.entry h2.long{font-size:clamp(1.6rem,8.3vw,3rem)}
+.entry .gram{font-style:italic;font-size:1.1rem;margin-bottom:22px}
+.entry.small{text-align:left;border-bottom:3px double #1a1a1a;margin-bottom:12px}
+.entry.small h2{font-size:clamp(1.8rem,8.5vw,2.5rem)}.entry.small h2.long{font-size:clamp(1.45rem,7vw,2.2rem)}
+.entry.small .gram{font-size:1rem;margin-bottom:8px}
+#fake{text-align:left}
+#fake label{font-weight:700;opacity:1}
+textarea{width:100%;margin-top:8px;padding:12px 14px;border-radius:10px;border:2.5px solid #1a1a1a;background:#fff;color:inherit;font:500 1.15rem/1.4 Rubik,sans-serif;resize:none}
+textarea::placeholder{color:#1a1a1a;opacity:.55}
+.cnt{text-align:right;margin-top:8px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.err{color:#b00d26;font-weight:700;min-height:1.4em}
+#read>.note{text-align:left;font-weight:700;opacity:1;margin-bottom:10px}
+.defs{display:grid;gap:9px}
+.df{display:flex;align-items:center;gap:12px;width:100%;margin:0;min-height:58px;padding:9px 12px;border-radius:10px;background:#f4f0e3;color:#1a1a1a;box-shadow:none;border:2px solid transparent;font:500 1.05rem/1.3 Rubik,sans-serif;text-align:left}
+.df>b{flex:none;font:400 1.6rem/1 var(--display);width:1em;text-align:center}
+.df>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.df small{display:block;font-weight:700;margin-top:2px}
+button.df{border-color:#1a1a1a;background:#fff}
+button.df:active:not(:disabled){transform:scale(.98);box-shadow:none}
+button.df:disabled{opacity:.55;border-style:dashed}
+.df[aria-pressed=true]{background:#e6ff3d;box-shadow:inset 0 0 0 2px #1a1a1a}
+#shown .df{animation:enter .3s var(--t) ease-out backwards}
+.lie{color:#55524a}.lie>span:nth-child(2){text-decoration:line-through;text-decoration-color:#c8102e;text-decoration-thickness:2px}
+.lie small{display:inline-block;color:#55524a;width:100%}
+/* la vérité : lignes resserrées, pour que les gains tiennent à l'écran */
+#truth .entry{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}#truth .entry .gram{margin-bottom:6px}
+#truth .defs{gap:6px}#truth .df{min-height:46px;padding:5px 10px;font-size:.98rem;line-height:1.2}#truth .vs .ng-av{width:26px;height:26px}
+.real{background:#e6ff3d;border-color:#1a1a1a}
+.vs{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:78px;gap:2px;flex:none}.vs .ng-av{width:30px;height:30px}
+.gains{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;scroll-margin-bottom:120px;animation:enter .3s var(--t) ease-out backwards}
+.gains span{display:inline-flex;align-items:center;gap:7px;padding:4px 14px 4px 5px;border-radius:99px;background:#1a1a1a;color:#fffdf5;font-weight:700}
+.gains .ng-av{width:32px;height:32px}.gains b{color:#e6ff3d}
+@media (max-height:700px) and (orientation:portrait){.df{min-height:48px;padding:6px 10px;font-size:1rem}.entry .gram{margin-bottom:10px}}
+@media (orientation:landscape) and (max-height:520px){.defs{grid-template-columns:1fr 1fr}.entry.small{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}.entry.small .gram{margin:0}textarea{margin-top:4px;padding:8px 12px}.err{min-height:0}}

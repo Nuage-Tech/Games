@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8fcbe4">
+<title>Bras de fer</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/brasdefer/brasdefer.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Bras de fer</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui tire le plus fort ? <small>Duel à deux joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>En piste !</button></div>
+  </section>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">Je suis prêt</button></div>
+  </section>
+
+  <section id="bid" class="card hide">
+    <div class="pname" id="who"></div>
+    <div class="scene" id="mini" aria-hidden="true"></div>
+    <p class="note" id="bhow"></p>
+    <div class="fill"><div class="bell" id="bell" aria-hidden="true"></div><div class="val"><b id="v"></b> <span>kg</span></div>
+      <div class="slide"><button class="alt step" id="minus" aria-label="Un de moins">−</button><input type="range" id="rng" aria-label="Énergie misée"><button class="alt step" id="plus" aria-label="Un de plus">+</button></div>
+      <p class="left" id="left"></p></div>
+    <div class="actions"><button id="ok" class="big-btn">Miser en secret</button></div>
+  </section>
+
+  <section id="pull" class="card hide">
+    <h2 id="pt">Ho… hisse !</h2>
+    <div class="scene" id="scene" aria-hidden="true"></div>
+    <div class="bids" id="bids"></div>
+    <p class="say" id="say" role="status"></p>
+    <div class="actions"><button id="next" class="big-btn" disabled>Tour suivant</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle">Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Revanche</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/brasdefer/brasdefer.js"></script>
+</body>
+</html>

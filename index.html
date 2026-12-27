@@ -11,7 +11,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:#eaf4ff}
   body{margin:0;min-height:100vh;color:#1b1b3a;font:500 1rem/1.35 Rubik,system-ui,sans-serif;display:flex;justify-content:center;padding:12px 16px 32px;
-    background:radial-gradient(circle at 8% 96px,#fff 0 60px,transparent 61px),radial-gradient(circle at 24% 120px,#fff 0 44px,transparent 45px),radial-gradient(circle at 92% 330px,#fff 0 70px,transparent 71px),radial-gradient(circle at 76% 356px,#fff 0 46px,transparent 47px),#eaf4ff}
+    background:radial-gradient(circle at 92% 330px,#fff 0 70px,transparent 71px),radial-gradient(circle at 76% 356px,#fff 0 46px,transparent 47px),#eaf4ff}
   main{width:100%;max-width:1080px}
   .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
   h1{display:flex;align-items:center;gap:8px;white-space:nowrap;font:400 clamp(1.4rem,6.8vw,2.8rem)/1 "Bagel Fat One",sans-serif;color:#2b2bd6;margin:0}
@@ -19,28 +19,61 @@
   .stats{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;border-radius:16px;background:#fff;color:#1b1b3a;font-weight:800;text-decoration:none;box-shadow:0 5px 0 #bcd4ee}
   .stats svg{width:22px;height:22px}
   .stats:active{transform:translateY(4px);box-shadow:0 1px 0 #bcd4ee}
-  .games{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
-  .game{position:relative;display:block;height:186px;border-radius:26px;overflow:hidden;text-decoration:none;background:var(--bg);color:var(--fg);border-bottom:8px solid var(--lip);transition:transform .09s}
+  .hide{display:none!important}
+  .tools{display:flex;gap:8px;flex:none}
+  .tools button{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:16px;background:#fff;color:#1b1b3a;font:800 1rem Rubik,sans-serif;box-shadow:0 5px 0 #bcd4ee;cursor:pointer}
+  .tools button svg{width:24px;height:24px}
+  .tools button:active{transform:translateY(4px);box-shadow:0 1px 0 #bcd4ee}
+  @media (max-width:560px){.tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stats{padding:8px 13px}}
+  /* nombre de joueurs : reste accroché en haut, les jeux qui ne conviennent pas disparaissent */
+  .count{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:8px 16px 10px;background:#eaf4ff;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+  .count>span{font-weight:700}
+  .count div{display:flex;gap:4px;flex:1 1 320px;max-width:460px;padding:4px;border-radius:18px;background:#cfe3f8}
+  .count button{flex:1;min-width:0;min-height:44px;padding:0 4px;border:0;border-radius:14px;background:none;color:#1b1b3a;font:700 1.05rem Rubik,sans-serif;cursor:pointer}
+  .count button[data-n=""]{flex:1.5}
+  .count button[aria-pressed=true]{background:#2b2bd6;color:#fff}
+  /* étagères par famille : trois tuiles de front, les rangées incomplètes sont comblées par des tuiles plus larges (.h, .w3) */
+  .shelf{margin-top:22px}
+  .shelf h2{font:400 1.45rem/1.1 "Bagel Fat One",sans-serif;color:#2b2bd6;margin:0 0 10px}
+  .games{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 10px}
+  .game{grid-column:span 2;position:relative;display:block;height:152px;border-radius:22px;overflow:hidden;text-decoration:none;background:var(--bg);color:var(--fg);border-bottom:7px solid var(--lip);transition:transform .09s}
+  .game.w3{grid-column:1/-1}.game.h{grid-column:span 3}
   .game:active{transform:translateY(5px)}
-  .game>svg{position:absolute;left:0;top:4px;width:100%;height:132px}
-  .label{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,var(--bg) 42%)}
-  .label b{display:block;font:400 1.3rem/1.05 "Bagel Fat One",sans-serif}
+  .game>svg{position:absolute;left:0;top:4px;width:100%;height:92px}
+  .label{position:absolute;left:0;right:0;bottom:0;padding:12px 8px 7px 10px;background:linear-gradient(transparent,var(--bg) 14px)}
+  .label b{display:block;font:400 1.06rem/1.02 "Bagel Fat One",sans-serif;overflow-wrap:break-word}
   .label .d{display:none}
-  .label .n{display:flex;align-items:center;gap:5px;font-size:.95rem;font-weight:700;margin-top:4px;white-space:nowrap}
-  .n svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.n svg+svg,.n svg:nth-of-type(2){margin-left:7px}
-  .game:last-child{grid-column:1/-1}
-  .hero{grid-column:1/-1;height:264px}
-  .hero>svg{height:222px}
-  .hero .label{padding:34px 18px 14px}
-  .hero .label b{font-size:2.3rem}
-  .hero .label .d{display:block;font-size:1.05rem;font-weight:600;margin-top:4px}
-  .hero::before{content:"Jeu du jour";position:absolute;z-index:1;left:14px;top:14px;padding:6px 14px;border-radius:999px;background:#fff;color:#1b1b3a;font-weight:800}
+  .label .n{display:flex;align-items:center;gap:4px;font-size:.9rem;font-weight:700;margin-top:4px;white-space:nowrap}
+  .n i{font-style:normal}
+  .n svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.n svg:nth-of-type(2){margin-left:6px}
+  .new::after{content:"Nouveau";position:absolute;right:7px;top:7px;padding:2px 8px;border-radius:99px;background:#fff;color:#1b1b3a;font-size:.8rem;font-weight:800}
+  /* tuile d'un tiers : la durée laisse la place, et le dessin passe sous la pastille « Nouveau » */
+  @media (max-width:699px){.shelf .game:not(.h,.w3) .n svg:nth-of-type(2),.shelf .game:not(.h,.w3) .n i{display:none}.shelf .new:not(.h,.w3)>svg{top:26px;height:70px}}
+  /* jeu du jour */
+  #hero .game{height:262px;border-radius:28px;border-bottom-width:8px}
+  #hero .game>svg{height:222px}
+  #hero .label{padding:34px 18px 14px;background:linear-gradient(transparent,var(--bg) 42%)}
+  #hero .label b{font-size:2.2rem}
+  #hero .label .d{display:block;font-size:1.05rem;font-weight:600;margin-top:4px}
+  #hero .label .n{font-size:1rem}
+  #hero::before{content:attr(data-t);position:absolute;z-index:1;left:14px;top:14px;padding:6px 14px;border-radius:999px;background:#fff;color:#1b1b3a;font-weight:800}
+  #hero{position:relative}
+  /* derniers jeux lancés */
+  .again{display:flex;align-items:center;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+  .again::-webkit-scrollbar{display:none}
+  .again span{font-weight:700;flex:none}
+  .again a{flex:none;display:flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:14px;background:var(--bg);color:var(--fg);border-bottom:4px solid var(--lip);text-decoration:none;font:400 1.02rem "Bagel Fat One",sans-serif}
   :focus-visible{outline:4px solid #2b2bd6;outline-offset:3px}
+  @media (max-width:359px){.label b{font-size:.95rem}.label .n svg:nth-of-type(2),.label .n{font-size:.82rem}}
+  @media (min-width:700px){
+    .games{grid-template-columns:repeat(12,1fr);gap:18px 14px}
+    .game,.game.w3,.game.h{grid-column:span 3;height:196px}
+    .game>svg{height:134px}.label b{font-size:1.3rem}.label .n{font-size:.95rem}
+    #hero .game{height:280px}#hero .game>svg{left:auto;right:4%;width:440px;height:270px}#hero .label{right:48%;background:none}
+  }
+  @media (orientation:landscape) and (max-height:520px){.count{position:static}#hero .game{height:200px}#hero .game>svg{height:170px}}
   /* la tuile touchée grandit jusqu'à remplir l'écran, puis le jeu s'ouvre */
   .grow{position:fixed;inset:0;z-index:9;transform-origin:0 0}
-  @media (min-width:700px){.games{grid-template-columns:repeat(4,1fr)}.hero{grid-column:span 2;grid-row:span 2;height:auto}.hero>svg{height:300px}.game:not(.hero){height:200px}}
-  @media (min-width:700px) and (max-width:900px){.label b{font-size:1.15rem}}
-  @media (orientation:landscape) and (max-height:520px){.game:not(.hero){height:150px}.game:not(.hero)>svg{height:104px}.hero>svg{height:220px}}
   /* seules les tuiles visibles bougent */
   .off *{animation-play-state:paused!important}
   .crown{animation:crown 3s infinite}
@@ -84,6 +117,10 @@
   @keyframes ora{0%,30%{transform:translateY(0)}50%,80%{transform:translateY(46px)}100%{transform:translateY(0)}}
   @keyframes orb{0%,30%{transform:translateY(0)}50%,80%{transform:translateY(-46px)}100%{transform:translateY(0)}}
   /* animations */
+  .hand2{animation:tug 2.4s ease-in-out infinite}@keyframes tug{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px)}}
+  .lunge{animation:lunge 2.6s ease-in-out infinite}@keyframes lunge{0%,100%{transform:translateX(-14px)}50%{transform:translateX(44px)}}
+  .needle{transform-origin:200px 216px;animation:seek 4s ease-in-out infinite}@keyframes seek{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(36deg)}}
+  .tw{animation:blink 2.4s ease-in-out infinite}.t2{animation-delay:1.2s}
   .hg{transform-box:fill-box;transform-origin:50% 100%}
   .hg.pop{animation:pop .35s ease-out}
   @keyframes pop{0%{transform:scale(.6);opacity:.2}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
@@ -102,22 +139,60 @@
 <main>
   <div class="top">
     <h1><svg viewBox="0 0 68 48" aria-hidden="true"><path d="M18 44a14 14 0 01-2-28 18 18 0 0134-3 15 15 0 012 31z" fill="#2b2bd6"/><circle cx="27" cy="27" r="3.600" fill="#fff"/><circle cx="43" cy="27" r="3.600" fill="#fff"/><path d="M29 34q6 5 12 0" stroke="#fff" stroke-width="3.200" fill="none" stroke-linecap="round"/></svg>Nuage Games</h1>
-    <a class="stats" href="statistiques.html" aria-label="Joueurs et statistiques"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5v9H1zM8.500 5h5v16h-5zM16 9h5v12h-5z" fill="#2b2bd6"/></svg>Stats</a>
+    <div class="tools"><button type="button" id="dice" aria-label="Lancer un jeu au hasard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="2.500" width="19" height="19" rx="5" fill="#2b2bd6"/><g fill="#fff"><circle cx="8" cy="8" r="1.900"/><circle cx="16" cy="8" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="8" cy="16" r="1.900"/><circle cx="16" cy="16" r="1.900"/></g></svg><span>Au hasard</span></button>
+    <a class="stats" href="statistiques.html" aria-label="Joueurs et statistiques"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5v9H1zM8.500 5h5v16h-5zM16 9h5v12h-5z" fill="#2b2bd6"/></svg><span>Stats</span></a></div>
   </div>
-  <div class="games" id="games">
-    <a class="game" style="--bg:#FFC400;--lip:#B88700;--fg:#1A1023" href="bombe.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(75 6) scale(1.3)"><g class="shake">
-      <path d="M100 42Q116 20 140 32" stroke="#8a5a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <g class="spark"><path d="M142 14V3M165 32h12M158 17l9-9M126 17l-9-9M158 50l9 9" stroke="#e5280e" stroke-width="6" stroke-linecap="round"/><circle cx="142" cy="33" r="10" fill="#ff5a36"/><circle cx="142" cy="33" r="4" fill="#fff"/></g>
-      <rect x="82" y="42" width="28" height="20" rx="5" fill="#5b5168" stroke="#1a1023" stroke-width="5"/>
-      <circle cx="95" cy="118" r="63" fill="#2a1a3b" stroke="#1a1023" stroke-width="6"/>
-      <path d="M50 104Q54 78 76 68" stroke="#6d5a86" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <g class="f1"><ellipse cx="74" cy="112" rx="15" ry="18" fill="#fff"/><ellipse cx="114" cy="112" rx="15" ry="18" fill="#fff"/><circle cx="79" cy="116" r="7" fill="#1a1023"/><circle cx="110" cy="116" r="7" fill="#1a1023"/>
-        <path d="M57 88l27 9M131 88l-27 9" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/><path d="M78 149q16-11 32 0" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round"/></g>
-    </g></g></svg>
-      <div class="label"><b>La Bombe</b><span class="d">Une réponse avant que ça explose</span><span class="n" role="img" aria-label="2 à 12 joueurs, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>5 min</span></div>
+  <div class="count" id="count" role="group" aria-label="Combien de joueurs ?">
+    <span>Combien êtes-vous ?</span>
+    <div><button type="button" data-n="" aria-pressed="true">Tous</button><button type="button" data-n="1" aria-pressed="false" aria-label="Seul">1</button><button type="button" data-n="2" aria-pressed="false" aria-label="2 joueurs">2</button><button type="button" data-n="3" aria-pressed="false" aria-label="3 joueurs">3</button><button type="button" data-n="4" aria-pressed="false" aria-label="4 joueurs">4</button><button type="button" data-n="5" aria-pressed="false" aria-label="5 joueurs">5</button><button type="button" data-n="6" aria-pressed="false" aria-label="6 joueurs et plus">6+</button></div>
+  </div>
+  <div id="hero"></div>
+  <nav class="again hide" id="recent" aria-label="Rejouer"></nav>
+  <section class="shelf" aria-labelledby="duos">
+  <h2 id="duos">À deux, face à face</h2>
+  <div class="games">
+    <a data-min="2" data-max="2" class="game new" style="--bg:#1a55e8;--lip:#0b2f8f;--fg:#fff" href="duel.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0h400v96L0 190z" fill="#ff6a1f"/><path d="M0 190L400 96" stroke="#ffe14d" stroke-width="10"/><path class="spark" d="M222 22l-72 116h48l-16 104 82-130h-52l30-90z" fill="#ffe14d" stroke="#12121c" stroke-width="9" stroke-linejoin="round"/></svg>
+      <div class="label"><b>Duel éclair</b><span class="d">Six micro-épreuves, le plus rapide gagne</span><span class="n" role="img" aria-label="2 joueurs, environ 4 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>4 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#1554C0;--lip:#0B3480;--fg:#fff" href="pref.html">
+    <a data-min="2" data-max="2" class="game new" style="--bg:#cbb0ff;--lip:#8a66d6;--fg:#2c0f4a" href="bonbon.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(92 28) scale(2.1)"><g class="cardb"><path d="M30 50L8 30q-2 20 0 40zM70 50l22-20q2 20 0 40z" fill="#ff3d7f" stroke="#2c0f4a" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="27" fill="#ff3d7f" stroke="#2c0f4a" stroke-width="5"/><path d="M36 48q0-15 14-15t14 15q0 6-5 9v6H41v-6q-5-3-5-9z" fill="#fff"/><circle cx="45" cy="48" r="4" fill="#2c0f4a"/><circle cx="55" cy="48" r="4" fill="#2c0f4a"/></g></g></svg>
+      <div class="label"><b>Le Bonbon piégé</b><span class="d">Croque sans tomber sur le piège de l’autre</span><span class="n" role="img" aria-label="2 joueurs, environ 4 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>4 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="2" class="game new" style="--bg:#fbfaf4;--lip:#c9c6b4;--fg:#1b1b3a" href="doigts.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g><circle cx="80" cy="70" r="42" fill="#ff4b5c"/><circle cx="200" cy="70" r="42" fill="#ffc72c"/><circle cx="320" cy="70" r="42" fill="#0a8f8f"/><circle cx="80" cy="182" r="42" fill="#3f6df6"/><circle cx="200" cy="182" r="42" fill="#ff4b5c"/><circle cx="320" cy="182" r="42" fill="#ffc72c"/></g><g class="bob" stroke="#1b1b3a" stroke-width="8" stroke-linejoin="round" fill="#f3b98c"><path d="M180 262V92q0-20 20-20t20 20v84l42-88q10-18 27-9t9 28l-46 155z"/></g></svg>
+      <div class="label"><b>Doigts emmêlés</b><span class="d">Suis ton rond sans lever le doigt</span><span class="n" role="img" aria-label="2 joueurs, environ 3 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>3 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="2" class="game new" style="--bg:#f08a6b;--lip:#b04f3c;--fg:#2b1033" href="gobenuages.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(200 50) scale(1.35)"><path d="M28 84a20 20 0 01-4-39 26 26 0 0149-9 24 24 0 0111 48z" fill="#4a3a8c" stroke="#1a0f45" stroke-width="5" stroke-linejoin="round"/><path d="M34 44l12 6M74 44l-12 6M46 70q8-7 16 0" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><circle cx="42" cy="56" r="4.500" fill="#fff"/><circle cx="66" cy="56" r="4.500" fill="#fff"/></g><g class="lunge"><g transform="translate(20 10) scale(2.2)"><path d="M28 84a20 20 0 01-4-39 26 26 0 0149-9 24 24 0 0111 48z" fill="#fff" stroke="#2b1b63" stroke-width="5" stroke-linejoin="round"/><circle cx="42" cy="52" r="4.500" fill="#2b1b63"/><circle cx="66" cy="52" r="4.500" fill="#2b1b63"/><path d="M42 60h26q-2 17-13 17T42 60z" fill="#e8435f" stroke="#2b1b63" stroke-width="4.500" stroke-linecap="round"/></g></g></svg>
+      <div class="label"><b>Gobe-nuages</b><span class="d">Le morpion où les gros avalent les petits</span><span class="n" role="img" aria-label="2 joueurs, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>5 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="2" class="game new" style="--bg:#8fcbe4;--lip:#4f8fae;--fg:#1d2b3a" href="brasdefer.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M20 130H380" stroke="#a8692b" stroke-width="22"/><path d="M20 130H380" stroke="#e8b06a" stroke-width="9" stroke-dasharray="20 18"/><g class="hand2"><path d="M200 118v104l44-24-44-24" fill="#ffd23f" stroke="#1d2b3a" stroke-width="9" stroke-linejoin="round"/><g stroke="#1d2b3a" stroke-width="8"><rect x="66" y="94" width="62" height="70" rx="26" fill="#d62828"/><rect x="272" y="94" width="62" height="70" rx="26" fill="#1d4e89"/></g><path d="M82 98v62M98 95v68M114 98v62M288 98v62M304 95v68M320 98v62" stroke="#fdf3dc" stroke-width="6" stroke-linecap="round"/></g></svg>
+      <div class="label"><b>Bras de fer</b><span class="d">Mise ton énergie en secret et tire la corde</span><span class="n" role="img" aria-label="2 joueurs, environ 4 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>4 min</i></span></div>
+    </a>
+  </div>
+  </section>
+  <section class="shelf" aria-labelledby="ambiance">
+  <h2 id="ambiance">Bluff et complicité</h2>
+  <div class="games">
+    <a data-min="3" data-max="12" class="game" style="--bg:#3A2C22;--lip:#17100C;--fg:#fff" href="intrus.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(80 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(160 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="odd"><g transform="translate(240 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff4d6d"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g></g><g transform="translate(320 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="lens"><circle r="34" fill="rgba(255,255,255,.18)" stroke="#ffe08a" stroke-width="7"/><path d="M24 24 L52 52" stroke="#ffe08a" stroke-width="9" stroke-linecap="round"/></g></svg>
+      <div class="label"><b>L’Intrus</b><span class="d">Un joueur n’a pas le même mot : démasque-le</span><span class="n" role="img" aria-label="3 à 12 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>3-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="12" class="game new" style="--bg:#f47b20;--lip:#a84c08;--fg:#2b1408" href="longueur.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M60 218a140 140 0 01280 0z" fill="#fff4dc" stroke="#2b1408" stroke-width="12" stroke-linejoin="round"/><path d="M200 218L232 86A136 136 0 01310 138z" fill="#ffc857"/><path d="M200 218L250 93A136 136 0 01292 119z" fill="#e4002b"/><g class="needle"><path d="M200 218V102" stroke="#2b1408" stroke-width="12" stroke-linecap="round"/><circle cx="200" cy="106" r="15" fill="#2ec4b6" stroke="#2b1408" stroke-width="7"/></g><circle cx="200" cy="216" r="25" fill="#2b1408"/></svg>
+      <div class="label"><b>Même longueur d’onde</b><span class="d">Un indice pour viser juste sur l’échelle</span><span class="n" role="img" aria-label="2 à 12 joueurs, environ 15 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>15 min</i></span></div>
+    </a>
+    <a data-min="3" data-max="8" class="game new" style="--bg:#e9e4d6;--lip:#aaa287;--fg:#1a1a1a" href="baratin.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="bob"><path d="M200 66Q136 30 62 46v158q74-14 138 20 64-34 138-20V46q-74-16-138 20z" fill="#fffdf5" stroke="#1a1a1a" stroke-width="10" stroke-linejoin="round"/><path d="M200 66v156" stroke="#1a1a1a" stroke-width="8"/><path d="M88 134q44-4 84 10M88 164q44-4 84 10M228 92q40-14 84-12M228 176q40-14 84-12" fill="none" stroke="#b5ae9b" stroke-width="9" stroke-linecap="round"/><path d="M224 136q44-16 90-14" fill="none" stroke="#e6ff3d" stroke-width="30"/><path d="M88 98q34-4 58 4M228 136q40-14 84-12" fill="none" stroke="#1a1a1a" stroke-width="11" stroke-linecap="round"/></g></svg>
+      <div class="label"><b>Baratin</b><span class="d">Invente la définition qui piégera les autres</span><span class="n" role="img" aria-label="3 à 8 joueurs, environ 15 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>3-8 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>15 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="12" class="game" style="--bg:#5B2BE0;--lip:#36129C;--fg:#fff" href="quidenous.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(90 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#7c5cff"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(200 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff5d8f"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(310 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="crown"><path d="M-22 0 L-22 -26 L-10 -12 L0 -32 L10 -12 L22 -26 L22 0Z" fill="#ffb703" stroke="#fff3c4" stroke-width="2"/></g><text class="qm" x="200" y="60" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">Qui ?</text></svg>
+      <div class="label"><b>Qui de nous ?</b><span class="d">Votez pour celui à qui ça ressemble le plus</span><span class="n" role="img" aria-label="2 à 12 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
+    </a>
+    <a data-min="1" data-max="99" class="game" style="--bg:#1554C0;--lip:#0B3480;--fg:#fff" href="pref.html">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <rect x="190" y="120" width="20" height="150" rx="6" fill="#ffd23f"/>
         <path d="M130 282 Q200 262 270 282 L280 298 L120 298Z" fill="#0b1b3f"/>
@@ -134,28 +209,54 @@
             <text x="330" y="224" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">B</text></g>
         </g>
       </svg>
-      <div class="label"><b>Tu préfères ?</b><span class="d">Deux choix, une seule réponse</span><span class="n" role="img" aria-label="1 joueur et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
+      <div class="label"><b>Tu préfères ?</b><span class="d">Deux choix, une seule réponse</span><span class="n" role="img" aria-label="1 joueur et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#3A2C22;--lip:#17100C;--fg:#fff" href="intrus.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(80 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(160 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="odd"><g transform="translate(240 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff4d6d"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g></g><g transform="translate(320 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="lens"><circle r="34" fill="rgba(255,255,255,.18)" stroke="#ffe08a" stroke-width="7"/><path d="M24 24 L52 52" stroke="#ffe08a" stroke-width="9" stroke-linecap="round"/></g></svg>
-      <div class="label"><b>L’Intrus</b><span class="d">Un joueur n’a pas le même mot : démasque-le</span><span class="n" role="img" aria-label="3 à 12 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>3-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
+    <a data-min="2" data-max="5" class="game new" style="--bg:#12142a;--lip:#000;--fg:#fff" href="silence.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="200" cy="124" r="64" fill="#12142a" stroke="#e9ecff" stroke-width="7"/><text x="200" y="146" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="62" fill="#e9ecff">42</text><g class="tw"><circle cx="78" cy="66" r="24" fill="#5ee0ff"/><circle cx="324" cy="64" r="24" fill="#ff8fd2"/></g><g class="tw t2"><circle cx="74" cy="184" r="24" fill="#ffd166"/><circle cx="326" cy="186" r="24" fill="#8cf59b"/></g></svg>
+      <div class="label"><b>Silence radio</b><span class="d">Posez vos nombres dans l’ordre, sans un mot</span><span class="n" role="img" aria-label="2 à 5 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-5 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#C4142A;--lip:#7D0716;--fg:#fff" href="motinterdit.html">
+  </div>
+  </section>
+  <section class="shelf" aria-labelledby="mots">
+  <h2 id="mots">Mots et chrono</h2>
+  <div class="games">
+    <a data-min="2" data-max="12" class="game" style="--bg:#FFC400;--lip:#B88700;--fg:#1A1023" href="bombe.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(75 6) scale(1.3)"><g class="shake">
+      <path d="M100 42Q116 20 140 32" stroke="#8a5a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g class="spark"><path d="M142 14V3M165 32h12M158 17l9-9M126 17l-9-9M158 50l9 9" stroke="#e5280e" stroke-width="6" stroke-linecap="round"/><circle cx="142" cy="33" r="10" fill="#ff5a36"/><circle cx="142" cy="33" r="4" fill="#fff"/></g>
+      <rect x="82" y="42" width="28" height="20" rx="5" fill="#5b5168" stroke="#1a1023" stroke-width="5"/>
+      <circle cx="95" cy="118" r="63" fill="#2a1a3b" stroke="#1a1023" stroke-width="6"/>
+      <path d="M50 104Q54 78 76 68" stroke="#6d5a86" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g class="f1"><ellipse cx="74" cy="112" rx="15" ry="18" fill="#fff"/><ellipse cx="114" cy="112" rx="15" ry="18" fill="#fff"/><circle cx="79" cy="116" r="7" fill="#1a1023"/><circle cx="110" cy="116" r="7" fill="#1a1023"/>
+        <path d="M57 88l27 9M131 88l-27 9" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/><path d="M78 149q16-11 32 0" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+    </g></g></svg>
+      <div class="label"><b>La Bombe</b><span class="d">Une réponse avant que ça explose</span><span class="n" role="img" aria-label="2 à 12 joueurs, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>5 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="99" class="game" style="--bg:#C4142A;--lip:#7D0716;--fg:#fff" href="motinterdit.html">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="card"><rect x="110" y="40" width="180" height="200" rx="18" fill="#fff"/><text x="200" y="90" text-anchor="middle" font-size="30" font-weight="800" fill="#222" font-family="Rubik,sans-serif">PIZZA</text><g fill="#c0392b" font-family="Rubik,sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="200" y="130">fromage</text><text x="200" y="160">tomate</text><text x="200" y="190">four</text><text x="200" y="220">Italie</text></g></g><g class="ban"><circle cx="290" cy="70" r="46" fill="rgba(255,255,255,.12)" stroke="#ff3b3b" stroke-width="12"/><path d="M257 103 L323 37" stroke="#ff3b3b" stroke-width="12" stroke-linecap="round"/></g></svg>
-      <div class="label"><b>Mot interdit</b><span class="d">Fais deviner sans les mots interdits</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>5 min</span></div>
+      <div class="label"><b>Mot interdit</b><span class="d">Fais deviner sans les mots interdits</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>5 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#5B2BE0;--lip:#36129C;--fg:#fff" href="quidenous.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(90 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#7c5cff"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(200 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#ff5d8f"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(310 150)"><path d="M-34 90 Q-34 52 0 52 Q34 52 34 90Z" fill="#3cb6f0"/><circle r="30" cy="20" fill="#f6c6a0"/><circle cx="-10" cy="16" r="3.5" fill="#2b1b12"/><circle cx="10" cy="16" r="3.5" fill="#2b1b12"/><path d="M-9 30 Q0 38 9 30" stroke="#b5483a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="crown"><path d="M-22 0 L-22 -26 L-10 -12 L0 -32 L10 -12 L22 -26 L22 0Z" fill="#ffb703" stroke="#fff3c4" stroke-width="2"/></g><text class="qm" x="200" y="60" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">Qui ?</text></svg>
-      <div class="label"><b>Qui de nous ?</b><span class="d">Votez pour celui à qui ça ressemble le plus</span><span class="n" role="img" aria-label="2 à 12 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-12 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
+    <a data-min="2" data-max="99" class="game" style="--bg:#C2166E;--lip:#7D0843;--fg:#fff" href="personnagemystere.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="bob"><path d="M124 270 Q130 204 200 198 Q270 204 276 270Z" fill="#4f46e5"/><rect x="186" y="170" width="28" height="36" rx="8" fill="#e2a47c"/><ellipse cx="200" cy="120" rx="52" ry="58" fill="#f6c6a0"/><path d="M148 100 Q150 56 200 52 Q250 56 252 100 Q230 74 200 76 Q170 74 148 100Z" fill="#3a2a1f"/><g class="phone"><rect x="166" y="64" width="68" height="48" rx="8" fill="#111" stroke="#ffe08a" stroke-width="3"/><text x="200" y="100" text-anchor="middle" font-size="32" font-weight="900" fill="#ffe08a" font-family="Rubik,sans-serif">?</text></g><circle cx="180" cy="134" r="4" fill="#2b1b12"/><circle cx="220" cy="134" r="4" fill="#2b1b12"/><path d="M182 160 Q200 172 218 160" stroke="#b5483a" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>
+      <div class="label"><b>Personnage mystère</b><span class="d">Téléphone sur le front, devine qui tu es</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>5 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#6A2FE8;--lip:#3D1299;--fg:#fff" href="quiz.html">
+    <a data-min="2" data-max="99" class="game" style="--bg:#0A7056;--lip:#064534;--fg:#fff" href="10secondes.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect x="184" y="28" width="32" height="18" rx="5" fill="#d9c27a"/><circle cx="200" cy="142" r="92" fill="#f4f1ff" stroke="#2dd4a7" stroke-width="12"/><g stroke="#333" stroke-width="5" stroke-linecap="round"><path d="M200 66V80M200 204V218M124 142H138M262 142H276"/></g><path class="arc" d="M200 142 L200 142" /><g class="hand"><path d="M200 142 L200 82" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></g><circle cx="200" cy="142" r="9" fill="#333"/><text x="200" y="196" text-anchor="middle" font-size="24" font-weight="900" fill="#333" font-family="Rubik,sans-serif">10 s</text></svg>
+      <div class="label"><b>10 secondes chrono</b><span class="d">Cite un maximum d’éléments, vite</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 2 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>2 min</i></span></div>
+    </a>
+  </div>
+  </section>
+  <section class="shelf" aria-labelledby="culture">
+  <h2 id="culture">Culture et jugeote</h2>
+  <div class="games">
+    <a data-min="1" data-max="8" class="game" style="--bg:#6A2FE8;--lip:#3D1299;--fg:#fff" href="quiz.html">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <rect class="gd-b" style="animation-delay:0.12s" x="40" y="205" width="24" height="25" rx="6" fill="hsl(136,70%,48%)"/><text x="52" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">1</text><rect class="gd-b" style="animation-delay:0.24s" x="72" y="194" width="24" height="36" rx="6" fill="hsl(122,70%,48%)"/><text x="84" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">2</text><rect class="gd-b" style="animation-delay:0.36s" x="104" y="183" width="24" height="47" rx="6" fill="hsl(108,70%,48%)"/><text x="116" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">3</text><rect class="gd-b" style="animation-delay:0.48s" x="136" y="172" width="24" height="58" rx="6" fill="hsl(94,70%,48%)"/><text x="148" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">4</text><rect class="gd-b" style="animation-delay:0.6s" x="168" y="161" width="24" height="69" rx="6" fill="hsl(80,70%,48%)"/><text x="180" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">5</text><rect class="gd-b" style="animation-delay:0.72s" x="200" y="150" width="24" height="80" rx="6" fill="hsl(66,70%,48%)"/><text x="212" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">6</text><rect class="gd-b" style="animation-delay:0.84s" x="232" y="139" width="24" height="91" rx="6" fill="hsl(52,70%,48%)"/><text x="244" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">7</text><rect class="gd-b" style="animation-delay:0.96s" x="264" y="128" width="24" height="102" rx="6" fill="hsl(38,70%,48%)"/><text x="276" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">8</text><rect class="gd-b" style="animation-delay:1.08s" x="296" y="117" width="24" height="113" rx="6" fill="hsl(24,70%,48%)"/><text x="308" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">9</text><rect class="gd-b" style="animation-delay:1.2s" x="328" y="106" width="24" height="124" rx="6" fill="hsl(10,70%,48%)"/><text x="340" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">10</text>
         <g class="gd-q"><circle cx="200" cy="82" r="48" fill="#ffb703"/><text x="200" y="104" text-anchor="middle" font-size="68" font-weight="900" fill="#2a1a00" font-family="Rubik,sans-serif">?</text></g>
       </svg>
-      <div class="label"><b>Le Grand Défi</b><span class="d">Évalue-toi de 1 à 10, puis réponds</span><span class="n" role="img" aria-label="1 à 8 joueurs, environ 20 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-8 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>20 min</span></div>
+      <div class="label"><b>Le Grand Défi</b><span class="d">Évalue-toi de 1 à 10, puis réponds</span><span class="n" role="img" aria-label="1 à 8 joueurs, environ 20 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-8 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>20 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#127A8C;--lip:#064653;--fg:#fff" href="frise.html">
+    <a data-min="1" data-max="6" class="game" style="--bg:#127A8C;--lip:#064653;--fg:#fff" href="frise.html">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <line x1="40" y1="150" x2="360" y2="150" stroke="#fff4dc" stroke-width="6" stroke-linecap="round"/>
         <g class="n1"><circle cx="80" cy="150" r="38" fill="#ffb703"/><text x="80" y="158" text-anchor="middle" font-size="22" font-weight="900" fill="#222" font-family="Rubik,sans-serif">476</text></g>
@@ -164,46 +265,9 @@
         <g class="n4"><circle cx="335" cy="150" r="38" fill="#ffd166"/><text x="335" y="158" text-anchor="middle" font-size="22" font-weight="900" fill="#222" font-family="Rubik,sans-serif">1969</text></g>
 
       </svg>
-      <div class="label"><b>La Frise express</b><span class="d">Place chaque événement dans le temps</span><span class="n" role="img" aria-label="1 à 6 joueurs, environ 15 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>15 min</span></div>
+      <div class="label"><b>La Frise express</b><span class="d">Place chaque événement dans le temps</span><span class="n" role="img" aria-label="1 à 6 joueurs, environ 15 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>15 min</i></span></div>
     </a>
-    <a class="game" style="--bg:#C9331A;--lip:#83190A;--fg:#fff" href="alouche.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(44 30) scale(1.2)">
-      <defs><clipPath id="in"><path d="M42 44h176v84q0 34-34 34H76q-34 0-34-34z"/></clipPath></defs>
-      <path d="M40 62H20q-10 0-10 11v10q0 10 10 10h20M220 62h20q10 0 10 11v10q0 10-10 10h-20" fill="none" stroke="#3a1b10" stroke-width="10"/>
-      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="#fff"/>
-      <g clip-path="url(#in)"><g class="soup"><path d="M-60 10q20-14 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H-60z" fill="#f5a623"/><circle cx="82" cy="34" r="8" fill="#c9331a"/><circle cx="176" cy="52" r="10" fill="#1f6b52"/><circle cx="130" cy="76" r="7" fill="#c9331a"/><circle cx="92" cy="96" r="9" fill="#1f6b52"/><circle cx="172" cy="106" r="7" fill="#c9331a"/></g></g>
-      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="none" stroke="#3a1b10" stroke-width="8"/><rect x="28" y="32" width="204" height="20" rx="10" fill="#f5a623" stroke="#3a1b10" stroke-width="7"/>
-      <circle cx="106" cy="104" r="8" fill="#3a1b10"/><circle cx="154" cy="104" r="8" fill="#3a1b10"/><path d="M114 124q16 12 32 0" fill="none" stroke="#3a1b10" stroke-width="7" stroke-linecap="round"/>
-    </g></svg>
-      <div class="label"><b>À la louche</b><span class="d">Estime au plus juste, le plus proche gagne</span><span class="n" role="img" aria-label="2 à 6 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
-    </a>
-    <a class="game" style="--bg:#C2166E;--lip:#7D0843;--fg:#fff" href="personnagemystere.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="bob"><path d="M124 270 Q130 204 200 198 Q270 204 276 270Z" fill="#4f46e5"/><rect x="186" y="170" width="28" height="36" rx="8" fill="#e2a47c"/><ellipse cx="200" cy="120" rx="52" ry="58" fill="#f6c6a0"/><path d="M148 100 Q150 56 200 52 Q250 56 252 100 Q230 74 200 76 Q170 74 148 100Z" fill="#3a2a1f"/><g class="phone"><rect x="166" y="64" width="68" height="48" rx="8" fill="#111" stroke="#ffe08a" stroke-width="3"/><text x="200" y="100" text-anchor="middle" font-size="32" font-weight="900" fill="#ffe08a" font-family="Rubik,sans-serif">?</text></g><circle cx="180" cy="134" r="4" fill="#2b1b12"/><circle cx="220" cy="134" r="4" fill="#2b1b12"/><path d="M182 160 Q200 172 218 160" stroke="#b5483a" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>
-      <div class="label"><b>Personnage mystère</b><span class="d">Téléphone sur le front, devine qui tu es</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 5 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>5 min</span></div>
-    </a>
-    <a class="game" style="--bg:#0A7056;--lip:#064534;--fg:#fff" href="10secondes.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect x="184" y="28" width="32" height="18" rx="5" fill="#d9c27a"/><circle cx="200" cy="142" r="92" fill="#f4f1ff" stroke="#2dd4a7" stroke-width="12"/><g stroke="#333" stroke-width="5" stroke-linecap="round"><path d="M200 66V80M200 204V218M124 142H138M262 142H276"/></g><path class="arc" d="M200 142 L200 142" /><g class="hand"><path d="M200 142 L200 82" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></g><circle cx="200" cy="142" r="9" fill="#333"/><text x="200" y="196" text-anchor="middle" font-size="24" font-weight="900" fill="#333" font-family="Rubik,sans-serif">10 s</text></svg>
-      <div class="label"><b>10 secondes chrono</b><span class="d">Cite un maximum d’éléments, vite</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 2 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>2 min</span></div>
-    </a>
-    <a class="game" style="--bg:#101B4D;--lip:#050B29;--fg:#fff" href="plusoumoins.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(60 90)"><rect width="110" height="130" rx="16" fill="#2f6fe0"/><text x="55" y="78" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" font-family="Rubik,sans-serif">68</text></g><g class="cardb"><g transform="translate(230 90)"><rect width="110" height="130" rx="16" fill="#e0527a"/><text class="qq" x="55" y="80" text-anchor="middle" font-size="52" font-weight="900" fill="#fff" font-family="Rubik,sans-serif">?</text></g></g><g class="up"><path d="M200 70 L225 40 L175 40Z" fill="#4ade80" transform="translate(0 -4)"/></g><g class="dn"><path d="M200 240 L225 270 L175 270Z" fill="#fb7185"/></g></svg>
-      <div class="label"><b>Plus ou moins ?</b><span class="d">Plus grand ou plus petit ? Enchaîne</span><span class="n" role="img" aria-label="1 joueur et plus, environ 3 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>3 min</span></div>
-    </a>
-    <a class="game" style="--bg:#22327A;--lip:#0F1A4C;--fg:#fff" href="lelien.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g stroke="#ffe08a" stroke-width="4" opacity=".6"><path d="M200 140L90 70M200 140L310 70M200 140L90 210M200 140L310 210"/></g><circle cx="200" cy="140" r="38" fill="#ffb703"/><text x="200" y="152" text-anchor="middle" font-size="34" font-weight="900" fill="#222" font-family="Rubik,sans-serif">?</text><circle class="n1" cx="90" cy="70" r="30" fill="#7c5cff"/><circle class="n2" cx="310" cy="70" r="30" fill="#ff5d8f"/><circle class="n3" cx="310" cy="210" r="30" fill="#3cb6f0"/><circle class="n4" cx="90" cy="210" r="30" fill="#2dd4a7"/><g fill="#fff" font-family="Rubik,sans-serif" font-size="26" font-weight="800" text-anchor="middle"><text x="90" y="79">1</text><text x="310" y="79">2</text><text x="310" y="219">3</text><text x="90" y="219">4</text></g></svg>
-      <div class="label"><b>Le lien</b><span class="d">Le point commun entre quatre indices</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
-    </a>
-    <a class="game" style="--bg:#12805A;--lip:#064D34;--fg:#fff" href="dansordre.html">
-      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-        <g class="or-a"><rect x="70" y="60" width="200" height="34" rx="12" fill="#2dd4a7"/><text x="90" y="83" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Mont Blanc</text></g>
-        <g class="or-b"><rect x="70" y="106" width="200" height="34" rx="12" fill="#ffd166"/><text x="90" y="129" font-size="17" font-weight="800" fill="#2a1a00" font-family="Rubik,sans-serif">Everest</text></g>
-        <rect x="70" y="152" width="200" height="34" rx="12" fill="#8ff0b6"/><text x="90" y="175" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Puy de Dôme</text>
-        <rect x="70" y="198" width="200" height="34" rx="12" fill="#a7f3d0"/><text x="90" y="221" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Ventoux</text>
-        <g fill="#fff" font-size="30" font-weight="900" font-family="Rubik,sans-serif"><text class="up" x="300" y="108">▲</text><text class="dn" x="300" y="156">▼</text></g>
-      </svg>
-      <div class="label"><b>Dans l’ordre</b><span class="d">Remets cinq éléments dans le bon ordre</span><span class="n" role="img" aria-label="1 à 6 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
-    </a>
-    <a class="game" style="--bg:#FF6FA8;--lip:#C23B74;--fg:#3B0A22" href="cheveux.html">
+    <a data-min="1" data-max="99" class="game" style="--bg:#FF6FA8;--lip:#C23B74;--fg:#3B0A22" href="cheveux.html">
       <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <g transform="translate(95 4) scale(.99)">
           <g id="hb" class="hg"></g>
@@ -218,28 +282,89 @@
           <g id="hf" class="hg"></g>
         </g>
       </svg>
-      <div class="label"><b>Haircut</b><span class="d">Qui se cache derrière la coupe ?</span><span class="n" role="img" aria-label="1 joueur et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>10 min</span></div>
+      <div class="label"><b>Haircut</b><span class="d">Qui se cache derrière la coupe ?</span><span class="n" role="img" aria-label="1 joueur et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="99" class="game" style="--bg:#22327A;--lip:#0F1A4C;--fg:#fff" href="lelien.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g stroke="#ffe08a" stroke-width="4" opacity=".6"><path d="M200 140L90 70M200 140L310 70M200 140L90 210M200 140L310 210"/></g><circle cx="200" cy="140" r="38" fill="#ffb703"/><text x="200" y="152" text-anchor="middle" font-size="34" font-weight="900" fill="#222" font-family="Rubik,sans-serif">?</text><circle class="n1" cx="90" cy="70" r="30" fill="#7c5cff"/><circle class="n2" cx="310" cy="70" r="30" fill="#ff5d8f"/><circle class="n3" cx="310" cy="210" r="30" fill="#3cb6f0"/><circle class="n4" cx="90" cy="210" r="30" fill="#2dd4a7"/><g fill="#fff" font-family="Rubik,sans-serif" font-size="26" font-weight="800" text-anchor="middle"><text x="90" y="79">1</text><text x="310" y="79">2</text><text x="310" y="219">3</text><text x="90" y="219">4</text></g></svg>
+      <div class="label"><b>Le lien</b><span class="d">Le point commun entre quatre indices</span><span class="n" role="img" aria-label="2 joueurs et plus, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
+    </a>
+    <a data-min="2" data-max="6" class="game" style="--bg:#C9331A;--lip:#83190A;--fg:#fff" href="alouche.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(44 30) scale(1.2)">
+      <defs><clipPath id="in"><path d="M42 44h176v84q0 34-34 34H76q-34 0-34-34z"/></clipPath></defs>
+      <path d="M40 62H20q-10 0-10 11v10q0 10 10 10h20M220 62h20q10 0 10 11v10q0 10-10 10h-20" fill="none" stroke="#3a1b10" stroke-width="10"/>
+      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="#fff"/>
+      <g clip-path="url(#in)"><g class="soup"><path d="M-60 10q20-14 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H-60z" fill="#f5a623"/><circle cx="82" cy="34" r="8" fill="#c9331a"/><circle cx="176" cy="52" r="10" fill="#1f6b52"/><circle cx="130" cy="76" r="7" fill="#c9331a"/><circle cx="92" cy="96" r="9" fill="#1f6b52"/><circle cx="172" cy="106" r="7" fill="#c9331a"/></g></g>
+      <path d="M40 42h180v86q0 38-38 38H78q-38 0-38-38z" fill="none" stroke="#3a1b10" stroke-width="8"/><rect x="28" y="32" width="204" height="20" rx="10" fill="#f5a623" stroke="#3a1b10" stroke-width="7"/>
+      <circle cx="106" cy="104" r="8" fill="#3a1b10"/><circle cx="154" cy="104" r="8" fill="#3a1b10"/><path d="M114 124q16 12 32 0" fill="none" stroke="#3a1b10" stroke-width="7" stroke-linecap="round"/>
+    </g></svg>
+      <div class="label"><b>À la louche</b><span class="d">Estime au plus juste, le plus proche gagne</span><span class="n" role="img" aria-label="2 à 6 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>2-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
+    </a>
+    <a data-min="1" data-max="99" class="game" style="--bg:#101B4D;--lip:#050B29;--fg:#fff" href="plusoumoins.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(60 90)"><rect width="110" height="130" rx="16" fill="#2f6fe0"/><text x="55" y="78" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" font-family="Rubik,sans-serif">68</text></g><g class="cardb"><g transform="translate(230 90)"><rect width="110" height="130" rx="16" fill="#e0527a"/><text class="qq" x="55" y="80" text-anchor="middle" font-size="52" font-weight="900" fill="#fff" font-family="Rubik,sans-serif">?</text></g></g><g class="up"><path d="M200 70 L225 40 L175 40Z" fill="#4ade80" transform="translate(0 -4)"/></g><g class="dn"><path d="M200 240 L225 270 L175 270Z" fill="#fb7185"/></g></svg>
+      <div class="label"><b>Plus ou moins ?</b><span class="d">Plus grand ou plus petit ? Enchaîne</span><span class="n" role="img" aria-label="1 joueur et plus, environ 3 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>3 min</i></span></div>
+    </a>
+    <a data-min="1" data-max="6" class="game" style="--bg:#12805A;--lip:#064D34;--fg:#fff" href="dansordre.html">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g class="or-a"><rect x="70" y="60" width="200" height="34" rx="12" fill="#2dd4a7"/><text x="90" y="83" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Mont Blanc</text></g>
+        <g class="or-b"><rect x="70" y="106" width="200" height="34" rx="12" fill="#ffd166"/><text x="90" y="129" font-size="17" font-weight="800" fill="#2a1a00" font-family="Rubik,sans-serif">Everest</text></g>
+        <rect x="70" y="152" width="200" height="34" rx="12" fill="#8ff0b6"/><text x="90" y="175" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Puy de Dôme</text>
+        <rect x="70" y="198" width="200" height="34" rx="12" fill="#a7f3d0"/><text x="90" y="221" font-size="17" font-weight="800" fill="#06241a" font-family="Rubik,sans-serif">Ventoux</text>
+        <g fill="#fff" font-size="30" font-weight="900" font-family="Rubik,sans-serif"><text class="up" x="300" y="108">▲</text><text class="dn" x="300" y="156">▼</text></g>
+      </svg>
+      <div class="label"><b>Dans l’ordre</b><span class="d">Remets cinq éléments dans le bon ordre</span><span class="n" role="img" aria-label="1 à 6 joueurs, environ 10 minutes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>1-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
     </a>
   </div>
+  </section>
 </main>
-
 <script>
-/* Jeu du jour : la grande tuile change à minuit, dans l'ordre de la liste */
-const box=document.getElementById("games"),tiles=[...box.children],now=new Date();
-const hero=tiles[Math.floor((now-now.getTimezoneOffset()*6e4)/864e5)%tiles.length];
-hero.classList.add("hero");box.prepend(hero);
-
+const $=id=>document.getElementById(id),tiles=[...document.querySelectorAll("a.game")],shelves=[...document.querySelectorAll(".shelf")];
+const home=new Map(tiles.map(t=>[t,t.parentNode])),now=new Date(),day=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
+const slug=t=>t.getAttribute("href").replace(".html","");
 /* Seules les tuiles à l'écran sont animées : moins de calculs et de batterie */
 const hair=document.querySelector('[href="cheveux.html"]');
-let hairOn=true;
+let hairOn=true,shown=tiles;
 if("IntersectionObserver" in window){
   const io=new IntersectionObserver(l=>l.forEach(e=>{e.target.classList.toggle("off",!e.isIntersecting);if(e.target===hair)hairOn=e.isIntersecting}));
   tiles.forEach(t=>io.observe(t));
 }
-
+/* Nombre de joueurs : 6 veut dire « 6 et plus ». Le choix est gardé le temps de la visite. */
+const fits=(t,n)=>!n||(n===6?+t.dataset.max>=6:+t.dataset.min<=n&&+t.dataset.max>=n);
+function filter(n){
+  try{sessionStorage.setItem("ng.nb",n||"")}catch(e){/* ignoré */}
+  $("count").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n||"")));
+  /* chaque tuile retrouve sa place d'origine avant de choisir la grande tuile */
+  tiles.forEach(t=>home.get(t).appendChild(t));
+  shown=tiles.filter(t=>fits(t,n));
+  tiles.forEach(t=>t.classList.toggle("hide",!shown.includes(t)));
+  /* Jeu du jour : la grande tuile change à minuit */
+  const hero=shown[day%shown.length];hero.className=hero.className.replace(/ (w3|h)\b/g,"");
+  $("hero").replaceChildren(hero);$("hero").dataset.t=n?"Idée du jour":"Jeu du jour";
+  shelves.forEach(s=>{
+    const l=[...s.querySelectorAll("a.game")].filter(t=>shown.includes(t)),r=l.length%3;
+    s.classList.toggle("hide",!l.length);
+    /* pas de trou : selon le reste, une rangée de deux moitiés, ou une tuile seule en pleine largeur */
+    l.forEach((t,i)=>{
+      const e=l.length,half=(r===2&&i<2)||(r===1&&e>1&&i<4);
+      t.classList.toggle("h",half);t.classList.toggle("w3",e===1);
+    });
+  });
+}
+$("count").onclick=e=>{const b=e.target.closest("button");if(b){filter(+b.dataset.n||0);scrollTo({top:0})}};
+let nb=0;try{nb=+sessionStorage.getItem("ng.nb")||0}catch(e){/* ignoré */}
+filter(nb);
+/* Rejouer : les quatre derniers jeux enregistrés dans les statistiques */
+try{
+  const seen=[...new Set((JSON.parse(localStorage.getItem("ng.log"))||[]).slice().sort((a,b)=>b.t-a.t).map(e=>e.g))].map(g=>tiles.find(t=>slug(t)===g)).filter(Boolean).slice(0,4);
+  if(seen.length){
+    $("recent").innerHTML="<span>Rejouer</span>"+seen.map(t=>`<a href="${t.getAttribute("href")}" style="${t.getAttribute("style")}">${t.querySelector("b").textContent}</a>`).join("");
+    $("recent").classList.remove("hide");
+  }
+}catch(e){/* statistiques illisibles : pas de raccourcis */}
+/* Au hasard : parmi les jeux affichés */
+$("dice").onclick=()=>{const t=shown[Math.floor(Math.random()*shown.length)];t.scrollIntoView({block:"center"});t.click()};
 /* Ouverture d'un jeu : sa couleur envahit l'écran */
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
-box.addEventListener("click",e=>{
+document.querySelector("main").addEventListener("click",e=>{
   const a=e.target.closest("a.game");
   if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||calm.matches||!a.animate)return;
   e.preventDefault();

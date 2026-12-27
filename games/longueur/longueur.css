@@ -1,0 +1,42 @@
+/* Même longueur d'onde : radio des années 70 */
+:root{--bg:#f47b20;--ink:#2b1408;--display:Righteous,sans-serif;--paper:#fff4dc;--paper-ink:#2b1408;--paper-lip:#2b1408;
+  --btn:#2b1408;--btn-ink:#fff4dc;--btn-lip:#8a4410;--alt:#ffc857;--alt-ink:#2b1408;--alt-lip:#a97500;--chip:#f6dfae;--hot:#2ec4b6;--hot-ink:#0b2b28}
+/* arcs concentriques de papier peint */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 100% 100%,#f47b20 0 46px,#ffc857 46px 74px,#fff4dc 74px 88px,#c8501a 88px 116px,#f47b20 116px 190px);opacity:.5}
+header>div,header small{background:#fff4dc;padding:7px 12px;border-radius:12px}
+header>div{flex:0 1 auto;margin-right:auto;font-size:clamp(.95rem,4.3vw,1.25rem)}
+header:has(small:not(:empty))>div{font-size:clamp(.85rem,3.9vw,1.25rem);padding:7px 10px}
+header small:has(.c0){background:none;padding:0}
+header small b{display:inline-block;min-width:38px;padding:8px 6px;border-radius:12px;border:2px solid #2b1408;background:#ffb066;text-align:center;font-size:1.05rem}
+header small .c1{background:#5fdccf;margin-left:5px}
+header small:empty{display:none}
+.back,.ng-fab{background:#2b1408;color:#fff4dc}
+.card{border:4px solid #2b1408}
+.teams{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.teams .alt,.teams .note{grid-column:1/-1}
+.rw.t0{background:#ffb066}.rw.t1{background:#8be6dc}
+.tm{padding:10px 14px;border-radius:16px;background:#ffd9b0;font-weight:600}.tm.t1{background:#b9ece7}
+.tm b{display:block;font-family:var(--display);font-weight:400;font-size:1.1rem}
+.teams .alt{min-height:44px;padding:4px;font-size:1rem}.teams .note{text-align:center}
+/* au tour de l'équipe Turquoise, le papier peint change de couleur */
+body[data-side="1"]::before{background:repeating-radial-gradient(circle at 100% 100%,#2ec4b6 0 46px,#a8ece4 46px 74px,#fff4dc 74px 88px,#158a80 88px 116px,#2ec4b6 116px 190px);opacity:1}
+.who{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:fit-content;margin:4px auto 12px;padding:6px 16px 6px 8px;border-radius:99px;background:#fff4dc;font-size:1.08rem;font-weight:600;min-height:52px}
+.who .ng-av{width:38px;height:38px}
+.radio{padding:16px 14px 14px;border-radius:30px;position:relative;box-shadow:0 8px 0 #2b1408,inset 0 0 0 6px #e9b86b}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:12px;font:400 clamp(1.1rem,5.6vw,1.5rem)/1.12 var(--display);min-height:2.5em;align-items:end;padding:6px 8px 8px}
+.ends span:first-child{text-align:left}.ends span:last-child{text-align:right}
+#dial{display:block;width:100%;max-height:46vh;touch-action:none;cursor:grab;border-radius:20px}
+#dial text{font:400 15px Righteous,sans-serif;fill:#2b1408}
+#dial:not(.open) #needle{cursor:grabbing}
+.tgt{transform-box:view-box;transform-origin:160px 168px;animation:fan .5s cubic-bezier(.3,1.2,.5,1)}
+@keyframes fan{from{transform:scale(0)}}
+.tell{font:400 1.2rem/1.2 var(--display);margin-top:12px;min-height:2.4em;display:grid;place-items:center;text-wrap:balance}
+#play .note{background:rgba(255,244,220,.94);border-radius:18px;padding:12px 16px;opacity:1;font-weight:500}
+#play .note:empty{display:none}
+.tot{font-weight:700;font-size:1.2rem}.tot b{font:400 5rem/1 var(--display);color:#c23b00}
+@media (max-height:700px) and (orientation:portrait){.ends{min-height:2.2em;padding-top:0}.who{margin:0 auto 8px;min-height:44px}#dial{max-height:33vh}.tell{margin-top:6px;font-size:1.05rem}#play .note{padding:8px 12px;font-size:.95rem}.tot b{font-size:3.4rem}}
+@media (orientation:landscape) and (max-height:520px){
+  #play:not(.hide){display:grid;grid-template-columns:1.25fr 1fr;column-gap:18px;align-items:center}
+  .radio{grid-row:1/span 3;margin:0;padding:8px 14px}#dial{max-height:44vh}.ends{min-height:0;font-size:1.05rem}.tell{min-height:0;margin-top:4px;font-size:1.05rem}
+  #play .actions{grid-auto-flow:row;grid-template-columns:1fr}
+}

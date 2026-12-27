@@ -38,6 +38,8 @@ $schemas = @{
   'values'= @{ list='themes';    required=@('key','title','question','unit') }
   'estimate'= @{ list='items';   required=@('id','question','unit') }
   'order'   = @{ list='items';   required=@('id','title','order') }
+  'scale'   = @{ list='items';   required=@('id','left','right') }
+  'lexicon' = @{ list='items';   required=@('id','word','grammar','definition') }
   'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
@@ -181,6 +183,11 @@ foreach($file in $files){
     elseif($type -eq 'estimate' -and (IsText $it.question)){ $key = Norm $it.question }
     elseif($type -eq 'order' -and (IsText $it.title)){ $key = (Norm $it.title)+'|'+(Norm $it.order) }
     elseif($type -eq 'timeline' -and (IsText $it.text)){ $key = Norm $it.text }
+    elseif($type -eq 'lexicon' -and (IsText $it.word)){ $key = Norm $it.word }
+    elseif($type -eq 'scale' -and (IsText $it.left) -and (IsText $it.right)){
+      $key = (@((Norm $it.left),(Norm $it.right)) | Sort-Object) -join '|'
+      if((Norm $it.left) -eq (Norm $it.right)){ Err $f "$where les deux extrêmes sont identiques" }
+    }
     if($key){
       if($texts.ContainsKey($key)){ $m = "$where doublon de contenu avec $($texts[$key])"; if($Strict){ Err $f $m } else { Warn $f $m } }
       else { $texts[$key] = $id }

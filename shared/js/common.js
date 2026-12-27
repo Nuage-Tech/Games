@@ -54,7 +54,8 @@
    * Saisie des joueurs (formulaire + pastilles cliquables pour retirer un joueur).
    * Attend dans la page : un formulaire #f, un champ #name, un conteneur #chips et un bouton #start.
    * options : players (tableau modifié sur place), min (joueurs requis pour activer #start),
-   *           max (12 par défaut), onAdd(nom) appelé après chaque ajout.
+   *           max (12 par défaut), onAdd(nom) appelé après chaque ajout,
+   *           duo : jeu à deux ; la paire est mémorisée à part, sans toucher au dernier groupe.
    * Les joueurs sont enregistrés sur l'appareil : le dernier groupe est repris d'office, quel que soit le jeu,
    * et les autres joueurs connus sont proposés sous le formulaire.
    */
@@ -100,8 +101,8 @@
       const s = e.target.closest('[data-i]'), i = s ? s.dataset.i : undefined;
       if (i !== undefined) { o.players.splice(+i, 1); chips(); }
     };
-    $('start').addEventListener('click', function () { NG.setGroup(o.players); });
-    NG.group().slice(0, max).forEach(add);
+    $('start').addEventListener('click', function () { if (o.duo) NG.store.set('duo', o.players.slice()); else NG.setGroup(o.players); });
+    (o.duo && NG.store.get('duo', []).length ? NG.store.get('duo', []) : NG.group()).slice(0, max).forEach(add);
     chips();
   };
   /* ------------------------------------------------------------------ */
@@ -416,6 +417,18 @@
       show(k === 1 ? to : from + (to - from) * (1 - Math.pow(1 - k, 3)));
       if (k < 1) requestAnimationFrame(step);
     })(t0);
+  };
+  /**
+   * Bouton « quitter » des jeux où le téléphone est posé à plat : un premier toucher demande confirmation,
+   * un second dans les deux secondes appelle fn(). Un doigt posé par mégarde n'arrête donc pas la partie.
+   */
+  NG.quit = function (btn, fn) {
+    let t = 0;
+    const label = btn.getAttribute('aria-label'), off = function () { clearTimeout(t); t = 0; btn.classList.remove('sure'); btn.setAttribute('aria-label', label); };
+    btn.onclick = function () {
+      if (t) { off(); fn(); return; }
+      btn.classList.add('sure'); btn.setAttribute('aria-label', 'Toucher encore pour quitter'); t = setTimeout(off, 2000);
+    };
   };
   let lock = null, wantLock = false;
   function takeLock() {

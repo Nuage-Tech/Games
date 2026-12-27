@@ -26,7 +26,15 @@ const GAMES={
   motinterdit:{name:"Mot interdit",icon:"🚫",cols:[["Mots par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Mots devinés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0],["Victoires en équipe",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"]]},
   personnagemystere:{name:"Personnage mystère",icon:"🎭",cols:[["Trouvés par tour",per("mots","m"),N1],["Record en un tour",m=>m["^record"]||0,N0],["Personnages trouvés",m=>m.mots||0,N0],["Tours",m=>m.m||0,N0]]},
   cheveux:{name:"Haircut",icon:"💇",cols:[["Réussite",rate,P100],["Trouvés",m=>m.ok||0,N0],["Ratés",m=>m.ko||0,N0]]},
-  pref:{name:"Tu préfères ?",icon:"⚖️",cols:[["Choix faits",m=>m.m||0,N0]]}
+  pref:{name:"Tu préfères ?",icon:"⚖️",cols:[["Choix faits",m=>m.m||0,N0]]},
+  duel:{name:"Duel éclair",icon:"🤺",cols:[wins,["Épreuves gagnées",m=>m.epreuves||0,N0]]},
+  bonbon:{name:"Le Bonbon piégé",icon:"🍬",cols:[wins,["Manches gagnées",m=>m.pts||0,N0],["Bonbons croqués",m=>m.bonbons||0,N0],["Pièges mordus",m=>m.pieges||0,N0]]},
+  doigts:{name:"Doigts emmêlés",icon:"🖐️",cols:[wins,["Manches gagnées",m=>m.pts||0,N0],["Record en duel",m=>m["^tenu"]||0,v=>v?nb(v,1)+" s":"–"],["Record ensemble",m=>m["^duo"]||0,v=>v?nb(v,1)+" s":"–"]]},
+  gobenuages:{name:"Gobe-nuages",icon:"☁️",cols:[wins,["Nuages gobés",m=>m.gobes||0,N0],["Coups joués",m=>m.coups||0,N0]]},
+  brasdefer:{name:"Bras de fer",icon:"💪",cols:[wins,["Tours gagnés",m=>m.tours||0,N0],["Énergie dépensée",m=>m.energie||0,v=>nb(v)+" kg"]]},
+  longueur:{name:"Même longueur d'onde",icon:"📻",cols:[["Points par indice",per("capte","indices"),N1],["Indices donnés",m=>m.indices||0,N0],["En plein dans la cible",m=>m.pile||0,N0],["Victoires en équipe",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"]]},
+  baratin:{name:"Baratin",icon:"📖",cols:[wins,["Points",m=>m.pts||0,N0],["Vraies définitions trouvées",per("trouve","votes"),P100],["Joueurs piégés",m=>m.pieges||0,N0]]},
+  silence:{name:"Silence radio",icon:"🤫",cols:[["Parties réussies",m=>m.gagne||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Meilleur niveau",m=>m["^niveau"]||0,N0],["Trop pressé",per("presse","poses"),P100]]}
 };
 
 let LOG=[],tab="players",who=null,game=null,edit=null;  /* edit : {n, mode:"rename"|"delete"} ou {mode:"wipe"} */
@@ -150,7 +158,7 @@ function rename(from,to){
   if(!to||/^joueur \d+$/i.test(to))return "Ce nom ne peut pas être utilisé.";
   if(!same(from,to)&&names().some(n=>same(n,to)))return `${to} existe déjà.`;
   NG.store.set("players",NG.store.get("players",[]).map(p=>p.n===from?Object.assign({},p,{n:to}):p));
-  NG.store.set("group",NG.group().map(n=>n===from?to:n));
+  NG.store.set("group",NG.group().map(n=>n===from?to:n));NG.store.set("duo",NG.store.get("duo",[]).map(n=>n===from?to:n));
   if(NG.store.get("who","")===from)NG.store.set("who",to);
   NG.store.set("log",NG.store.get("log",[]).map(e=>{if(e.p[from]&&from!==to){e.p[to]=e.p[from];delete e.p[from]}return e}));
   if(who===from)who=to;
@@ -158,7 +166,7 @@ function rename(from,to){
 }
 function remove(n){
   NG.store.set("players",NG.store.get("players",[]).filter(p=>p.n!==n));
-  NG.store.set("group",NG.group().filter(x=>x!==n));
+  NG.store.set("group",NG.group().filter(x=>x!==n));NG.store.set("duo",NG.store.get("duo",[]).filter(x=>x!==n));
   if(NG.store.get("who","")===n)NG.store.set("who","");
   NG.store.set("log",NG.store.get("log",[]).filter(e=>{const had=e.p[n];delete e.p[n];return !had||Object.keys(e.p).length}));
 }
@@ -210,7 +218,7 @@ $("view").onclick=e=>{
   else if(a==="ask-wipe"){edit={mode:"wipe"};render();document.querySelector('[data-do="wipe"]').focus()}
   else if(a==="cancel"){edit=null;render()}
   else if(a==="delete"){remove(n);edit=null;render();say("Suppression faite : "+n+".")}
-  else if(a==="wipe"){["players","group","log"].forEach(k=>NG.store.set(k,[]));NG.store.set("who","");edit=null;render();say("Tout a été effacé.")}
+  else if(a==="wipe"){["players","group","duo","log"].forEach(k=>NG.store.set(k,[]));NG.store.set("who","");edit=null;render();say("Tout a été effacé.")}
   else if(a==="export")save();
   else if(a==="import")$("file").click();
 };

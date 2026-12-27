@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a3d">
+<title>La Nuit la plus courte</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/nuit/nuit.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>La Nuit la plus courte</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui dort au village ? <small>4 à 10 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div id="mode"></div>
+    <div class="actions"><button id="start" class="big-btn" disabled>Distribuer les rôles</button></div>
+  </section>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">Je suis prêt</button></div>
+  </section>
+  <section id="role" class="card hide">
+    <div class="pname" id="rwho"></div>
+    <div class="fill"><button type="button" class="tarot" id="tarot"><span class="back1"><b>Maintiens le doigt pour voir ta carte</b></span></button></div>
+    <div id="act" class="act hide"></div>
+    <div class="actions"><button id="rok" class="big-btn" disabled>C’est retenu</button></div>
+  </section>
+
+  <section id="dusk" class="card hide">
+    <h2>La nuit va tomber</h2>
+    <div class="moonrise" aria-hidden="true"></div>
+    <p>Posez le téléphone au centre, volume au maximum. Fermez tous les yeux. La voix réveille les rôles un par un.</p>
+    <p class="note" id="cast"></p>
+    <div class="actions"><button id="sleep" class="big-btn">Que la nuit tombe</button></div>
+  </section>
+
+  <section id="night" class="hide">
+    <p class="voice" id="voice" role="status"></p>
+    <div class="fill"><div id="nact" class="act"></div></div>
+    <div class="bar" id="nbar"><i></i></div>
+    <div class="actions"><button type="button" class="quit2" id="nstop">Arrêter la nuit</button></div>
+  </section>
+
+  <section id="day" class="card hide">
+    <h2>Le jour se lève</h2>
+    <p id="dhow"></p>
+    <div class="fill"><div class="clock" id="clock"></div></div>
+    <div class="cast" id="dcast"></div>
+    <div class="actions"><button id="tovote" class="big-btn">Passer au vote</button></div>
+  </section>
+
+  <section id="vote" class="card hide">
+    <h2 id="vq"></h2>
+    <div class="folk" id="folk"></div>
+    <div class="actions"><button id="vok" class="big-btn" disabled>Voter</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <p class="why" id="why"></p>
+    <div id="rank" class="rows"></div>
+    <div class="tale" id="tale"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/nuit/nuit.js"></script>
+</body>
+</html>

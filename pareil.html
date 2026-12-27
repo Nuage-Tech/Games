@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff6f91">
+<title>Pareil !</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/pareil/pareil.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Pareil !</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui se ressemble ? <small>3 à 8 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Sortir les chaussettes</button></div>
+  </section>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">Je suis prêt</button></div>
+  </section>
+  <section id="theme" class="card hide">
+    <p class="kick">Écrivez tous la même chose !</p>
+    <div class="fill"><h2 class="topic" id="tt"></h2></div>
+    <p class="note">À deux pile : 3 points chacun. À trois ou plus : 1 point chacun. Tout seul : rien.</p>
+    <div class="actions duo"><button id="tok" class="big-btn">On écrit</button><button class="alt" id="tother">Un autre thème</button></div>
+  </section>
+
+  <section id="write" class="card hide">
+    <h2 class="topic sm" id="wt"></h2>
+    <label class="lead" for="ans" id="wl"></label>
+    <input type="text" id="ans" maxlength="28" autocomplete="off" enterkeyhint="done">
+    <p class="err" id="werr" role="alert"></p>
+    <div class="actions"><button id="wok" class="big-btn">Dans le panier</button></div>
+  </section>
+
+  <section id="line" class="hide">
+    <h2 class="topic sm" id="lt"></h2>
+    <p class="note" id="lhow">Une faute ou un pluriel ? Touche deux réponses pour les réunir. Touche une paire pour la défaire.</p>
+    <div class="ropes" id="ropes"></div>
+    <div class="actions"><button id="lok" class="big-btn"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle">Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/pareil/pareil.js"></script>
+</body>
+</html>

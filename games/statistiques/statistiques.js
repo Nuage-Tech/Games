@@ -34,7 +34,14 @@ const GAMES={
   brasdefer:{name:"Bras de fer",icon:"💪",cols:[wins,["Tours gagnés",m=>m.tours||0,N0],["Énergie dépensée",m=>m.energie||0,v=>nb(v)+" kg"]]},
   longueur:{name:"Même longueur d'onde",icon:"📻",cols:[["Points par indice",per("capte","indices"),N1],["Indices donnés",m=>m.indices||0,N0],["En plein dans la cible",m=>m.pile||0,N0],["Victoires en équipe",m=>m.v||0,(v,m)=>m.d?`${nb(v)} sur ${nb(m.d)}`:"–"]]},
   baratin:{name:"Baratin",icon:"📖",cols:[wins,["Points",m=>m.pts||0,N0],["Vraies définitions trouvées",per("trouve","votes"),P100],["Joueurs piégés",m=>m.pieges||0,N0]]},
-  silence:{name:"Silence radio",icon:"🤫",cols:[["Parties réussies",m=>m.gagne||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Meilleur niveau",m=>m["^niveau"]||0,N0],["Trop pressé",per("presse","poses"),P100]]}
+  silence:{name:"Silence radio",icon:"🤫",cols:[["Parties réussies",m=>m.gagne||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Meilleur niveau",m=>m["^niveau"]||0,N0],["Trop pressé",per("presse","poses"),P100]]},
+  palet:{name:"Palet givré",icon:"🏒",cols:[wins,["Buts marqués",m=>m.pts||0,N0],["Buts encaissés",m=>m.encaisse||0,N0]]},
+  orage:{name:"Jusqu'à l'orage",icon:"⛈️",cols:[wins,["Meilleure manche",m=>m["^manche"]||0,N0],["Manches foudroyées",per("foudre","m"),P100],["Arcs-en-ciel",m=>m.arc||0,N0]]},
+  galopade:{name:"La Grande Galopade",icon:"🏇",cols:[wins,["Points",m=>m.pts||0,N0],["Paris exacts",per("gagnes","paris"),P100],["Vainqueurs trouvés",m=>m.flair||0,N0]]},
+  menteurs:{name:"Les Dés menteurs",icon:"🎲",cols:[wins,["Accusations justes",per("juste","accuse"),P100],["Mensonges démasqués",m=>m.juste||0,N0],["Pris à mentir",m=>m.pris||0,N0]]},
+  nuit:{name:"La Nuit la plus courte",icon:"🌙",cols:[wins,["Fois loup",m=>m.loup||0,N0],["Victoires en loup",per("vloup","loup"),P100],["Votes contre un loup",per("juste","votes"),P100]]},
+  telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
+  pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}
 };
 
 let LOG=[],tab="players",who=null,game=null,edit=null;  /* edit : {n, mode:"rename"|"delete"} ou {mode:"wipe"} */

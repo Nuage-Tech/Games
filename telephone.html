@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd84d">
+<title>Téléphone dessiné</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/telephone/telephone.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Téléphone dessiné</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui sait dessiner ? <small>4 à 8 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Décrocher</button></div>
+  </section>
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">Je suis prêt</button></div>
+  </section>
+  <section id="phrase" class="card hide">
+    <h2 id="phq"></h2>
+    <div class="fill"><p class="quote" id="phtext"></p></div>
+    <div class="actions duo"><button id="phok" class="big-btn">Je dessine !</button><button class="alt" id="phother">Une autre</button></div>
+  </section>
+
+  <section id="draw" class="card hide">
+    <p class="quote sm" id="dtext"></p>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="paper"><canvas id="pad" width="720" height="720" aria-label="Feuille de dessin"></canvas></div>
+    <div class="tools"><div class="inks" id="inks" role="radiogroup" aria-label="Couleur"></div><button type="button" class="alt" id="thick"><i></i></button><button type="button" class="alt" id="undo" aria-label="Annuler le dernier trait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12h-4"/></svg></button><button type="button" class="alt" id="wipe" aria-label="Tout effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+    <div class="actions"><button id="dok" class="big-btn">C’est fini</button></div>
+  </section>
+
+  <section id="guess" class="card hide">
+    <label class="lead" for="gtext" id="glabel"></label>
+    <div class="paper" id="gpaper"><canvas id="gpad" width="720" height="720"></canvas></div>
+    <textarea id="gtext" maxlength="70" rows="2" autocomplete="off" enterkeyhint="done"></textarea>
+    <p class="err" id="gerr" role="alert"></p>
+    <div class="actions"><button id="gok" class="big-btn">Raccrocher</button></div>
+  </section>
+
+  <section id="reveal" class="hide">
+    <h2 id="rvt">On déroule la chaîne</h2>
+    <div class="chain" id="chain"></div>
+    <div class="actions" id="rvacts"><button id="unroll" class="big-btn">Dérouler</button></div>
+    <div class="actions duo hide" id="rvend"><button id="rvnext" class="big-btn"></button><button class="alt" id="keep">Garder l’image</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle">Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/telephone/telephone.js"></script>
+</body>
+</html>

@@ -17,6 +17,13 @@ SIL Open Font License 1.1 :
 - alfa-slab-one.woff2 : Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
 - righteous.woff2 : Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Righteous"
 - abril-fatface.woff2 : Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names "Abril" and "Abril Fatface"
+- racing-sans-one.woff2 : Copyright (c) 2012, Pablo Impallari, Rodrigo Fuenzalida
+- bowlby-one.woff2 : Copyright (c) 2011, vernon adams
+- chango.woff2 : Copyright (c) 2011, Fontstage
+- caveat-brush.woff2 : Copyright 2015 Google Inc.
+- shrikhand.woff2 : Copyright (c) 2015, Jonny Pinhorn
+- pirata-one.woff2 : Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi
+- berkshire-swash.woff2 : Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI)
 
 Apache License 2.0 (texte complet dans special-elite-LICENSE.txt) :
 - special-elite.woff2 : Special Elite, Astigmatic (Brian J. Bonislawsky)

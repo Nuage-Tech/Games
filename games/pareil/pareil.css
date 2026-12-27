@@ -1,0 +1,29 @@
+/* Pareil ! : la corde à linge, chaque réponse est une chaussette */
+:root{--bg:#ff6f91;--ink:#3b0a2a;--display:"Shrikhand",serif;--paper:#fffaf2;--paper-ink:#3b0a2a;--paper-lip:#c03a63;
+  --btn:#3b0a2a;--btn-ink:#fff;--btn-lip:#1a0212;--alt:#ffe066;--alt-ink:#3b0a2a;--alt-lip:#c79a00;--chip:rgba(59,10,42,.1);--hot:#ffe066;--hot-ink:#3b0a2a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(255,255,255,.13) 22px 44px),linear-gradient(#ff6f91,#ff9a76)}
+h2{font-size:1.9rem}
+.kick,.lead{display:block;font-weight:700}
+.topic{font-size:clamp(2.1rem,10.5vw,3.3rem);line-height:1.1}
+.topic.sm{font-size:clamp(1.4rem,6.6vw,1.9rem);margin-bottom:10px}
+#write .topic{margin-bottom:18px}
+#ans{flex:none;margin-top:10px;font-size:1.35rem;text-align:center;min-height:64px}
+.err{color:#b00d26;font-weight:700;min-height:1.5em;margin-top:6px}
+#lhow{font-weight:600;opacity:1}
+.ropes{display:flex;flex-wrap:wrap;gap:22px 10px;justify-content:center;padding:18px 0 10px}
+.gp{position:relative;display:flex;gap:2px;margin:0;padding:0 6px;min-height:0;background:none;color:inherit;box-shadow:none;border-radius:16px;border-top:5px solid #3b0a2a;flex-direction:column;align-items:center}
+.gp:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.gp .sk{display:flex;justify-content:center;flex-wrap:wrap;max-width:310px}
+.sock{position:relative;width:76px;height:100px;margin-top:-6px;transform-origin:50% 0;animation:sway 2.6s ease-in-out infinite alternate}
+.sock:nth-child(even){animation-delay:-1.3s}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.sock svg{width:100%;height:100%}
+.sock .ng-av{position:absolute;left:7px;top:32px;width:32px;height:32px}
+.gp .w{max-width:210px;padding:3px 10px;border-radius:10px;background:#fffaf2;font:700 1rem/1.25 Rubik,sans-serif;overflow-wrap:anywhere}
+.gp .w s{text-decoration:none;opacity:.7;font-weight:500;display:block;font-size:.9rem}
+.gp.sel .w{background:#ffe066;box-shadow:0 0 0 3px #3b0a2a}
+.gp .pt{position:absolute;right:-4px;top:-18px;min-width:40px;height:34px;padding:0 8px;border-radius:17px;background:#3b0a2a;color:#ffe066;font:400 1.15rem/34px var(--display);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.gp.alone .sock{opacity:.5}
+#line .actions{background:linear-gradient(transparent,#ff8f7e 18px)}
+@media (max-height:700px) and (orientation:portrait){.sock{width:52px;height:68px}.sock .ng-av{width:24px;height:24px;top:21px}.ropes{gap:18px 8px;padding-top:16px}}
+@media (orientation:landscape) and (max-height:520px){.topic{font-size:2rem}.sock{width:48px;height:62px}.sock .ng-av{width:22px;height:22px;top:19px}#ans{min-height:52px;margin-top:4px}#write .topic{margin-bottom:6px}#line .topic{margin-bottom:2px}}

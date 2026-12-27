@@ -1,0 +1,74 @@
+/* La Grande Galopade : hippodrome de village, affiche de kermesse */
+:root{--bg:#2f9e44;--ink:#fff;--display:"Chango",sans-serif;--paper:#fff6df;--paper-ink:#3a1c0c;--paper-lip:#a65a1c;
+  --btn:#ff5a1f;--btn-ink:#2b1206;--btn-lip:#a83206;--alt:#3a1c0c;--alt-ink:#fff6df;--alt-lip:#170a03;--chip:rgba(58,28,12,.11);--hot:#ffc93c;--hot-ink:#3a1c0c}
+/* fanions et bandes de gazon tondu */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#2f9e44 0 48px,#38ad4e 48px 96px)}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:26px;z-index:-1;background:conic-gradient(from 150deg at 50% 100%,#ff5a1f 0 60deg,transparent 0) 0 0/52px 26px,conic-gradient(from 150deg at 50% 100%,#ffc93c 0 60deg,transparent 0) 26px 0/52px 26px;transform:scaleY(-1)}
+header{padding-top:18px;min-height:80px}
+.back,.ng-fab{background:rgba(20,60,28,.6)}
+h2{font-size:1.45rem;line-height:1.2}
+.zoo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.an{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 6px;width:100%;min-height:0;margin:0;padding:8px 10px;border-radius:18px;background:var(--chip);color:inherit;box-shadow:none;font:500 .92rem/1.25 Rubik,sans-serif;text-align:left}
+.an svg{width:54px;height:46px}
+.an b{font:400 .92rem/1.1 var(--display)}
+.an .form{color:#a83206;letter-spacing:1px;font-size:.95rem;white-space:nowrap}
+.an p{grid-column:1/-1;margin-top:4px}
+button.an{border:3px solid transparent}
+button.an:active:not(:disabled){transform:scale(.97);box-shadow:none}
+button.an[aria-pressed=true]{background:var(--hot);border-color:#3a1c0c}
+.step{font-weight:700;margin-bottom:6px}
+.step .ng-av{width:34px;height:34px;margin-right:6px}
+.tricks{display:grid;gap:8px;margin-bottom:14px}
+.tk1{display:flex;align-items:center;gap:12px;min-height:58px;margin:0;padding:7px 12px;border:3px solid transparent;border-radius:16px;background:#fff;color:inherit;box-shadow:0 0 0 2px rgba(58,28,12,.2);font:500 .96rem/1.25 Rubik,sans-serif;text-align:left}
+.tk1:active:not(:disabled){transform:scale(.98);box-shadow:none}
+.tk1 b{display:block;font-size:1.05rem}
+.tk1 svg{flex:none;width:42px;height:42px}
+.tk1[aria-pressed=true]{background:var(--hot);border-color:#3a1c0c}
+/* La course */
+.mic{min-height:3.4em;display:grid;place-items:center;padding:8px 16px;margin-bottom:10px;border-radius:18px;background:#3a1c0c;color:#fff6df;font-weight:700;font-size:1.1rem;line-height:1.3;text-wrap:balance}
+.track{flex:1;display:flex;flex-direction:column;margin:0 -16px;min-height:360px;max-height:640px;border-top:8px solid #fff;border-bottom:8px solid #fff;background:#c98647;position:relative;overflow:hidden}
+.track::after{content:"";position:absolute;right:34px;top:0;bottom:0;width:20px;background:conic-gradient(#fff 25%,#3a1c0c 0 50%,#fff 0 75%,#3a1c0c 0) 0 0/20px 20px}
+.lane{position:relative;flex:1;min-height:56px;border-bottom:3px dashed rgba(255,246,223,.6)}
+.lane:last-child{border:0}
+.lane:nth-child(even){background:rgba(58,28,12,.07)}
+.lane .lb{position:absolute;left:10px;top:3px;font-weight:800;font-size:.86rem;color:#3a1c0c;z-index:1}
+.run{position:absolute;left:0;bottom:2px;width:84px;height:100%;max-height:72px;z-index:2;will-change:transform}
+.run>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bub{position:absolute;left:64%;top:-6px;padding:2px 8px;border-radius:12px;background:#fff;color:#3a1c0c;font-weight:800;font-size:.9rem;white-space:nowrap;opacity:0;transition:opacity .15s}
+.run[data-s=nap] .bub,.run[data-s=trip] .bub,.run[data-s=back] .bub,.run[data-s=rush] .bub{opacity:1}
+/* près de l'arrivée, la bulle passe derrière l'animal pour rester dans l'écran */
+.run.far .bub{left:auto;right:70%}
+.body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .18s}
+.run[data-s=back] .body{transform:scaleX(-1)}
+.run[data-s=trip] .body{transform:rotate(74deg) translateY(-6px)}
+.run[data-s=nap] .body{transform:scaleY(.72)}
+.run[data-s=rush] .body{transform:skewX(-14deg)}
+.run.go[data-s=run] .body,.run.go[data-s=rush] .body,.run.go[data-s=back] .hop{animation:none}
+.go .hop{animation:hop .34s ease-in-out infinite alternate}
+.go[data-s=rush] .hop{animation-duration:.14s}
+.go[data-s=nap] .hop,.go[data-s=trip] .hop{animation:none}
+@keyframes hop{to{transform:translateY(-6px)}}
+.lg{transform-box:fill-box;transform-origin:50% 0}
+.go .lg{animation:leg .2s ease-in-out infinite alternate}
+.go .l2{animation-direction:alternate-reverse}
+.go[data-s=nap] .lg,.go[data-s=trip] .lg{animation:none}
+@keyframes leg{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.rk{position:absolute;right:2px;top:50%;transform:translateY(-50%);z-index:3;min-width:30px;height:30px;border-radius:50%;background:#ffc93c;color:#3a1c0c;font:400 .95rem/30px var(--display);text-align:center;box-shadow:0 0 0 3px #3a1c0c;animation:pop .3s}
+#race .actions{min-height:92px}
+/* Résultats */
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;margin-bottom:14px}
+.podium div{display:grid;justify-items:center;font-weight:700;font-size:.9rem;line-height:1.2}
+.podium svg{width:88px;height:70px}
+.podium i{display:grid;place-items:center;width:100%;border-radius:12px 12px 0 0;background:#ffc93c;font:400 1.5rem/1 var(--display);height:var(--h);margin-top:4px}
+.podium p{grid-column:1/-1}
+.dirty{margin-top:14px;text-align:left;display:grid;gap:4px}
+.dirty p{padding:6px 12px;border-left:5px solid #ff5a1f;font-size:1rem}
+@media (max-height:700px) and (orientation:portrait){header{min-height:66px;padding-top:12px}.an svg{width:50px;height:42px}.an{font-size:.88rem}.track{min-height:300px}.lane{min-height:46px}}
+@media (orientation:landscape) and (max-height:520px){
+  header{min-height:56px;padding-top:8px}.zoo{grid-template-columns:repeat(3,minmax(0,1fr))}.an{padding:4px 8px}.an svg{width:46px;height:38px}
+  .tricks{grid-template-columns:repeat(3,1fr)}
+  .mic{min-height:1.8em;padding:2px 16px;margin-bottom:4px;font-size:1rem}.track{min-height:216px}.lane{min-height:33px}.run{width:60px;max-height:44px}.lane .lb{font-size:.8rem;top:0}.rk{height:26px;min-width:26px;line-height:26px;font-size:.85rem}
+  #race .actions{min-height:0;position:fixed;left:50%;translate:-50%;right:auto;bottom:8px;padding:0}#race .actions button{min-width:200px}
+  .podium svg{width:60px;height:46px}.podium i{height:calc(var(--h)*.5)}
+}
+@media (max-width:379px){.an{padding-left:6px;padding-right:4px}.an svg{width:44px;height:38px}.an b{font-size:.8rem}}

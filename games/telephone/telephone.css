@@ -1,0 +1,43 @@
+/* Téléphone dessiné : cahier d'écolier et crayons de cire */
+:root{--bg:#ffd84d;--ink:#22223b;--display:"Caveat Brush",cursive;--paper:#fff;--paper-ink:#22223b;--paper-lip:#d9a400;
+  --btn:#e4344a;--btn-ink:#fff;--btn-lip:#98132a;--alt:#22223b;--alt-ink:#fff;--alt-lip:#0b0b1c;--chip:rgba(34,34,59,.1);--hot:#8fe3c4;--hot-ink:#22223b}
+/* fil de téléphone en tire-bouchon */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 50%,transparent 15px,#f2b705 16px 21px,transparent 22px) 0 78px/26px 46px repeat-x,linear-gradient(#ffd84d,#ffe48a)}
+h2{font-size:2.3rem;line-height:1}
+header>div{font-size:1.7rem}
+.card{border:3px solid #22223b;border-radius:20px 26px 18px 28px}
+.quote{font:400 clamp(2rem,10vw,3rem)/1.1 var(--display);text-wrap:balance;overflow-wrap:anywhere}
+.quote.sm{font-size:clamp(1.4rem,6.6vw,2rem)}
+.bar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#12805a;transform-origin:0 50%}.bar.hurry i{background:#e4344a}
+.paper{width:min(100%,44vh);aspect-ratio:1;margin:0 auto;border:3px solid #22223b;border-radius:14px;overflow:hidden;background:#fff;flex:none}
+.paper canvas,.chain canvas{display:block;width:100%;height:100%}
+#pad{touch-action:none;cursor:crosshair}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,380px);margin:8px auto 0}
+.inks{grid-column:1/-1;display:flex;gap:2px;justify-content:space-between}
+.inks button{flex:1;max-width:44px;min-width:0;min-height:44px;padding:0;margin:0;border-radius:12px;background:none;box-shadow:none;display:grid;place-items:center}
+.inks button i{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2.5px #22223b}
+#thick i{width:var(--s);height:var(--s);border-radius:50%;background:#fff}
+.inks button[aria-checked=true]{background:#ffd84d}
+.inks button:active{transform:scale(.9);box-shadow:none}
+.tools .alt{width:100%;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border-radius:12px;box-shadow:none;flex:none}
+.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lead{display:block;font-weight:700;margin-bottom:8px}
+#gpaper{width:min(100%,38vh)}
+textarea{width:100%;margin-top:10px;padding:8px 14px;border-radius:14px;border:3px solid #22223b;background:#fff;color:inherit;font:400 1.5rem/1.2 var(--display);resize:none}
+textarea::placeholder{color:inherit;opacity:.5}
+.err{color:#b00d26;font-weight:700;min-height:1.3em}
+.chain{display:grid;gap:14px;justify-items:center;padding:4px 0 10px}
+.lk{width:100%;text-align:left}
+.lk .by{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}.lk .by .ng-av{width:32px;height:32px}
+.lk .bubble{padding:12px 16px;border:3px solid #22223b;border-radius:20px;background:#fff;font:400 1.6rem/1.15 var(--display);overflow-wrap:anywhere}
+.lk .pic{width:min(100%,44vh);aspect-ratio:1;border:3px solid #22223b;border-radius:14px;overflow:hidden;background:#fff}
+.lk.r{text-align:right}.lk.r .by{flex-direction:row-reverse}.lk.r .pic{margin-left:auto}.lk.r .bubble{background:#8fe3c4}
+.lk.src .bubble{background:#22223b;color:#fff;text-align:center}.lk.src .by{justify-content:center}
+#reveal .actions{background:linear-gradient(transparent,#ffe07a 16px)}
+@media (max-height:700px) and (orientation:portrait){.paper{width:min(100%,38vh)}#gpaper{width:min(100%,33vh)}h2{font-size:1.9rem}}
+@media (orientation:landscape) and (max-height:520px){
+  #draw:not(.hide),#guess:not(.hide){display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-content:start;align-items:center}
+  #draw .paper,#guess .paper{grid-row:1/6;width:auto;height:calc(100dvh - 92px)}#draw .paper{grid-column:1}#guess .paper{grid-column:1}
+  #draw>:not(.paper),#guess>:not(.paper){grid-column:2}.tools{margin:0}textarea{margin:0}.quote.sm{font-size:1.4rem}.quote{font-size:2rem}
+}

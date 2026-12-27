@@ -11,10 +11,15 @@ body{height:100dvh;padding-bottom:14px}
 .to-a .ground i{transform:translateX(13vw) rotate(3deg)}.to-b .ground i{transform:translateX(-13vw) rotate(3deg)}
 .bar{width:100%;max-width:var(--w);height:8px;border-radius:4px;overflow:hidden;background:rgba(11,27,63,.5);flex:none}
 .bar i{display:block;height:100%;background:#ffd23f;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s}
-/* thème et joueur, repliés pour laisser la place au duel */
+/* joueur tiré au sort et thème, repliés pour laisser la place au duel */
 #set{position:relative;z-index:20;width:100%;max-width:var(--w);margin-top:10px;text-align:center}
 summary{list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 18px;border-radius:999px;background:#0b1b3f;font-weight:700;cursor:pointer}
 summary::-webkit-details-marker{display:none}
+#sum{display:inline-flex;align-items:center;gap:10px;min-width:0}
+#sum .ng-av{width:36px;height:36px}
+#sum b{font:400 1.45rem/1.1 var(--display);color:#ffd23f;overflow-wrap:anywhere}
+#set .ng-who button[aria-pressed=true]{background:#ffd23f!important}
+#sum small{font-size:.9rem;font-weight:500;opacity:.85}
 summary::after{content:"";width:9px;height:9px;border:solid #ffd23f;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
 [open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .panel{position:absolute;left:0;right:0;top:54px;background:#fff;color:#0b1b3f;border-radius:26px;padding:16px;box-shadow:0 8px 0 rgba(11,27,63,.5);animation:enter .2s ease-out;max-height:70vh;overflow:auto}
@@ -56,6 +61,7 @@ footer .big-btn:disabled{opacity:1;background:#0b1b3f;color:#9fb3dd;box-shadow:n
 @media (orientation:landscape) and (max-height:520px){
   .stage{--top:8px;--drop:58px}
   #set{position:absolute;top:2px;left:50%;width:min(420px,56vw);margin:0 0 0 max(-210px,-28vw)}
+  #sum b{font-size:1.15rem}#sum small{display:none}#sum .ng-av{width:30px;height:30px}
   .panel{top:48px;max-height:80vh}
   .opt{min-height:90px;border-width:4px;font-size:clamp(1.15rem,2.6cqw,1.6rem);height:calc(100cqh - var(--top) - var(--drop) - 60px)}
   .beam{left:20%;width:60%}.hang{--c:min(40cqw,380px)}

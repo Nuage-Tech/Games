@@ -4,14 +4,46 @@ const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('ne
 let deck = [], i = 0, locked = false, timer = null, idleTimer = null;
 
 const session = NuageGames.session('pref');
-const who = NuageGames.who([document.querySelector('[data-who]')], {label:'Qui répond ?'});
+const who = NuageGames.who([document.querySelector('[data-who]')], {label:'Qui joue ?', many:true, onChange:() => { changed = true; label() }});
 const shuffle = NuageGames.shuffle;
 function start(){deck = shuffle(Q.filter(q=>q.theme===theme).map(q=>[q.a,q.b])); i = 0; show()}
 
-/* Résumé du thème et du joueur, visible quand le panneau est fermé */
+/* Joueur tiré au sort à chaque question : tout le monde passe une fois, dans un ordre au hasard, avant un nouveau tour.
+   À trois joueurs ou plus, jamais deux questions de suite pour la même personne. */
+let turn = '', bag = [], changed = false, rollTimer = null;
+function draw(){
+  const all = who.names(), last = turn;
+  if(changed){ bag = []; changed = false }
+  if(!bag.length){
+    bag = shuffle(all.slice());
+    if(all.length > 2 && bag[bag.length-1] === last) bag.unshift(bag.pop());
+  }
+  turn = bag.pop() || '';
+  label();
+  if(turn && all.length > 1){ NuageGames.announce(turn + ' répond'); if(!NuageGames.calm()) roll(all) }
+}
+/* Les prénoms défilent un court instant avant de s'arrêter sur le joueur tiré */
+function roll(all){
+  let n = 6;
+  (function step(){
+    if(!n--){ label(); NuageGames.fx($('sum'), [{transform:'scale(1.18)'},{transform:'none'}], 260); return }
+    pill(all[n % all.length]);
+    rollTimer = setTimeout(step, 70);
+  })();
+}
+/* Les joueurs ont changé : nouveau tirage à la fermeture du panneau, sauf si la question a déjà sa réponse */
+$('set').addEventListener('toggle', () => { if(!$('set').open && changed && !locked) draw() });
+
+/* Résumé du joueur et du thème, visible quand le panneau est fermé */
 const THEMES = {normal:'Normal', adultes:'Adultes', enfants:'Enfants'};
-function label(){ $('sum').textContent = THEMES[theme] + (who.name() ? ', ' + who.name() + ' répond' : ', choisir qui répond') }
-$('set').addEventListener('click', () => setTimeout(label));
+function pill(name){ $('sum').innerHTML = NuageGames.avatar(name) + '<b>' + NuageGames.esc(name) + ' répond</b> <small>' + THEMES[theme] + '</small>' }
+function label(){
+  clearTimeout(rollTimer);
+  const n = who.names().length;
+  if(n && changed) $('sum').textContent = n + (n > 1 ? ' joueurs, tirage au sort' : ' joueur');
+  else if(turn) pill(turn);
+  else $('sum').textContent = THEMES[theme] + ', choisir les joueurs';
+}
 document.addEventListener('click', e => { if($('set').open && e.isTrusted && !e.target.closest('#set') && document.contains(e.target)) $('set').open = false });
 
 /* Expression du personnage ; vide = au repos */
@@ -26,7 +58,7 @@ function show(){
   A.firstElementChild.textContent = x;
   B.firstElementChild.textContent = y;
   A.className = B.className = 'opt';
-  main.classList.remove('locked');document.body.classList.remove('to-a','to-b');label();
+  main.classList.remove('locked');document.body.classList.remove('to-a','to-b');draw();
   // la balance revient à l'équilibre puis reprend son balancement
   if(stage.classList.contains('idle')){ /* déjà en idle */ }
   else{
@@ -40,8 +72,10 @@ function show(){
 
 /* ---------- choix ---------- */
 function choose(side){
-  if(locked || !deck.length) return; locked = true;
-  session.add(who.name(), {m:1});
+  if(locked || !deck.length) return;
+  if(changed){ $('set').open = false; return }   /* on attend le tirage avant d'accepter une réponse */
+  locked = true;
+  session.add(turn, {m:1});
   clearTimeout(idleTimer);
   // fige l'angle courant puis fait pencher la balance côté choisi (le côté choisi descend)
   const cur = getComputedStyle(stage).getPropertyValue('--ang').trim() || '0deg';
@@ -66,7 +100,7 @@ document.addEventListener('keydown', e => {
   else if(e.key==='ArrowRight') choose('b');
   else if((e.key==='Enter'||e.key===' ') && locked){ e.preventDefault(); next.click() }
 });
-NuageGames.panel({rules:'Choisis un thème : Normal, Adultes (questions coquines, entre adultes) ou Enfants.\nDeux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
+NuageGames.panel({rules:'Choisis un thème : Normal, Adultes (questions coquines, entre adultes) ou Enfants.\nAjoute les joueurs : à chaque question, la personne qui répond est tirée au sort, et tout le monde passe avant de recommencer.\nDeux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
 /* Chargement des questions depuis data/pref.json puis démarrage */
 NuageGames.loadJSON('data/pref.json').then(d => {
   if(!d || !Array.isArray(d.questions) || !d.questions.length) throw new Error('Fichier de questions vide ou invalide');

@@ -224,7 +224,8 @@ Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suiv
 Tout est dans `localStorage`, sur l'appareil : `ng.players` (joueurs connus), `ng.group` (dernier groupe, repris d'office dans chaque jeu), `ng.who` (dernier joueur choisi dans les jeux sans liste) et `ng.log`
 (une entrée par partie, 3 000 au plus). Rien n'est envoyé sur Internet. Le format est décrit dans `shared/js/common.js`.
 
-- `NuageGames.playerSetup` enregistre les joueurs et propose ceux déjà connus. `NuageGames.who(conteneurs, {label, keep})` affiche un choix de joueur dans les jeux qui n'ont pas de liste.
+- `NuageGames.playerSetup` enregistre les joueurs et propose ceux déjà connus. `NuageGames.who(conteneurs, {label, keep, many, onChange})` affiche un choix de joueur dans les jeux qui n'ont pas de liste ; avec `many`, on choisit plusieurs joueurs (`names()`), repris de `ng.group`.
+- **Tu préfères ?** : la personne qui répond est tirée au sort à chaque question (`draw` dans `pref.js`). Tout le monde passe une fois avant un nouveau tour ; à trois joueurs ou plus, jamais deux fois de suite la même personne.
 - `NuageGames.saveGame(jeu, scores, mesures)` enregistre une partie terminée et désigne les gagnants. `NuageGames.session(jeu)` sert aux jeux qui s'enchaînent en manches : `add(nom, mesures)` puis `end()`.
 - Une mesure est un nombre additionné d'une partie à l'autre ; le préfixe `^` garde le maximum, et `ok@Thème` / `ko@Thème` donnent la réussite par thème.
 - `statistiques.html` (`games/statistiques/`) lit ces données. Pour un nouveau jeu, ajouter une ligne à `GAMES` dans `statistiques.js`. La page permet aussi de renommer ou supprimer un joueur, et d'enregistrer ou de rouvrir une sauvegarde.

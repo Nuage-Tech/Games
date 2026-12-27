@@ -224,45 +224,57 @@
   /**
    * Choix du joueur dans les jeux sans liste de joueurs : pastilles des joueurs connus, et « ＋ » pour en ajouter un.
    * els : conteneurs où l'afficher. o.label : texte devant. o.keep : false pour ne pas reprendre le dernier choix.
-   * Renvoie { name(), clear() } ; name() est vide si personne n'est choisi (la partie compte alors sans joueur).
+   * o.many : plusieurs joueurs à la fois, repris du dernier groupe commun aux jeux. o.onChange() : après chaque choix.
+   * Renvoie { name(), names(), clear() } ; name() est vide si personne n'est choisi (la partie compte alors sans joueur).
    */
   NG.who = function (els, o) {
     o = o || {};
-    let cur = o.keep === false ? '' : NG.store.get('who', ''), adding = null;
+    const known = function (n) { return NG.roster().some(function (p) { return p.n === n; }); };
+    let cur = (o.many ? NG.group() : o.keep === false ? [] : [NG.store.get('who', '')]).filter(known), adding = null;
     playerCss();
-    if (cur && !NG.roster().some(function (p) { return p.n === cur; })) cur = '';
     function draw() {
       const g = NG.group(), r = NG.roster().map(function (p) { return p.n; });
-      /* le dernier groupe d'abord ; huit pastilles au plus */
+      /* le dernier groupe d'abord ; huit pastilles au plus, sauf si davantage de joueurs sont choisis */
       const list = r.filter(function (n) { return g.includes(n); }).concat(r.filter(function (n) { return !g.includes(n); })).slice(0, 8);
-      if (cur && !list.includes(cur)) list[list.length - 1] = cur;
+      cur.forEach(function (n) {
+        if (list.includes(n)) return;
+        const k = list.length < 8 ? -1 : list.map(function (x) { return cur.includes(x); }).lastIndexOf(false);
+        if (k < 0) list.push(n); else list[k] = n;
+      });
       list.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
       els.forEach(function (el) {
         el.className = 'ng-who'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', o.label || 'Qui joue ?');
         el.innerHTML = '<span>' + NG.esc(o.label || 'Qui joue ?') + '</span>' + list.map(function (n) {
-          return '<button type="button" data-n="' + NG.esc(n) + '" aria-pressed="' + (n === cur) + '">' + NG.avatar(n) + NG.esc(n) + '</button>';
+          return '<button type="button" data-n="' + NG.esc(n) + '" aria-pressed="' + cur.includes(n) + '">' + NG.avatar(n) + NG.esc(n) + '</button>';
         }).join('') + (adding === el
           ? '<form><input maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur" autocomplete="off"><button>OK</button></form>'
           : '<button type="button" data-add aria-label="Ajouter un joueur">＋' + (list.length ? '' : ' Ajouter un joueur') + '</button>');
       });
     }
-    function pick(n) { cur = n; if (o.keep !== false) NG.store.set('who', n); draw(); }
+    /* touche un joueur : le choisit, ou le retire s'il l'était déjà */
+    function pick(n) {
+      const on = cur.includes(n);
+      cur = o.many ? (on ? cur.filter(function (x) { return x !== n; }) : cur.concat(n)) : on ? [] : [n];
+      if (o.many) NG.setGroup(cur); else if (o.keep !== false) NG.store.set('who', cur[0] || '');
+      draw(); if (o.onChange) o.onChange();
+    }
     els.forEach(function (el) {
       el.onclick = function (e) {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.add !== undefined) { adding = el; draw(); el.querySelector('input').focus(); }
-        else if (b.dataset.n) { const n = b.dataset.n; pick(n === cur ? '' : n); const f = Array.from(el.querySelectorAll('button')).find(function (x) { return x.dataset.n === n; }); if (f) f.focus(); }
+        else if (b.dataset.n) { const n = b.dataset.n; pick(n); const f = Array.from(el.querySelectorAll('button')).find(function (x) { return x.dataset.n === n; }); if (f) f.focus(); }
       };
       el.onsubmit = function (e) {
         e.preventDefault();
         const v = el.querySelector('input').value.trim(); adding = null;
-        if (anon(v)) draw(); else pick(NG.addPlayer(v));
+        const n = anon(v) ? '' : NG.addPlayer(v);
+        if (!n || cur.includes(n)) draw(); else pick(n);
       };
       /* les raccourcis clavier du jeu ne doivent pas réagir à la saisie */
       el.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Escape' && adding) { adding = null; draw(); } };
     });
     draw();
-    return { name: function () { return cur; }, clear: function () { cur = ''; draw(); } };
+    return { name: function () { return cur[0] || ''; }, names: function () { return cur.slice(); }, clear: function () { cur = []; draw(); } };
   };
 
   /**

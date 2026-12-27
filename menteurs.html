@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a1f14">
+<title>Les Dés menteurs</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/menteurs/menteurs.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Les Dés menteurs</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui ment le mieux ? <small>2 à 6 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Lancer les dés</button></div>
+  </section>
+  <section id="turn" class="hide">
+    <div class="crew" id="crew"></div>
+    <div class="bid" id="last"></div>
+    <div class="card mine">
+      <div class="me" id="me"></div>
+      <div class="tray" id="tray"></div>
+      <button type="button" class="alt" id="hold">Maintiens pour voir tes dés</button>
+    </div>
+    <div class="make" id="make">
+      <div class="qty"><button type="button" class="alt" id="less" aria-label="Un dé de moins">−</button><b id="q"></b><button type="button" class="alt" id="plus" aria-label="Un dé de plus">+</button></div>
+      <div class="faces" id="faces" role="radiogroup" aria-label="Valeur des dés"></div>
+    </div>
+    <div class="actions duo" id="acts"><button id="say" class="big-btn"></button><button class="alt liar" id="liar">Menteur !</button></div>
+  </section>
+
+  <section id="show" class="card hide">
+    <h2 id="shq"></h2>
+    <div class="table" id="table"></div>
+    <p class="count" id="cnt"></p>
+    <p class="verdict" id="ver" role="status"></p>
+    <div class="actions"><button id="snext" class="big-btn"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle">Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/menteurs/menteurs.js"></script>
+</body>
+</html>

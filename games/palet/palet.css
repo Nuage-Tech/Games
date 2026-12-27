@@ -1,0 +1,28 @@
+/* Palet givré : patinoire en plein soleil d'hiver */
+:root{--bg:#0b2a5b;--ink:#fff;--display:"Racing Sans One",sans-serif;--paper:#f2fbff;--paper-ink:#0b2a5b;--paper-lip:#7fb6dc;
+  --btn:#e8364f;--btn-ink:#fff;--btn-lip:#9c1430;--alt:#0b2a5b;--alt-ink:#fff;--alt-lip:#041433;--chip:rgba(10,111,224,.14);--hot:#ffd23f;--hot-ink:#0b2a5b}
+/* gradins, bande rouge et glace */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 60px,rgba(11,42,91,.07) 60px 62px,transparent 62px 97px),linear-gradient(#0b2a5b 0 150px,#fff 150px 158px,#e8364f 158px 172px,#bfe6fa 172px 100%)}
+h2{font-size:2.1rem}
+header>div{font-size:1.6rem}
+.how{display:flex;align-items:center;gap:14px;text-align:left;font-weight:600;margin-top:18px;padding:12px;border-radius:18px;background:#d5effc}
+.how svg{flex:none;width:104px}
+#arena{background:#0b2a5b}
+#ice{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc,.tx{position:absolute;pointer-events:none;text-align:center}
+.sc{font:400 min(34vh,46vw)/1 var(--display);width:100%;height:50%;display:grid;place-items:center;left:0;opacity:.15}
+.c0{bottom:0;color:#e8364f}.c1{top:0;color:#0a6fe0;transform:rotate(180deg)}
+.sc.hit{opacity:.9;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.c1.hit{animation:none}
+.tx{left:0;width:100%;height:50%;display:grid;place-items:center;align-content:center;gap:4px;padding:0 24px;font:400 clamp(1.8rem,9vw,3rem)/1.05 var(--display);color:#0b2a5b;text-wrap:balance}
+.t0{bottom:0}.t1{top:0;transform:rotate(180deg)}
+.tx small{font:700 1.05rem/1.25 Rubik,sans-serif}
+.tx .ng-av{width:64px;height:64px}
+.quit{position:absolute;right:6px;top:calc(50% - 24px);background:#0b2a5b!important;color:#fff!important}
+.quit:not(.sure){opacity:.55}
+@media (max-height:700px) and (orientation:portrait){.how svg{width:84px}}
+@media (orientation:landscape){
+  .sc,.tx{width:50%;height:100%;top:0;bottom:auto}.c0,.t0{left:50%}.c1,.t1{left:0;transform:none}
+  .sc{font-size:min(46vh,30vw)}
+  .quit{right:auto;left:calc(50% - 24px);top:auto;bottom:6px}
+}

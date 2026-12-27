@@ -273,8 +273,28 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **Doigts emmêlés** : deux doigts par joueur, un seul si l'écran en reconnaît moins de quatre (`navigator.maxTouchPoints`). Si le système annule les appuis, la manche recommence sans perdant.
 - **Records** : `ng.doigts.record` (secondes tenues ensemble) et `ng.silence.record` (niveau atteint).
 
-**Accueil** : les tuiles restent écrites à la main dans `index.html`, rangées en quatre étagères. Pour ajouter un jeu, copier une tuile dans son étagère et renseigner `data-min` et `data-max`.
+**Accueil** : les tuiles restent écrites à la main dans `index.html`, rangées en étagères (six depuis les sept jeux ci-dessous). Pour ajouter un jeu, copier une tuile dans son étagère et renseigner `data-min` et `data-max`.
 
 - « Combien êtes-vous ? » filtre les tuiles sur ces deux attributs ; le choix dure le temps de la visite (`ng.nb`, `sessionStorage`).
 - Le jeu du jour change chaque jour. Le filtre est respecté. « Rejouer » reprend les quatre derniers jeux de `ng.log`. Le dé ouvre un jeu au hasard parmi ceux affichés.
 - La classe `new` affiche la pastille « Nouveau » : la retirer quand le jeu ne l'est plus.
+
+## Sept autres jeux (27 décembre 2026)
+
+| Jeu | Page | Joueurs | Données | Univers et police |
+|---|---|---|---|---|
+| Palet givré | `palet.html` | 2 | aucune | patinoire, Racing Sans One |
+| Jusqu'à l'orage | `orage.html` | 2 à 8 | aucune | ciel qui s'assombrit, Bowlby One |
+| La Grande Galopade | `galopade.html` | 2 à 8 | aucune | hippodrome de village, Chango |
+| Téléphone dessiné | `telephone.html` | 4 à 8 | `data/telephone.json` (`words@1`) | cahier et crayons, Caveat Brush |
+| Pareil ! | `pareil.html` | 3 à 8 | `data/pareil.json` (`words@1`) | corde à linge, Shrikhand |
+| Les Dés menteurs | `menteurs.html` | 2 à 6 | aucune | taverne de pirates, Pirata One |
+| La Nuit la plus courte | `nuit.html` | 4 à 10 | aucune | conte en papier découpé, Berkshire Swash |
+
+- **Palet givré** : table de 400 unités de large, physique à pas fixe (au moins 300 pas par seconde), dessin sur `canvas`. En paysage, les axes sont échangés (`axes`) et le joueur 0 est à droite.
+- **Jusqu'à l'orage** : chaque attente passe par une promesse, et `run` change à chaque manche pour abandonner la précédente. Le fond lit `--k`, le risque de doublon calculé sur les cartes restantes.
+- **La Grande Galopade** : `simulate` calcule toute la course avant l'animation. Les caractères des animaux (`A`) ont été équilibrés par simulation : sans carte ciblée, chacun gagne entre 7 et 23 % des courses. À refaire si on change une vitesse.
+- **Téléphone dessiné** : les dessins sont gardés en traits (720 × 720), en mémoire seulement. `souvenir` fabrique l'image de la chaîne sur l'appareil, partagée ou téléchargée ; rien n'est envoyé.
+- **Pareil !** : `key` ignore accents, articles, majuscules et pluriels ; le groupe corrige le reste à la main.
+- **Les Dés menteurs** : un seul téléphone, donc seul le joueur suivant peut crier « menteur ».
+- **La Nuit la plus courte** : `mine` garde les cartes reçues, `now` les cartes après la nuit, les trois dernières places étant au centre. Le mode « Yeux fermés » utilise la synthèse vocale du navigateur (`speechSynthesis`) ; sans voix, le texte s'affiche et la nuit continue. En mode « De main en main », les échanges sont appliqués après le tour de table, et l'Insomniaque est remplacé par un villageois.

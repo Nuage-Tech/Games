@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3d8fe0">
+<title>Jusqu'à l'orage</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/orage/orage.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Jusqu’à l’orage</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui défie la météo ? <small>2 à 8 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Lever les yeux au ciel</button></div>
+  </section>
+  <section id="play" class="hide">
+    <div class="sky-row" id="team"></div>
+    <div class="now"><div id="who"></div><p class="tot" id="tot"></p></div>
+    <div class="fill"><div class="cards" id="cards"></div></div>
+    <p class="say" id="say" role="status"></p>
+    <div class="picks hide" id="picks"></div>
+    <div class="actions duo" id="acts"><button id="more" class="big-btn">Encore !</button><button class="alt" id="stop"></button></div>
+  </section>
+
+  <section id="score" class="card hide">
+    <h2 id="stitle"></h2>
+    <div id="srank" class="rows"></div>
+    <div class="actions"><button id="next" class="big-btn">Manche suivante</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle">Résultat final</h2>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="games/orage/orage.js"></script>
+</body>
+</html>

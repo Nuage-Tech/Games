@@ -36,7 +36,7 @@ const entries=(n,g)=>LOG.filter(e=>(!n||e.p[n])&&(!g||e.g===g));
 const sum=(n,list)=>list.reduce((a,e)=>NG.tally(a,e.p[n]),{});
 const most=list=>{const c={};list.forEach(e=>c[e.g]=(c[e.g]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
 const when=t=>new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-const title=g=>`<span aria-hidden="true">${GAMES[g].icon}</span> ${esc(GAMES[g].name)}`;
+const title=g=>`${NG.icon(GAMES[g].icon)} ${esc(GAMES[g].name)}`;
 const figs=l=>`<dl class="figs">${l.map(([t,v,txt])=>`<div><dt>${esc(t)}</dt><dd${txt?' class="txt"':''}>${esc(v)}</dd></div>`).join("")}</dl>`;
 const picker=(list,cur,label)=>`<div class="pick" role="group" aria-label="${label}">${list.map(([k,t])=>`<button type="button" data-pick="${esc(k)}" aria-pressed="${k===cur}">${t}</button>`).join("")}</div>`;
 const nothing=t=>`<div class="empty"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M52 104a30 30 0 01-3-60 40 40 0 0176-8 32 32 0 0123 68z" fill="#fff" stroke="#2b2bd6" stroke-width="6"/><circle cx="84" cy="66" r="6" fill="#1b1b3a"/><circle cx="118" cy="66" r="6" fill="#1b1b3a"/><path d="M90 84q11-8 22 0" stroke="#1b1b3a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><p>${t}</p><p><a href="index.html">Choisir un jeu</a></p></div>`;
@@ -65,13 +65,27 @@ function duels(n){
   return Object.values(o).sort((a,b)=>b.n-a.n);
 }
 
+/* Trois records en tête : les trois premiers de cette liste qui ont une valeur. À égalité, tous les noms sont cités. */
+function records(list){
+  const per=(g,k)=>n=>sum(n,entries(n,g))[k]||0;
+  const all=[["🏆","Plus de victoires",n=>sum(n,entries(n)).v||0,"victoire"],
+    ["👑","Plus longue série de victoires",n=>streaks(n).best,"victoire",2],
+    ["📈","Meilleure série à Plus ou moins ?",per("plusoumoins","^record"),"point"],
+    ["🚫","Record à Mot interdit",per("motinterdit","^record"),"mot"],
+    ["🎭","Record à Personnage mystère",per("personnagemystere","^record"),"nom"],
+    ["⏱️","Record à 10 secondes chrono",per("10secondes","^record"),"réponse"],
+    ["🎲","Plus de parties jouées",n=>entries(n).length,"partie"]];
+  const top=all.map(([ic,t,f,u,min])=>{const v=list.map(n=>[n,f(n)]),m=Math.max(0,...v.map(x=>x[1]));return m>=(min||1)?{ic,t,m,u,who:v.filter(x=>x[1]===m).map(x=>x[0])}:null}).filter(Boolean).slice(0,3);
+  return top.length?`<h2>Records</h2><div class="trophies">${top.map(r=>`<div class="trophy"><span class="cup">${NG.icon(r.ic)}</span><p>${esc(r.t)}</p>${r.who.length<4?`<div class="faces">${r.who.map(NG.avatar).join("")}</div>`:""}<b>${r.who.length<4?r.who.map(esc).join(", "):r.who.length+" ex æquo"}</b><span>${pl(r.m,r.u)}</span></div>`).join("")}</div>`:"";
+}
+
 const VIEWS={
   players(){
     const list=names();
     if(!list.length)return nothing("Aucun joueur enregistré pour l’instant. Ajoute des prénoms dans un jeu : ils seront proposés dans tous les autres.");
     if(!list.includes(who))who=NG.roster()[0].n;
     const mine=entries(who),all=sum(who,mine);
-    let h=picker(list.map(n=>[n,NG.avatar(n)+esc(n)]),who,"Joueur")+`<h2 class="big">${NG.avatar(who)}${esc(who)}</h2>`;
+    let h=records(list)+picker(list.map(n=>[n,NG.avatar(n)+esc(n)]),who,"Joueur")+`<h2 class="big">${NG.avatar(who)}${esc(who)}</h2>`;
     if(!mine.length)return h+`<p class="mute">Aucune partie enregistrée pour ce joueur.</p>`;
     const s=streaks(who);
     h+=figs([["Parties",nb(mine.length)],["Victoires",nb(all.v||0)],["Taux de victoire",pct(all.v||0,all.d)],["Série en cours",nb(s.run)],["Meilleure série",nb(s.best)],["Jeu le plus joué",GAMES[most(mine)].name,1]]);

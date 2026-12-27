@@ -27,7 +27,15 @@ main{min-height:0}
 .beam{position:absolute;left:24.5%;width:51%;top:var(--top);height:12px;border-radius:6px;background:#ffd23f;border:3px solid #0b1b3f;transform:rotate(var(--ang));z-index:2}
 .pivot{position:absolute;left:50%;top:calc(var(--top) + 6px);width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;z-index:3;background:#ffd23f;border:4px solid #0b1b3f}
 .person{position:absolute;left:50%;top:calc(var(--top) + 2px);height:calc(var(--drop)*2);width:calc(var(--drop)*.8);margin-left:calc(var(--drop)*-.4);z-index:1}
-.wow{display:none}.locked .wow{display:inline}.locked .calm{display:none}
+/* le personnage : surpris, puis en plein effort pendant que la balance penche, puis soulagé */
+.wow,.push,.relief{display:none}
+[data-face] .calm{display:none}
+[data-face=wow] .wow,[data-face=push] .push,[data-face=relief] .relief{display:inline}
+[data-face=push] .eyes{display:inline}[data-face=relief] .eyes{display:none}
+[data-face=push] .person{animation:strain .16s linear infinite}
+[data-face=relief] .person{animation:sigh .5s ease-out}
+@keyframes strain{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@keyframes sigh{40%{transform:translateY(5px) scaleY(.97)}}
 .eyes{transition:transform .25s}.to-a .eyes{transform:translateX(-5px)}.to-b .eyes{transform:translateX(5px)}
 .hang{--c:min(47cqw,380px);position:absolute;top:3px;width:var(--c);margin-left:calc(var(--c)/-2);transform-origin:50% 0;transform:rotate(calc(var(--ang)*-1))}
 .hang.l{left:0}.hang.r{left:100%}

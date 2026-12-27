@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="games/plusoumoins/plusoumoins.css">
 </head>
 <body>
-<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Plus ou moins ?</div><small>Série <b id="s">0</b><br>Record <b id="r">0</b></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Plus ou moins ?</div><small>Record <b id="r">0</b></small></header>
 <main>
   <section id="home">
     <h2>Choisis un thème</h2>
@@ -19,7 +19,7 @@
   </section>
 
   <section id="play" class="hide">
-    <p id="thq"></p>
+    <div class="run"><p id="thq"></p><p id="streak" aria-live="polite"><span id="word">Série</span> <b id="s">0</b></p></div>
     <div class="duel">
       <div class="side a" id="A"><div class="nm" id="an"></div><div class="val" id="av"></div><div class="unit" id="au"></div><i class="bar"></i></div>
       <div class="vs" id="qq"></div>
@@ -40,6 +40,7 @@
 </main>
 
 <script src="shared/js/common.js"></script>
+<script src="shared/js/icons.js"></script>
 <script src="games/plusoumoins/plusoumoins.js"></script>
 </body>
 </html>

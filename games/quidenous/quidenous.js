@@ -22,17 +22,25 @@ function turn(){
 $("btns").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;NuageGames.tap(12);votes[P[+k]]++;vi++;
   $("vote").classList.add("hide");$("urn").classList.remove("hide");
   setTimeout(()=>{$("urn").classList.add("hide");if($("game").classList.contains("hide"))return;if(vi<P.length){$("vote").classList.remove("hide");turn()}else show()},NuageGames.calm()?350:750)};
+const CROWN='<svg class="crown" viewBox="0 0 58 34" aria-hidden="true"><path d="M5 30L3 8l14 10L29 3l12 15L55 8l-2 22z" fill="#ffd23f" stroke="#1e1140" stroke-width="4" stroke-linejoin="round"/></svg>';
 function show(){
   ["result","next"].forEach(x=>$(x).classList.remove("hide"));
   const max=Math.max(...Object.values(votes));
   P.forEach(p=>session.add(p,{m:1,voix:votes[p],elu:votes[p]===max?1:0}));
-  const rk=P.slice().sort((a,b)=>votes[b]-votes[a]),top=rk.filter(p=>votes[p]===max),step=Math.min(170,800/rk.length);
-  $("elu").innerHTML=`<div class="faces">${top.map(NuageGames.avatar).join("")}</div><b>${top.map(NuageGames.esc).join(" et ")}</b><span>${max} voix sur ${P.length}</span>`;
-  $("elu").style.animationDelay=step*(rk.length-1)+"ms";
+  const rk=P.slice().sort((a,b)=>votes[b]-votes[a]),top=rk.filter(p=>votes[p]===max),av=NuageGames.avatar,esc=NuageGames.esc;
+  /* trois marches au plus ; à plus de trois ex æquo, le podium laisse place à une photo de groupe */
+  const crowd=top.length>3,pod=crowd?[]:rk.filter(p=>votes[p]>0).slice(0,3),rest=crowd?rk:rk.filter(p=>!pod.includes(p));
+  const step=Math.min(170,600/(rest.length||1)),at=i=>rest.length*step+(pod.length-1-i)*420,last=crowd?rest.length*step:at(0);
   /* dépouillement du dernier au premier */
-  $("bars").innerHTML=rk.slice().map((p,i)=>`<div class="rw ${votes[p]===max?"top":""}" style="--w:${votes[p]/P.length};--d:${(rk.length-1-i)*step}ms">${NuageGames.avatar(p)}<span class="n">${NuageGames.esc(p)}</span><span class="v">${votes[p]}</span></div>`).join("");
+  $("bars").innerHTML=rest.map((p,i)=>`<div class="rw ${votes[p]===max?"top":""}" style="--w:${votes[p]/P.length};--d:${(rest.length-1-i)*step}ms">${av(p)}<span class="n">${esc(p)}</span><span class="v">${votes[p]}</span></div>`).join("");
+  const place=p=>1+pod.filter(q=>votes[q]>votes[p]).length;   /* à égalité, même marche */
+  const col=(p,i)=>`<div class="pod ${votes[p]===max?"win":""}" style="--d:${at(i)}ms;--h:${[0,82,64,48][place(p)]}px"><div class="top">${votes[p]===max?CROWN:""}${av(p)}<span class="nm">${esc(p)}</span></div><div class="stair">${place(p)}<small>${votes[p]} voix</small></div></div>`;
+  const cols=pod.map(col);
+  $("podium").innerHTML=(cols.length>2?[cols[1],cols[0],cols[2]]:cols).join("");
+  $("elu").innerHTML=crowd?`<div class="faces">${top.map(av).join("")}</div><b>Égalité !</b><span>${max} voix chacun sur ${P.length}</span>`:"";
+  $("elu").style.animationDelay=last+"ms";
   NuageGames.announce(top.join(" et ")+" : "+max+" voix");
-  if(top.length===1)setTimeout(()=>{if(!$("result").classList.contains("hide"))NuageGames.confetti(["#ffd23f","#ff6b5e","#fff6e5"])},step*(rk.length-1)+150);
+  if(!crowd)setTimeout(()=>{if(!$("result").classList.contains("hide"))NuageGames.confetti(["#ffd23f","#ff6b5e","#fff6e5"])},NuageGames.calm()?0:last+600);
 }
 $("next").onclick=next;
 $("end").onclick=()=>{$("game").classList.add("hide");$("setup").classList.remove("hide");$("count").textContent=""};

@@ -10,10 +10,12 @@ $("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(b.dataset.
 const shuffle = a => NuageGames.shuffle(a.slice());
 function start(k){th=k;player=who.name();seq=shuffle(T[k].d);i=0;streak=0;$("s").textContent=0;heat();show("play");render()}
 /* Plus la série est longue, plus la piste chauffe */
-const heat=()=>{document.body.dataset.heat=streak>=10?3:streak>=5?2:streak>=3?1:0};
+const heat=()=>{const h=streak>=10?3:streak>=5?2:streak>=3?1:0;document.body.dataset.heat=h;$("word").textContent=["Série","Ça chauffe","En feu","Brûlant"][h];
+  if(streak)NuageGames.fx($("streak"),[{transform:"scale("+(1.25+h*.15)+")"},{transform:"none"}],320);
+  if([3,5,10].includes(streak))NuageGames.confetti(["#ff8a3d","#ffe14d","#1fd6b5"],10+h*8)};
 function render(){
   const X=T[th],a=seq[i],b=seq[i+1];
-  $("thq").textContent=X.t;
+  {const [e,...n]=X.t.split(" ");$("thq").innerHTML=NuageGames.icon(e)+NuageGames.esc(n.join(" "))}
   $("an").textContent=a[0];$("av").textContent=fmt(a[1]);$("au").textContent=X.u;
   $("bn").textContent=b[0];$("bv").textContent="?";$("bv").className="val q";$("bu").textContent="";
   $("qq").textContent=X.q;$("qq").setAttribute("aria-label",b[0]+" "+X.q+" "+a[0]+" ?");
@@ -45,5 +47,5 @@ $("again").onclick=()=>start(th);$("menu").onclick=()=>{document.body.dataset.he
 NuageGames.panel({rules:'Choisis un thème. Pour chaque duel, devine si le second élément a une valeur plus grande ou plus petite que le premier. Chaque bonne réponse prolonge ta série ; ton record est conservé sur cet appareil.'});
 NuageGames.boot('data/plusoumoins.json', function(d){
   d.themes.forEach(function(th){ T[th.key] = { t: th.title, q: th.question, u: th.unit, f: th.format, d: th.items.map(function(i){ return [i.name, i.value]; }) }; });
-  $("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}"><span aria-hidden="true">${T[k].t.split(" ")[0]}</span>${T[k].t.split(" ").slice(1).join(" ")}</button>`).join("");
+  $("themes").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}"><span aria-hidden="true">${NuageGames.icon(T[k].t.split(" ")[0])}</span>${T[k].t.split(" ").slice(1).join(" ")}</button>`).join("");
 }, 'themes');

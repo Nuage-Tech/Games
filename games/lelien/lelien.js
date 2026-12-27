@@ -17,7 +17,9 @@ function nextClue(){
   const d=D[order[p]];
   if(clue>=4)return;
   const el=$("clues").children[clue];el.firstChild.textContent=d[1][clue];el.classList.add("on");clue++;
-  $("pts").textContent=clue>=4?1:5-clue;$("ptl").textContent=clue>=4?"point":"points";NuageGames.fx($("node"),[{transform:"scale(1.25)"},{transform:"none"}],260);
+  const v=pts(),stars=[...$("node").children];
+  stars.forEach((s,k)=>s.classList.toggle("off",k>=v));$("node").setAttribute("aria-label","Valeur : "+v+" point"+(v>1?"s":""));
+  if(clue>1)NuageGames.fx(stars[v],[{transform:"scale(1.9) rotate(40deg)",background:"#fff"},{transform:"none",background:"#33438a"}],450);
   if(clue>=4)$("next").classList.add("hide");else $("next").classList.remove("hide");
 }
 $("next").onclick=nextClue;

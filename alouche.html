@@ -43,7 +43,7 @@
     <div class="pins" id="pins" aria-hidden="true"></div>
     <div class="slide">
       <button class="alt step" id="minus" aria-label="Diminuer">−</button>
-      <input type="range" id="rng" aria-labelledby="q">
+      <div class="track"><input type="range" id="rng" aria-labelledby="q"><div class="notches" aria-hidden="true"></div></div>
       <button class="alt step" id="plus" aria-label="Augmenter">+</button>
     </div>
     <div class="bounds"><span id="lo"></span><span id="hi"></span></div>
@@ -52,6 +52,7 @@
   </section>
 
   <section id="reveal" class="card hide">
+    <div id="face" aria-hidden="true"></div>
     <p class="note" id="mood"></p>
     <div class="big" id="ans"></div>
     <div class="ruler" id="ruler" aria-hidden="true"></div>

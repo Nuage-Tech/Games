@@ -376,8 +376,8 @@
   };
   /** Petite vibration liée à un geste (Android ; sans effet sur iPhone). */
   NG.tap = function (ms) { if (NG.soundOn() && navigator.vibrate) { try { navigator.vibrate(ms || 8); } catch (e) { /* ignoré */ } } };
-  /** Gerbe de confettis aux couleurs du jeu, retirée toute seule. */
-  NG.confetti = function (colors, n) {
+  /** Gerbe de confettis aux couleurs du jeu, retirée toute seule. draw(couleur) : dessin SVG à la place du rectangle. */
+  NG.confetti = function (colors, n, draw) {
     if (calm.matches) return;
     const box = document.createElement('div'); box.className = 'ng-conf'; box.setAttribute('aria-hidden', 'true');
     box.style.cssText = 'position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden';
@@ -385,6 +385,7 @@
     for (let i = 0; i < (n || 44); i++) {
       const e = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 260;
       e.style.cssText = 'position:absolute;left:50%;top:40%;width:12px;height:18px;border-radius:3px;background:' + colors[i % colors.length];
+      if (draw) { e.style.background = 'none'; e.style.width = e.style.height = 'auto'; e.innerHTML = draw(colors[i % colors.length]); }
       box.appendChild(e);
       const x = Math.cos(a) * d, y = Math.sin(a) * d - 120, t = Math.random() * 900 - 450;
       e.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 1 },

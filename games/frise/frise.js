@@ -551,7 +551,7 @@ drawModes();
 /* Choix des thèmes                                                    */
 /* ------------------------------------------------------------------ */
 function drawThemes(){
-  const b=(k,emoji,name,on)=>`<button type="button" data-k="${k}" aria-pressed="${on}"><span aria-hidden="true">${emoji}</span>${esc(name)}</button>`;
+  const b=(k,emoji,name,on)=>`<button type="button" data-k="${k}" aria-pressed="${on}"><span aria-hidden="true">${NuageGames.icon(emoji)}</span>${esc(name)}</button>`;
   $("themes").innerHTML=b("","🎲","Tout mélanger",!chosen.length)+THEMES.map(t=>b(t.key,t.emoji,t.label,chosen.includes(t.key))).join("");recap();
 }
 $("themes").onclick=e=>{

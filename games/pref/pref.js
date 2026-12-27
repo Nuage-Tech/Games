@@ -14,7 +14,12 @@ function label(){ $('sum').textContent = THEMES[theme] + (who.name() ? ', ' + wh
 $('set').addEventListener('click', () => setTimeout(label));
 document.addEventListener('click', e => { if($('set').open && e.isTrusted && !e.target.closest('#set') && document.contains(e.target)) $('set').open = false });
 
+/* Expression du personnage ; vide = au repos */
+let faces = [];
+function face(f){ if(f) stage.dataset.face = f; else { faces.forEach(clearTimeout); delete stage.dataset.face } }
+
 function show(){
+  face('');
   clearTimeout(timer); clearTimeout(idleTimer);
   if(i >= deck.length){ i = 0; shuffle(deck) }
   const [x,y] = deck[i];
@@ -48,6 +53,7 @@ function choose(side){
   const chosen = side==='a' ? A : B, other = side==='a' ? B : A;
   chosen.classList.add('chosen'); other.classList.add('other');
   main.classList.add('locked');document.body.classList.add('to-'+side);NuageGames.tap(15);
+  face('wow'); faces = [setTimeout(face, 350, 'push'), setTimeout(face, 1200, 'relief')];
   next.disabled = false;
   timer = setTimeout(() => next.click(), 2000);
 }

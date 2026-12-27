@@ -24,8 +24,13 @@ ol li.held{z-index:3;transition:none;box-shadow:0 14px 0 rgba(11,59,42,.25)}
 .mv{display:flex;gap:6px}
 .mv button{min-width:46px;min-height:46px;margin:0;padding:0;font-size:1.1rem;background:rgba(255,255,255,.65);color:#0b3b2a;box-shadow:none!important}
 .mv button:disabled{opacity:.3}
-#good li{animation:block .4s cubic-bezier(.3,1.4,.5,1) backwards;min-height:54px}
-@keyframes block{from{transform:translateY(-60px) rotate(-3deg);opacity:0}}
+/* corrigé : les blocs partent du classement du joueur et rejoignent leur place un par un */
+#good li{min-height:54px;transition:none}
+#good li .vl,#good li .rk{transition:opacity .2s}
+#good li:not(.set) .vl{opacity:0}
+#good li:not(.set) .rk{opacity:.35}
+#from{margin:-4px 0 14px}
+#from:empty{display:none}
 #good .nm{flex:0 1 auto;overflow-wrap:break-word;min-width:min-content}
 .vl{flex:1;font-weight:800;text-align:right;line-height:1.15}
 #rows{margin-top:20px}
@@ -33,7 +38,7 @@ ol li.held{z-index:3;transition:none;box-shadow:0 14px 0 rgba(11,59,42,.25)}
 
 @media (max-height:700px) and (orientation:portrait){.tip{display:none}ol{gap:11px}ol li{min-height:54px}.clock{margin-bottom:14px}#good li{min-height:46px;padding:3px 12px}#good .rk{width:30px;height:30px}#rows{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-top:14px}#rows .rw{padding:5px 10px 5px 5px;gap:6px}}
 @media (orientation:landscape) and (max-height:520px){
-  .tip,.theme{display:none}
+  .tip,.theme,#reveal h2{display:none}#from{margin:0 0 10px}
   .crit{font-size:1.25rem;margin:0 0 4px}
   .clock{height:22px;margin-bottom:10px}.clock span{line-height:16px;font-size:.9rem}
   ol{grid-template-columns:1fr 1fr;gap:10px 12px}

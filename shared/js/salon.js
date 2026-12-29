@@ -10,7 +10,7 @@
    * Adresse du serveur, sans barre finale : https://nuage-games-salons.<compte>.workers.dev
    * Tant qu'elle est vide, le mode « Chacun son téléphone » n'apparaît nulle part.
    */
-  const SERVER = '';
+  const SERVER = 'https://nuage-games-salons.nuage-games.workers.dev';
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   NG.salonURL = local ? NG.store.get('salon.serveur', SERVER) : SERVER;
 

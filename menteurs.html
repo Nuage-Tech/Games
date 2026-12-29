@@ -7,6 +7,7 @@
 <title>Les Dés menteurs</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
 <link rel="stylesheet" href="games/menteurs/menteurs.css">
 </head>
 <body>
@@ -31,6 +32,8 @@
       <div class="qty"><button type="button" class="alt" id="less" aria-label="Un dé de moins">−</button><b id="q"></b><button type="button" class="alt" id="plus" aria-label="Un dé de plus">+</button></div>
       <div class="faces" id="faces" role="radiogroup" aria-label="Valeur des dés"></div>
     </div>
+    <p class="wait hide" id="wait" role="status"></p>
+    <div class="actions hide" id="skipbox"><button type="button" class="alt" id="skip"></button></div>
     <div class="actions duo" id="acts"><button id="say" class="big-btn"></button><button class="alt liar" id="liar">Menteur !</button></div>
   </section>
 
@@ -50,6 +53,7 @@
 </main>
 
 <script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
 <script src="games/menteurs/menteurs.js"></script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+{
+  // Le nom doit être identique à celui du projet dans Cloudflare.
+  "name": "nuage-games-salons",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
+  // Offre gratuite : seuls les Durable Objects avec stockage SQLite sont acceptés.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }]
+}

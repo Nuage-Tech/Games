@@ -117,6 +117,16 @@ Obligatoires : `id`, `left`, `right` (différents). Une même paire ne doit appa
 ```
 Obligatoires : `id`, `word` (unique), `grammar`, `definition`. La définition est affichée au milieu de celles des joueurs : courte, sans point final, avec une majuscule, et sans reprendre le mot. Les définitions sont écrites de mémoire ; aucune source n'est enregistrée.
 
+## `choice@1` : questions à quatre réponses (implémenté : quizeclair, « Le Quiz éclair »)
+
+```json
+{ "schema": "nuage-games/choice@1", "game": "quizeclair",
+  "themes": [ { "key": "geo", "name": "Géographie" } ],
+  "items": [
+  { "id": "quizeclair-001", "theme": "geo", "question": "Quelle est la capitale de l’Australie ?", "answers": ["Canberra", "Sydney", "Melbourne", "Perth"], "source": "https://fr.wikipedia.org/wiki/Canberra" } ] }
+```
+Obligatoires : `id`, `theme` (une `key` de `themes`), `question` (90 caractères au plus), `answers` (quatre réponses différentes, 28 caractères au plus, **la bonne en premier** : le jeu les mélange), `source` (page où la bonne réponse a été vérifiée). Éviter les faits qui changent, comme les records. L'ordre de `themes` donne aussi l'icône (`ICON` dans `quizeclair.js`). Contrôle : `npm test` dans `server/`.
+
 ## Contrôle
 
 ```powershell

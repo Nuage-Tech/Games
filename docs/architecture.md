@@ -296,7 +296,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **La Grande Galopade** : `simulate` calcule toute la course avant l'animation. Les caractères des animaux (`A`) ont été équilibrés par simulation : sans carte ciblée, chacun gagne entre 7 et 23 % des courses. À refaire si on change une vitesse.
 - **Téléphone dessiné** : les dessins sont gardés en traits (720 × 720), en mémoire seulement. `souvenir` fabrique l'image de la chaîne sur l'appareil, partagée ou téléchargée ; rien n'est envoyé.
 - **Pareil !** : `key` ignore accents, articles, majuscules et pluriels ; le groupe corrige le reste à la main.
-- **Les Dés menteurs** : dans les deux modes, seul le joueur suivant peut crier « menteur ».
+- **Les Dés menteurs** : dans les deux modes, seul le joueur suivant peut crier « menteur » ou « pile-poil » (annonce exacte : un dé regagné, sans dépasser le nombre de départ ; sinon un dé perdu). Les règles existent en double, dans `games/menteurs/menteurs.js` (un téléphone) et `server/src/jeux/menteurs.js` (salon) : modifier les deux.
 - **La Nuit la plus courte** : `mine` garde les cartes reçues, `now` les cartes après la nuit, les trois dernières places étant au centre. Le mode « Yeux fermés » utilise la synthèse vocale du navigateur (`speechSynthesis`) ; sans voix, le texte s'affiche et la nuit continue. En mode « De main en main », les échanges sont appliqués après le tour de table, et l'Insomniaque est remplacé par un villageois.
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)

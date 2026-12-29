@@ -35,6 +35,21 @@ test("menteur : comptage avec et sans jokers, et bon perdant", () => {
   }
 });
 
+test("pile-poil : un dé regagné si le compte est exact, un dé perdu sinon", () => {
+  const table = left => { const g = jeu.start(2, O, 0); g.left = left; g.dice = [[1, 4, 5], [4, 6]].map((d, i) => d.slice(0, left[i])); return g; };
+  for (const [q, after] of [[3, 3], [2, 1], [4, 1]]) {
+    const g = table([3, 2]); jeu.act(g, 0, { t: "bid", q, f: 4 });
+    assert.equal(jeu.act(g, 0, { t: "pile" }), false, "pas son tour");
+    assert.equal(jeu.act(g, 1, { t: "pile" }, 0), true);
+    assert.equal(g.rev.exact, q === 3); assert.deepEqual(g.left, [3, after]);
+    assert.equal(jeu.act(g, 0, { t: "next" }, 9000), true); assert.equal(g.turn, 1); assert.equal(g.dice[1].length, after);
+  }
+  const full = table([3, 3]); assert.equal(jeu.act(full, 0, { t: "pile" }), false, "aucune annonce");
+  jeu.act(full, 0, { t: "bid", q: 3, f: 4 }); assert.equal(jeu.act(full, 1, { t: "pile" }), false, "aucun dé perdu");
+  const last = table([3, 1]); jeu.act(last, 0, { t: "bid", q: 1, f: 4 }); jeu.act(last, 1, { t: "pile" }, 0);
+  assert.equal(last.rev.dead, true); jeu.act(last, 1, { t: "next" }, 9000); assert.equal(last.phase, "end"); assert.deepEqual(jeu.view(last, 0).rank, [0, 1]);
+});
+
 test("secret : aucun dé adverse avant la révélation", () => {
   const g = jeu.start(3, O, 0), v = jeu.view(g, 1);
   assert.deepEqual(v.mine, g.dice[1]); assert.equal("dice" in v, false);
@@ -59,7 +74,8 @@ test("500 parties au hasard se terminent toujours", () => {
       if (g.phase === "show") { assert.ok(jeu.act(g, 0, { t: "next" }, now)); continue; }
       const sum = g.left.reduce((a, b) => a + b), b = g.bid;
       assert.ok(g.left[g.turn] > 0); assert.deepEqual(g.dice.map(d => d.length), g.left);
-      if (b && (Math.random() < .3 || (b.q === sum && b.f === 6))) assert.ok(jeu.act(g, g.turn, { t: "liar" }, now));
+      if (b && g.left[g.turn] < g.opts.n && Math.random() < .15) assert.ok(jeu.act(g, g.turn, { t: "pile" }, now));
+      else if (b && (Math.random() < .3 || (b.q === sum && b.f === 6))) assert.ok(jeu.act(g, g.turn, { t: "liar" }, now));
       else assert.ok(jeu.act(g, g.turn, { t: "bid", ...(!b ? { q: 1, f: 2 } : b.f < 6 ? { q: b.q, f: b.f + 1 } : { q: b.q + 1, f: 2 }) }, now));
     }
     assert.equal(g.left.filter(Boolean).length, 1); assert.equal(new Set(jeu.view(g, 0).rank).size, n);

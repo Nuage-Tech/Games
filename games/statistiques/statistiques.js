@@ -38,7 +38,7 @@ const GAMES={
   palet:{name:"Palet givré",icon:"🏒",cols:[wins,["Buts marqués",m=>m.pts||0,N0],["Buts encaissés",m=>m.encaisse||0,N0]]},
   orage:{name:"Jusqu'à l'orage",icon:"⛈️",cols:[wins,["Meilleure manche",m=>m["^manche"]||0,N0],["Manches foudroyées",per("foudre","m"),P100],["Arcs-en-ciel",m=>m.arc||0,N0]]},
   galopade:{name:"La Grande Galopade",icon:"🏇",cols:[wins,["Points",m=>m.pts||0,N0],["Paris exacts",per("gagnes","paris"),P100],["Vainqueurs trouvés",m=>m.flair||0,N0]]},
-  menteurs:{name:"Les Dés menteurs",icon:"🎲",cols:[wins,["Accusations justes",per("juste","accuse"),P100],["Mensonges démasqués",m=>m.juste||0,N0],["Pris à mentir",m=>m.pris||0,N0]]},
+  menteurs:{name:"Les Dés menteurs",icon:"🎲",cols:[wins,["Accusations justes",per("juste","accuse"),P100],["Mensonges démasqués",m=>m.juste||0,N0],["Pris à mentir",m=>m.pris||0,N0],["Pile-poil réussis",per("poil","pile"),P100]]},
   nuit:{name:"La Nuit la plus courte",icon:"🌙",cols:[wins,["Fois loup",m=>m.loup||0,N0],["Victoires en loup",per("vloup","loup"),P100],["Votes contre un loup",per("juste","votes"),P100]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
   pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}

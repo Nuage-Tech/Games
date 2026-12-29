@@ -25,10 +25,14 @@ function deal(g, first) {
 }
 
 export function start(n, opts, first = Math.floor(Math.random() * n)) {
-  const g = { opts, left: Array(n).fill(opts.n), outs: [], round: 0, st: Array.from({ length: n }, () => ({ annonces: 0, accuse: 0, juste: 0, pris: 0 })) };
+  const g = { opts, left: Array(n).fill(opts.n), outs: [], round: 0, st: Array.from({ length: n }, () => ({ annonces: 0, accuse: 0, juste: 0, pris: 0, pile: 0, poil: 0 })) };
   deal(g, first);
   return g;
 }
+
+const count = (g, b) => g.dice.flat().filter(v => v === b.f || (g.opts.joker && v === 1)).length;
+/* même durée que l'animation du comptage sur les téléphones */
+const counting = n => 1000 + n * Math.min(420, 2600 / Math.max(1, n));
 
 /** Applique le geste du joueur i. Renvoie false si le geste n'est pas permis : rien ne change. */
 export function act(g, i, m, now = Date.now()) {
@@ -40,19 +44,27 @@ export function act(g, i, m, now = Date.now()) {
     return true;
   }
   if (m.t === "liar" && g.phase === "turn" && i === g.turn && g.bid) {
-    const b = g.bid, n = g.dice.flat().filter(v => v === b.f || (g.opts.joker && v === 1)).length;
+    const b = g.bid, n = count(g, b);
     const lied = n < b.q, loser = lied ? b.by : i;
     g.st[i].accuse++; if (lied) { g.st[i].juste++; g.st[b.by].pris++; }
     g.left[loser]--; if (!g.left[loser]) g.outs.push(loser);
     g.rev = { by: i, bid: b, n, lied, loser, dead: !g.left[loser] };
     g.phase = "show";
-    /* même durée que l'animation du comptage sur les téléphones */
-    g.until = now + 1000 + n * Math.min(420, 2600 / Math.max(1, n));
+    g.until = now + counting(n);
+    return true;
+  }
+  /* « Pile-poil ! » : réservé à qui a déjà perdu un dé. Compte exact, il en regagne un ; sinon il en perd un autre. */
+  if (m.t === "pile" && g.phase === "turn" && i === g.turn && g.bid && g.left[i] < g.opts.n) {
+    const b = g.bid, n = count(g, b), exact = n === b.q, st = g.st[i];
+    st.pile = (st.pile || 0) + 1; st.poil = (st.poil || 0) + (exact ? 1 : 0);
+    g.left[i] += exact ? 1 : -1; if (!g.left[i]) g.outs.push(i);
+    g.rev = { pile: true, by: i, bid: b, n, exact, loser: exact ? null : i, dead: !g.left[i] };
+    g.phase = "show"; g.until = now + counting(n);
     return true;
   }
   if (m.t === "next" && g.phase === "show" && now >= g.until) {
     if (alive(g).length < 2) g.phase = "end";
-    else deal(g, g.left[g.rev.loser] ? g.rev.loser : next(g, g.rev.loser));
+    else { const p = g.rev.loser ?? g.rev.by; deal(g, g.left[p] ? p : next(g, p)); }
     return true;
   }
   return false;

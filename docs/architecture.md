@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -353,7 +353,6 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
 
-
 ## Le Grand Marché (29 décembre 2026)
 
 `marche.html`, 3 à 8 joueurs, uniquement à plusieurs téléphones. Univers : port en azulejos, auvents rayés et pièces d'or, police Rakkas. Aucun fichier dans `data/`.
@@ -378,3 +377,16 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **À cinq** : pas multipliés par 1,5, temps par 1,25, quatre alarmes. Le cambrioleur dont ce n'est pas le tour est caché.
 - **Équilibrage** : `node test/casse.sim.mjs [parties] [niveau]` fait jouer des bandes simulées qui se trompent plus ou moins.
 - **Essai complet** : `npm run test:casse` (quatre téléphones simulés, environ une minute) ; `node test/casse.mjs "" 3` ou `5` pour les autres nombres de joueurs.
+
+
+## La Guerre des nuages (29 décembre 2026)
+
+`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : carte météo d'aviateur, police Saira Stencil One. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/nuages.js`. Phases `brief`, puis à chaque tour `talk`, `orders`, `reveal` et, un tour sur deux, `build`, enfin `end`. Chaque phase a une limite de temps ; une flotte sans ordre tient sa place.
+- **Combats** : `resolve(voisins, flottes, propriétaires, ordres, orage)` est une fonction pure, sans hasard. Un soutien va à une flotte, quoi qu'elle fasse. Il est annulé dès qu'un autre joueur attaque celle qui soutient. Un autre mode (tours et dés, par exemple) peut la remplacer en gardant la carte et les renforts.
+- **Carte** : `server/src/jeux/nuages-carte.js` donne les nuages et leurs voisins, identiques vus de chaque capitale ; `games/nuages/carte.js` donne leur place à l'écran, en trois proportions (la page prend celle où les nuages sont les plus grands). Changer les voisins oblige à refaire les positions (`npm test` vérifie qu'aucun chemin n'en croise un autre).
+- **Secrets** : `view` ne donne que ses propres ordres, renforts et messages. Les ordres de tous arrivent ensemble, avec la phase `reveal`.
+- **Départ d'un joueur** : ses flottes disparaissent et ses nuages redeviennent libres.
+- **Équilibrage** : `node test/nuages.sim.mjs [parties] [joueurs]` fait jouer des parties entières à des joueurs simulés.
+- **Essai complet** : `npm run test:nuages` (six téléphones simulés).

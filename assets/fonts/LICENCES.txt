@@ -28,6 +28,7 @@ SIL Open Font License 1.1 :
 - yeseva-one.woff2 : Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), Reserved Font Name "Yeseva"
 - rakkas.woff2 : Copyright 2016 Zeynep Akay
 - londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
+- saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 
 Apache License 2.0 (texte complet dans special-elite-LICENSE.txt) :
 - special-elite.woff2 : Special Elite, Astigmatic (Brian J. Bonislawsky)

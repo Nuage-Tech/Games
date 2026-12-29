@@ -34,9 +34,23 @@
    * o.options()       réglages choisis sur ce téléphone ; o.describe(réglages) : la phrase affichée dans la salle d'attente
    * o.show(section)   affiche une section du jeu, ou la salle d'attente
    * o.onState(état)   appelé à chaque changement pendant une partie ; état.g vient du serveur, état.fresh = premier état reçu
+   * o.onReply(m)      réponse du serveur à ce seul téléphone (refus expliqué, fichier demandé)
    * o.onLeave()       le téléphone a quitté le salon
-   * Renvoie null si aucun serveur n'est renseigné, sinon { send, leave, state, sync }.
+   * o.players         liste des joueurs du jeu : remplacée par ceux du salon pendant la partie, puis remise en place
+   * Renvoie null si aucun serveur n'est renseigné, sinon { send, leave, state, sync, once }.
+   * once(clé) : vrai une seule fois par clé, sur le téléphone du créateur seulement ; sert à enregistrer les statistiques.
    */
+  /** « de Tom », « d’Alice » */
+  NG.de = function (n) { return (/^[aeiouyhàâéèêëîïôöùûü]/i.test(n) ? 'd’' : 'de ') + n; };
+
+  /** Qui a fini, qui on attend : une pastille par joueur. done et away : un booléen par place. */
+  NG.salonCrew = function (s, done, away) {
+    return '<div class="await">' + s.players.map(function (p, i) {
+      const out = away && away[i];
+      return '<span class="' + (done[i] ? 'ok' : out ? 'away' : '') + '">' + NG.avatar(p.name, i) + '<small>' + NG.esc(p.name) + '</small><i>' + (done[i] ? 'Prêt' : out ? 'Absent' : '…') + '</i></span>';
+    }).join('') + '</div>';
+  };
+
   NG.salon = function (o) {
     if (!NG.salonURL) return null;
     const esc = NG.esc, el = function (tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -101,7 +115,7 @@
         heard = Date.now();
         if (e.data === 'pong') return;
         const m = JSON.parse(e.data);
-        if (m.t === 'no') stop(m.why); else if (m.t === 'state') receive(m);
+        if (m.t === 'no') stop(m.why); else if (m.t === 'state') receive(m); else if (o.onReply && state) o.onReply(m);
       };
       s.onclose = function () { if (s === ws) lost(); };
       beat = setInterval(function () {
@@ -135,8 +149,16 @@
       if (first) { NG.store.set('salon', Object.assign({ game: o.game, t: Date.now() }, me)); history.replaceState(null, '', link()); NG.keepAwake(true); }
       if (first && mine) send({ t: 'opts', opts: o.options() });
       mine = false; m.fresh = fresh;
-      if (m.g) { fresh = false; o.onState(m); } else { fresh = true; lobby(m); }
+      if (m.g) { fresh = false; seat(m.players.map(function (p) { return p.name; })); o.onState(m); } else { fresh = true; lobby(m); }
     }
+    let table = null;
+    function seat(names) {
+      if (!o.players) return;
+      if (names && !table) table = o.players.slice();
+      if (names || table) o.players.splice.apply(o.players, [0, o.players.length].concat(names || table));
+      if (!names) table = null;
+    }
+    function once(k) { if (!state || !state.rec || NG.store.get('salon.rec', '') === k) return false; NG.store.set('salon.rec', k); return true; }
     function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
     /** Fin de la connexion : retour à l'entrée, avec la raison. */
     function stop(why) {
@@ -144,6 +166,7 @@
       drop(); me = null; state = null; busy = false; bar.classList.add('hide'); NG.keepAwake(false);
       if (!why || FINAL.includes(why)) NG.store.set('salon', null);
       history.replaceState(null, '', location.pathname);
+      seat(null);
       if (o.onLeave) o.onLeave();
       /* la partie d'hier n'existe plus : on revient simplement au choix de départ */
       if (quiet && FINAL.includes(why)) { pick(false); return; }
@@ -195,6 +218,6 @@
     } else if (/^[A-Z]{4}$/.test(invited)) {
       joining = true; codeIn.value = invited; pick(true); go.textContent = 'Rejoindre la partie ' + invited;
     } else if (o.only) setMode(true);
-    return { send: send, leave: leave, state: function () { return state; }, sync: function () { if (state && !state.g && state.me === state.host) send({ t: 'opts', opts: o.options() }); }, mode: mode };
+    return { send: send, leave: leave, state: function () { return state; }, sync: function () { if (state && !state.g && state.me === state.host) send({ t: 'opts', opts: o.options() }); }, mode: mode, once: once };
   };
 })(window);

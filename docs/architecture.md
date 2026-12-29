@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -316,6 +316,19 @@ Mise en ligne : Cloudflare est relié au dépôt, dossier racine `server`, proje
 
 Essais : dans `server/`, `npm install`, `npm test` (règles), puis `npm run dev` et `npm run test:salon` (téléphones simulés, site servi sur le port 8080 ; demande Playwright). Sur `localhost`, l'adresse du serveur se règle avec `localStorage["ng.salon.serveur"] = '"http://localhost:8787"'`.
 
+
+### Quatre jeux où tout le monde joue en même temps
+
+Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à un seul téléphone (inchangé) ou chacun le sien. Règles : `server/src/jeux/{telephone,baratin,intrus,nuit}.js` ; affichage : `onState` dans `games/<jeu>/<jeu>.js`, où `net` est l'état du salon (`null` à un seul téléphone).
+
+- **Mots** : le serveur importe `data/<jeu>.json`, donc un seul fichier à modifier. La pioche (`deck`) continue d'une partie à l'autre dans un même salon.
+- **Absents** (`server/src/jeux/commun.js`) : attendus 20 secondes, puis la partie continue sans eux ; ils reprennent leur place en revenant. Si plus personne n'est connecté, tout se met en pause.
+- **Réponses de `act`** : en plus de `true`, `false` et `"moi"`, un jeu peut renvoyer `{ say }` (réponse à ce seul téléphone), `{ keep }` (fichiers à ranger) ou `{ give, id }` (fichier demandé). `m.boss` dit si le geste vient de la personne qui mène.
+- **Dessins** : quatre caractères par point, 32 Ko au plus, rangés à part de l'état (clé `pic<numéro>`) et envoyés seulement à qui a le droit de les voir. L'état échangé à chaque geste reste donc léger.
+- **Téléphone dessiné** : une chaîne par joueur ; à l'étape s, le joueur i s'occupe de la chaîne i − s. Dessin non rendu : feuille blanche à inventer ; texte non rendu : le dessinateur suivant reprend la dernière phrase.
+- **L'Intrus** : manches enchaînées, points `PTS`, mot deviné vérifié par `matches` (article, pluriel ou une faute acceptés).
+- **La Nuit la plus courte** : `mine`, `moves` et `now` restent sur le serveur jusqu'à la fin. Pendant la nuit, seul le nombre de joueurs prêts est montré.
+- **Essai complet** : `npm run test:simultanes` (cinq téléphones simulés, environ trois minutes).
 
 ## L'Équipage (29 décembre 2026)
 

@@ -1,12 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
 import * as menteurs from "./jeux/menteurs.js";
 import * as equipage from "./jeux/equipage.js";
+import * as telephone from "./jeux/telephone.js";
+import * as baratin from "./jeux/baratin.js";
+import * as intrus from "./jeux/intrus.js";
+import * as nuit from "./jeux/nuit.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
+ * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */
@@ -83,7 +88,7 @@ export class Salon extends DurableObject {
 
   async webSocketMessage(ws, raw) {
     if (!this.s) return this.refuse(ws, "inconnu");
-    if (typeof raw !== "string" || raw.length > 600) return;
+    if (typeof raw !== "string" || raw.length > (GAMES[this.s.game].heavy || 600)) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
     const s = this.s, game = GAMES[s.game], id = ws.deserializeAttachment()?.id;
@@ -99,9 +104,9 @@ export class Salon extends DurableObject {
       this.socketsOf(out.id).forEach(w => this.refuse(w, "retire"));
       if (s.owner === out.id) s.owner = id;
     }
-    else if (m.t === "start" && boss && lobby && s.players.length >= game.min) { s.g = game.start(s.players.length, s.opts); s.gid = crypto.randomUUID(); s.players.forEach(p => p.off && this.presence(p, false)); ok = true; }
+    else if (m.t === "start" && boss && lobby && s.players.length >= game.min) { s.g = game.start(s.players.length, s.opts, undefined, s.deck); s.gid = crypto.randomUUID(); s.players.forEach(p => p.off && this.presence(p, false)); ok = true; }
     else if (m.t === "again" && boss && s.g?.phase === "end") {
-      s.g = null; ok = true;
+      s.deck = s.g.deck; s.g = null; ok = true;   /* la pioche continue : pas de carte déjà vue à la partie suivante */
       s.players = s.players.filter(p => p.token && !(p.off && Date.now() - p.off >= PATIENCE));   /* sans ceux qui sont partis */
       if (!s.players.some(p => p.id === s.owner)) s.owner = id;
     }
@@ -111,7 +116,18 @@ export class Salon extends DurableObject {
     }
     else if (s.g) {
       const late = game.tick?.(s.g);   /* une échéance vient de passer : elle compte avant ce geste */
+      m.boss = boss;
       ok = game.act(s.g, i, m) || late;
+      if (typeof ok === "object") {
+        /* { say } : réponse à ce seul téléphone ; { give, id } : fichier demandé ; { keep } : fichiers à ranger avec le nouvel état */
+        const { say, give, id: file, keep } = ok;
+        if (keep) { this.ctx.storage.put(keep); ok = true; }
+        else {
+          const d = give && await this.ctx.storage.get(give);
+          if (say || d !== undefined) try { ws.send(JSON.stringify(say || { t: "file", id: file, d })); } catch { /* en cours de fermeture */ }
+          return late && this.s ? this.commit(true) : undefined;
+        }
+      }
       if (ok === "moi" && late) ok = true;
       if (ok) s.last = Date.now();
       if (ok === true) return this.commit(true);

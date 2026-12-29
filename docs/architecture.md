@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -352,6 +352,45 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
+
+## Le Grand Marché (29 décembre 2026)
+
+`marche.html`, 3 à 8 joueurs, uniquement à plusieurs téléphones. Univers : port en azulejos, auvents rayés et pièces d'or, police Rakkas. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/marche.js`. Phases `goals`, puis six journées de `rumor`, `trade`, `order` et `open`, puis `end`. Chaque phase a une limite de temps ; les absents sont gérés par `commun.js`.
+- **Contenus** : `server/src/jeux/marche-nouvelles.js`, cinq marchandises et douze nouvelles chacune (deux par sens et par force). Ne pas écrire de chiffre dans une nouvelle : l'effet est ajouté par le jeu. Objectifs : `GOALS` dans `marche.js`.
+- **Quantités signées** : du côté du joueur, + il reçoit ou achète, − il donne ou vend. Une offre modifiée change de numéro : on ne peut donc pas accepter une offre qui vient de changer.
+- **Prix** : `market` applique ancien + nouvelle + achats − ventes, entre 1 et 12, puis paie tous les ordres au nouveau prix. Une nouvelle fait plus souvent remonter un prix bas et redescendre un prix haut (`news`). Bourse trop courte : on achète ce qu'on peut. Au-delà de dix marchandises, les moins chères sont perdues.
+- **Secrets** : `view` ne donne jamais la bourse, la réserve, les objectifs, la rumeur du jour ni les ordres d'un autre avant leur révélation. Le contenu d'un échange n'est connu que des deux joueurs.
+- **Équilibrage** : `node test/marche.sim.mjs [parties]` mesure les prix, les fortunes et les objectifs réussis.
+- **Essai complet** : `npm run test:marche` (cinq téléphones simulés, moins d'une minute).
+
+
+## Le Casse (29 décembre 2026)
+
+`casse.html`, 3 à 5 joueurs, uniquement à plusieurs téléphones. Univers : affiche de film de cambriole en papier découpé, vermillon, noir et crème, police Londrina Solid. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/casse.js`. Trois nuits de `brief`, `night` et `report`, puis `end`. Les gardes et les caméras n'avancent que dans `pas`, appelé quand un cambrioleur agit.
+- **Bâtiments** : `server/src/jeux/casse-batiments.js` tire au hasard murs, décor, gardes, caméras, objets et coffre. Deux salles ne sont jamais identiques, et `route` vérifie qu'un trajet sans alarme existe. Le numéro d'un décor (`d`) renvoie à la même place dans `DECOR` (`games/casse/casse.js`) : modifier les deux ensemble. De même pour les gravures (`ANIMAL`) et les poignées (`HANDLE`).
+- **Rôles** : `cast` donne un joueur par rôle ; `owner` dit qui le tient en ce moment. Un absent met la nuit en pause 30 secondes, puis son rôle passe à un autre (`COVER`) jusqu'à son retour. La partie continue à deux si quelqu'un quitte.
+- **Secrets** : `view` n'envoie que ce que voient les rôles du joueur. Le numéro de la salle du cambrioleur n'est envoyé à personne avant le bilan de la nuit, et le code du coffre jamais.
+- **À cinq** : pas multipliés par 1,5, temps par 1,25, quatre alarmes. Le cambrioleur dont ce n'est pas le tour est caché.
+- **Équilibrage** : `node test/casse.sim.mjs [parties] [niveau]` fait jouer des bandes simulées qui se trompent plus ou moins.
+- **Essai complet** : `npm run test:casse` (quatre téléphones simulés, environ une minute) ; `node test/casse.mjs "" 3` ou `5` pour les autres nombres de joueurs.
+
+
+## La Guerre des nuages (29 décembre 2026)
+
+`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : carte météo d'aviateur, police Saira Stencil One. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/nuages.js`. Phases `brief`, puis à chaque tour `talk`, `orders`, `reveal` et, un tour sur deux, `build`, enfin `end`. Chaque phase a une limite de temps ; une flotte sans ordre tient sa place.
+- **Combats** : `resolve(voisins, flottes, propriétaires, ordres, orage)` est une fonction pure, sans hasard. Un soutien va à une flotte, quoi qu'elle fasse. Il est annulé dès qu'un autre joueur attaque celle qui soutient. Un autre mode (tours et dés, par exemple) peut la remplacer en gardant la carte et les renforts.
+- **Carte** : `server/src/jeux/nuages-carte.js` donne les nuages et leurs voisins, identiques vus de chaque capitale ; `games/nuages/carte.js` donne leur place à l'écran, en trois proportions (la page prend celle où les nuages sont les plus grands). Changer les voisins oblige à refaire les positions (`npm test` vérifie qu'aucun chemin n'en croise un autre).
+- **Secrets** : `view` ne donne que ses propres ordres, renforts et messages. Les ordres de tous arrivent ensemble, avec la phase `reveal`.
+- **Départ d'un joueur** : ses flottes disparaissent et ses nuages redeviennent libres.
+- **Équilibrage** : `node test/nuages.sim.mjs [parties] [joueurs]` fait jouer des parties entières à des joueurs simulés.
+- **Essai complet** : `npm run test:nuages` (six téléphones simulés).
+
 
 ## Le Quiz éclair (29 décembre 2026)
 

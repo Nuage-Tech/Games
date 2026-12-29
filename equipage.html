@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d3a43">
+<title>L’Équipage</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/equipage/equipage.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>L’Équipage</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Tout le monde à son poste ! <small>4 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="role" class="card hide">
+    <h2>Ton poste <small id="rname"></small></h2>
+    <div class="post" id="rpost"></div>
+    <button type="button" class="secret" id="rhold"><span id="rtext">Maintiens pour voir ton rôle secret</span></button>
+    <p class="note" id="rnote"></p>
+    <div class="actions"><button type="button" class="big-btn ready"></button></div>
+  </section>
+
+  <section id="brief" class="card hide">
+    <div id="bverdict"></div>
+    <h2 id="btitle"></h2>
+    <div class="region" id="bregion"></div>
+    <p class="note" id="btext"></p>
+    <p class="tip" id="bperk"></p>
+    <div class="actions"><button type="button" class="big-btn ready"></button></div>
+  </section>
+
+  <section id="fly" class="hide">
+    <div class="sky" id="sky"><div class="land" aria-hidden="true"></div><i class="mast" aria-hidden="true"></i><div class="ship" id="ship" aria-hidden="true"></div>
+      <span class="leg" id="leg"></span></div>
+    <div class="ticket" id="order" role="status"><p id="say"></p><i class="bar"><b id="bar"></b></i></div>
+    <div class="board" id="board"></div>
+    <div class="foot"><button type="button" class="alt" id="bookbtn">Carnet</button><p id="tell"></p><button type="button" class="leak hide" id="leak"><span>Fuite ! Maintiens</span></button><span class="height" id="alt" role="img"></span></div>
+    <div class="gust hide" id="gust"><h2>Rafale !</h2><p>Tenez tous la poignée en même temps</p><button type="button" id="grip">Tiens bon</button><div class="hands" id="hands"></div><i class="bar"><b id="gbar"></b></i></div>
+    <div class="gust hide" id="count" aria-hidden="true"><b></b></div>
+    <div class="gust hide" id="pause"><h2>Pause</h2><p>Il faut au moins deux téléphones connectés. Le vol reprend dès que quelqu’un revient.</p></div>
+  </section>
+
+  <section id="report" class="card hide">
+    <h2 id="ptitle"></h2>
+    <div class="gauge" id="pgauge"></div>
+    <p class="note" id="pcap"></p>
+    <div class="perks" id="perks"></div>
+    <h3>Journal de bord</h3>
+    <ul class="log" id="plog"></ul>
+  </section>
+
+  <section id="vote" class="card hide">
+    <h2 id="vtitle"></h2>
+    <p class="note" id="vnote"></p>
+    <p class="tip" id="vblack"></p>
+    <div class="who" id="who" role="radiogroup" aria-label="Ton vote"></div>
+    <h3>Journal de bord</h3>
+    <ul class="log" id="vlog"></ul>
+    <div class="actions"><button type="button" class="big-btn" id="cast"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <p class="note" id="etext"></p>
+    <div class="reveal" id="esab"></div>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="book"><div role="dialog" aria-modal="true" aria-labelledby="ktitle">
+  <h2 id="ktitle">Carnet</h2>
+  <p class="note" id="krole"></p>
+  <div class="chips" id="kwho" role="radiogroup" aria-label="Chez qui ?"></div>
+  <div class="tools" id="ktools"></div>
+  <p class="note" id="kcharge"></p>
+  <div class="actions duo"><button type="button" class="big-btn" id="kclose">Fermer</button><button type="button" class="alt" id="kquit">Quitter</button></div>
+</div></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/equipage/equipage.js"></script>
+</body>
+</html>

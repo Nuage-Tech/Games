@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b0f2b">
+<title>L’Enquête</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/enquete/enquete.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>L’Enquête</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Le voleur est parmi vous <small>4 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="dossier" class="card hide">
+    <h2 id="dtitle"></h2>
+    <p class="note" id="dintro"></p>
+    <div class="me" id="dme"></div>
+    <button type="button" class="secret" id="dhold"><span id="dtext"></span></button>
+    <h3>Ta soirée</h3>
+    <ul class="plan" id="dplan"></ul>
+    <h3>Ton secret</h3>
+    <p class="note left" id="dsecret"></p>
+    <div class="actions"><button type="button" class="big-btn" id="dready"></button></div>
+  </section>
+
+  <section id="search" class="card hide">
+    <h2 id="stitle"></h2>
+    <p class="note" id="snote"></p>
+    <div class="rooms" id="rooms"></div>
+    <div class="actions"><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="talk" class="card hide">
+    <h2 id="ttitle"></h2>
+    <div id="tnew"></div>
+    <h3>Montrés à tous</h3>
+    <div class="clues" id="tshown"></div>
+    <h3>Qui a fouillé où</h3>
+    <ul class="trail" id="ttrail"></ul>
+    <div class="actions"><button type="button" class="big-btn" id="tshow">Montrer un indice</button><div class="pair"><button type="button" class="alt book">Carnet</button><button type="button" class="alt" id="tdone"></button></div></div>
+  </section>
+
+  <section id="vote" class="card hide">
+    <h2>Qui interroger ?</h2>
+    <p class="note" id="vnote"></p>
+    <div class="who" id="who"></div>
+    <div class="actions"><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="ask" class="card hide">
+    <h2 id="atitle"></h2>
+    <div class="stand" id="aface"></div>
+    <p class="question" id="aq" role="status"></p>
+    <p class="note" id="anote"></p>
+    <div id="atruth"></div>
+    <div class="actions" id="abtns"><button type="button" class="big-btn" id="asaid">J’ai répondu</button><button type="button" class="alt" id="amute">Je refuse de répondre</button></div>
+    <div class="actions" id="abook"><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="accuse" class="card hide">
+    <h2>Ton accusation <small id="cnote"></small></h2>
+    <h3>Qui a volé ?</h3>
+    <div class="who" id="cwho" role="radiogroup" aria-label="Qui a volé ?"></div>
+    <h3>Comment ?</h3>
+    <div class="opts" id="chow" role="radiogroup" aria-label="Comment ?"></div>
+    <h3>Où est-ce caché ?</h3>
+    <div class="opts" id="chide" role="radiogroup" aria-label="Où est-ce caché ?"></div>
+    <div class="actions"><button type="button" class="big-btn" id="cast"></button><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <div class="reveal" id="ewho"></div>
+    <p class="note" id="etext"></p>
+    <div id="rank" class="rows"></div>
+    <h3>La nuit, heure par heure</h3>
+    <div class="night" id="enight"></div>
+    <h3>Le faux indice</h3>
+    <div class="clues" id="efake"></div>
+    <h3>Les secrets</h3>
+    <ul class="trail" id="esec"></ul>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="book"><div role="dialog" aria-modal="true" aria-labelledby="ktitle">
+  <h2 id="ktitle">Carnet</h2>
+  <div class="tabs" id="ktabs" role="tablist"></div>
+  <div id="kbody"></div>
+  <div class="actions duo"><button type="button" class="big-btn" id="kclose">Fermer</button><button type="button" class="alt" id="kquit">Quitter</button></div>
+</div></div>
+<div class="sheet hide" id="pick"><div role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <h2 id="ptitle">Montrer un indice</h2>
+  <p class="note">Il s’affichera sur tous les téléphones. Un seul par manche.</p>
+  <div class="clues" id="plist"></div>
+  <div class="actions"><button type="button" class="alt" id="pclose">Annuler</button></div>
+</div></div>
+<div class="flash hide" id="flash" aria-live="assertive"></div>
+<div class="flash hide" id="pause"><h2>Pause</h2><p>Il faut au moins deux téléphones connectés. L’enquête reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/enquete/enquete.js"></script>
+</body>
+</html>

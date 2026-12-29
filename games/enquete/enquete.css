@@ -1,0 +1,86 @@
+/* L'Enquête : une nuit de velours prune, papier à lettres rosé, clés dorées et saphir */
+:root{--bg:#3b0f2b;--ink:#fff3ea;--display:"Yeseva One",serif;--paper:#fff3ea;--paper-ink:#2b0d22;--paper-lip:#c98f6a;
+  --btn:#2450d8;--btn-ink:#fff;--btn-lip:#122c80;--alt:#5c1f45;--alt-ink:#fff3ea;--alt-lip:#260819;--chip:rgba(92,31,69,.11);--hot:#f3bd4e;--hot-ink:#2b0d22}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% -6%,rgba(243,189,78,.38),transparent 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 22px,transparent 22px 44px)}
+.back,.ng-fab{background:#5c1f45}
+header small{font:400 1.35rem/1 var(--display)}header .late{color:#ffb3a1}
+h2{font-size:1.75rem}
+h3{font:400 1.18rem/1.2 var(--display);margin:18px 0 8px;text-align:left}
+.left{text-align:left}
+.actions .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions .pair button{min-height:52px;padding:6px 8px;font-size:1rem}
+.signs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.signs i{font:600 .86rem/1.2 Rubik,sans-serif;padding:3px 8px;border-radius:8px;background:rgba(243,189,78,.42);color:#2b0d22}
+ul{list-style:none;padding:0}
+
+/* Dossier */
+.me{display:flex;align-items:center;gap:14px;margin:14px 0;padding:12px;border-radius:18px;background:var(--chip);text-align:left}.me .ng-av{width:64px;height:64px}.me b{font:400 1.35rem/1.15 var(--display)}
+.secret{min-height:150px;width:100%;background:#2b0d22;color:#fff3ea;box-shadow:0 6px 0 #0f030b;font-size:1rem;font-weight:500;line-height:1.35;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.secret b{display:block;font:400 1.5rem/1.1 var(--display);margin-bottom:6px;color:#f3bd4e}
+.plan,.trail{display:grid;gap:7px;text-align:left}
+.plan li,.trail li{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:14px;background:var(--chip);font-weight:700;line-height:1.2}
+.plan svg,.trail li>svg{flex:none;width:30px;height:30px}.plan b{flex:none;font:400 1.2rem/1 var(--display);min-width:2.7em}
+.plan small,.trail small{display:block;font-weight:500;margin-top:2px}.trail .ng-av{width:34px;height:34px}.trail b{font-weight:800}
+
+/* Fouille : des porte-clés d'hôtel */
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:14px}
+.rooms button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;margin:0;padding:26px 8px 10px;border-radius:16px;background:#5c1f45;color:#fff3ea;box-shadow:0 5px 0 #260819;font-size:1rem;line-height:1.12}
+.rooms button::before{content:"";position:absolute;top:7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px #f3bd4e}
+.rooms svg{width:36px;height:36px;color:#f3bd4e}.rooms small{display:block;font-weight:500;font-size:.88rem;margin-top:2px}
+.rooms .scene{grid-column:1/-1;flex-direction:row;gap:14px;min-height:88px;background:#2450d8;box-shadow:0 5px 0 #122c80;text-align:left}
+.rooms .on{opacity:1;outline:4px solid #f3bd4e;outline-offset:2px}
+
+/* Indices */
+.clues{display:grid;gap:10px;text-align:left}
+.clue{--c:#8a5a2b;position:relative;padding:12px 14px 11px 18px;border-radius:14px;background:#fff;border:2px solid var(--c);border-left-width:9px;color:#2b0d22}
+.clue p{font-weight:600;font-size:1.05rem;line-height:1.3}.clue p b{font-weight:800}
+.clue>small{display:block;margin-top:5px;font-weight:700;color:var(--c)}
+.clue .tag{float:right;margin:0 0 4px 8px;padding:2px 9px;border-radius:9px;background:var(--c);color:#fff;font-weight:800;font-size:.84rem}
+.clue .from{display:flex;align-items:center;gap:7px;font-weight:500;color:#5c3a50}.clue .from .ng-av{width:26px;height:26px}
+.k-heure{--c:#2450d8}.k-methode{--c:#a13a12}.k-cache{--c:#176b4d}.k-signe{--c:#8a1f5c}.k-secret{--c:#5b3bb0}.k-temoin{--c:#1b6580}.k-rien{--c:#6e6168}
+.give{min-height:46px;margin:9px 0 4px;padding:6px 18px;font-size:1rem;box-shadow:0 4px 0 var(--btn-lip)}
+
+/* Choix de personnes et de pistes */
+.who,.sus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who{margin-top:10px}
+.who button,.sus button{display:flex;align-items:center;gap:9px;min-height:62px;min-width:0;margin:0;padding:7px 10px;border:3px solid transparent;border-radius:16px;background:var(--chip);color:inherit;box-shadow:none;text-align:left;font-size:1rem}
+.who button:active:not(:disabled),.sus button:active,.opts button:active:not(:disabled){box-shadow:none}
+.who span,.sus span{min-width:0;overflow-wrap:anywhere}.who small,.sus small{display:block;font-weight:500;font-size:.88rem}.who .ng-av,.sus .ng-av{width:38px;height:38px}
+.who .on,.opts [aria-checked=true]{border-color:#2450d8;background:#fff;opacity:1}
+.sus{grid-template-columns:1fr}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:54px;margin:0;padding:6px 10px;border:3px solid transparent;border-radius:14px;background:var(--chip);color:inherit;box-shadow:none;font-size:.98rem;font-weight:700}
+.struck{text-decoration:line-through;opacity:.45}
+
+/* Interrogatoire : sous la lampe */
+.stand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 -18px;padding:20px 12px 16px;background:radial-gradient(ellipse at 50% 0,#fff0c4 0,#f3bd4e 34%,#5c1f45 78%)}
+.stand .ng-av{width:104px;height:104px}.stand b{padding:3px 12px;border-radius:10px;background:#2b0d22;color:#fff3ea;font:400 1.2rem/1.25 var(--display)}.stand .signs{justify-content:center}.stand .signs i{background:#fff3ea}
+.question{margin:16px 0 8px;font:400 clamp(1.6rem,7.5vw,2.1rem)/1.15 var(--display);text-wrap:balance}
+
+/* Fin */
+.reveal{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 14px;padding:16px;border-radius:18px;background:#2b0d22;color:#f3bd4e;text-align:left}
+.reveal .ng-av{width:84px;height:84px}.reveal b{display:block;font:400 1.7rem/1.1 var(--display)}.reveal small{color:#fff3ea}
+#rank{margin-top:14px}.rw small i{display:inline-block;font-style:normal;white-space:nowrap;margin-right:9px}.rw .ko{opacity:.7}
+.night{display:grid;gap:10px}
+.hour{padding:10px 12px;border-radius:16px;background:var(--chip);text-align:left}.hour>b{font:400 1.25rem/1.2 var(--display)}
+.hour>div{display:grid;gap:5px;margin-top:6px}.hour span:not(.ng-av){display:flex;align-items:center;gap:6px}.hour svg{flex:none;width:22px;height:22px}.hour em{flex:1;font-style:normal;font-weight:600;line-height:1.15}.hour .ng-av{width:30px;height:30px}.hour .ng-av svg{width:100%;height:100%}
+.theft{background:#2b0d22;color:#fff3ea}.theft .scene{color:#f3bd4e}.theft p{margin-top:8px;font-size:.95rem}
+
+/* Carnet, choix d'un indice, annonces */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(20,4,14,.74);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:var(--w);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--paper);color:var(--paper-ink);border-radius:26px 26px 0 0;border-top:5px solid #f3bd4e;padding:18px 16px 10px;text-align:center;animation:enter .2s ease-out}
+.sheet .actions{background:linear-gradient(transparent,var(--paper) 16px)}.sheet .big-btn{min-height:58px}.sheet .sure{background:#c4142a}
+.sheet :focus-visible{outline-color:#2b0d22}
+.tabs{display:flex;gap:6px;margin-bottom:10px;padding:4px;border-radius:16px;background:var(--chip)}
+.tabs button{flex:1;min-height:46px;margin:0;padding:4px;border-radius:13px;background:none;color:inherit;box-shadow:none;font-size:1rem}.tabs [aria-selected=true]{background:#5c1f45;color:#fff3ea}
+.flash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:rgba(43,13,34,.95);color:#fff3ea;text-align:center;animation:enter .2s ease-out}
+.flash>div{width:100%;max-width:440px}.flash>div>.ng-av{width:88px;height:88px;margin-bottom:8px}#pause p{max-width:22em;font-weight:600}
+
+@media (orientation:landscape) and (max-height:520px){
+  .rooms{grid-template-columns:repeat(4,1fr)}.rooms .scene{grid-column:auto;flex-direction:column;text-align:center;gap:6px}.rooms button{min-height:92px}
+  .who{grid-template-columns:repeat(4,1fr)}.opts{grid-template-columns:repeat(3,1fr)}.sus{grid-template-columns:1fr 1fr}.clues,.plan,.trail{grid-template-columns:1fr 1fr}.clues>h3,.clues>.note{grid-column:1/-1}
+  .stand{flex-direction:row;justify-content:center;padding:8px}.stand .ng-av{width:52px;height:52px}.question{margin:8px 0 4px;font-size:1.5rem}.secret{min-height:92px}
+}
+@media (max-height:700px) and (orientation:portrait){
+  .stand{padding:10px 12px}.stand .ng-av{width:66px;height:66px}.question{margin:10px 0 4px;font-size:1.45rem}.secret{min-height:104px}.me{margin:10px 0;padding:9px}.me .ng-av{width:50px;height:50px}
+  .rooms{gap:9px}.rooms button{min-height:92px;padding:22px 6px 7px}.rooms .scene{min-height:66px}.rooms svg{width:28px;height:28px}
+}
+@media (max-width:340px){.who{grid-template-columns:1fr}.who button{min-height:52px}.opts button{font-size:.93rem;padding:5px 6px}}

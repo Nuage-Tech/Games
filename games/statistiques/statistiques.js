@@ -41,6 +41,7 @@ const GAMES={
   menteurs:{name:"Les Dés menteurs",icon:"🎲",cols:[wins,["Accusations justes",per("juste","accuse"),P100],["Mensonges démasqués",m=>m.juste||0,N0],["Pris à mentir",m=>m.pris||0,N0],["Pile-poil réussis",per("poil","pile"),P100]]},
   nuit:{name:"La Nuit la plus courte",icon:"🌙",cols:[wins,["Fois loup",m=>m.loup||0,N0],["Victoires en loup",per("vloup","loup"),P100],["Votes contre un loup",per("juste","votes"),P100]]},
   equipage:{name:"L'Équipage",icon:"🎈",cols:[["Arrivées à bon port",m=>m.ports||0,(v,m)=>m.vols?`${nb(v)} sur ${nb(m.vols)}`:"–"],["Consignes transmises",m=>m.lues||0,N0],["Consignes exécutées",m=>m.faites||0,N0],["Accusations justes",per("juste","accuse"),P100],["Victoires en saboteur",per("vsab","sab"),P100]]},
+  enquete:{name:"L'Enquête",icon:"🔎",cols:[wins,["Points",m=>m.pts||0,N0],["Voleurs trouvés",per("juste","accuse"),P100],["Secrets bien gardés",per("garde","accuse"),P100],["Vols réussis",per("vvol","voleur"),P100]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
   pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}
 };

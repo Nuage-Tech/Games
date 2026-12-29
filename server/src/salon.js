@@ -1,12 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import * as menteurs from "./jeux/menteurs.js";
 import * as equipage from "./jeux/equipage.js";
+import * as enquete from "./jeux/enquete.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
  */
-export const GAMES = { menteurs, equipage };
+export const GAMES = { menteurs, equipage, enquete };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */

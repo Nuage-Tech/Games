@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17407f">
+<title>Le Grand Marché</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/marche/marche.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Le Grand Marché</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Négociez, bluffez, faites fortune <small>3 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="goals" class="card hide">
+    <h2>Choisis deux objectifs <small>Secrets, 15 pièces chacun à la fin de la partie</small></h2>
+    <div class="stall"></div>
+    <div class="opts" id="gopts"></div>
+    <div class="actions"><button type="button" class="big-btn" id="gok"></button></div>
+  </section>
+
+  <section id="rumor" class="card hide">
+    <h2 id="rtitle"></h2>
+    <div class="stall"></div>
+    <div class="fill"><div class="tip" id="rtip"></div><p class="note">C’est vrai, et peu de gens le savent. Tu peux le dire, le vendre, le cacher ou raconter le contraire.</p></div>
+    <div class="actions"><button type="button" class="big-btn" id="rok"></button></div>
+  </section>
+
+  <section id="trade" class="card hide">
+    <h2 id="ttitle"></h2>
+    <div class="stall"></div>
+    <div class="tip small" id="ttip"></div>
+    <div id="inbox"></div>
+    <div id="sent"></div>
+    <div id="mine"></div>
+    <div class="actions"><button type="button" class="big-btn" id="tnew">Proposer un échange</button><div class="pair"><button type="button" class="alt book">Carnet</button><button type="button" class="alt" id="tdone"></button></div></div>
+  </section>
+
+  <section id="order" class="card hide">
+    <h2 id="otitle"></h2>
+    <p class="note" id="onote"></p>
+    <div class="lines" id="olines"></div>
+    <div class="tip small" id="otip"></div>
+    <div class="actions"><button type="button" class="big-btn" id="ook"></button><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="open" class="card hide">
+    <h2 id="ntitle"></h2>
+    <div id="nme"></div>
+    <div class="news" id="news"></div>
+    <div class="actions"><button type="button" class="big-btn" id="nok"></button><button type="button" class="alt book">Carnet</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <p class="note hide" id="estop">Il manque trop de monde pour continuer. Voici les fortunes au moment de l’arrêt.</p>
+    <div class="rows" id="rank"></div>
+    <h3>Le cours des marchandises</h3>
+    <div id="eprices"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="offer"><div role="dialog" aria-modal="true" aria-labelledby="ftitle">
+  <h2 id="ftitle">Proposer un échange</h2>
+  <div class="who" id="fwho" role="radiogroup" aria-label="Avec qui ?"></div>
+  <div class="heads" aria-hidden="true"><span>Je donne</span><span>Je reçois</span></div>
+  <div class="lines" id="flines"></div>
+  <p class="sum" id="fsum" role="status"></p>
+  <div class="actions duo"><button type="button" class="big-btn" id="fsend">Envoyer</button><button type="button" class="alt" id="fclose">Annuler</button></div>
+</div></div>
+<div class="sheet hide" id="book"><div role="dialog" aria-modal="true" aria-labelledby="ktitle">
+  <h2 id="ktitle">Carnet</h2>
+  <div id="kbody"></div>
+  <div class="actions duo"><button type="button" class="big-btn" id="kclose">Fermer</button><button type="button" class="alt" id="kquit" aria-label="Quitter la partie"><span class="q1">Quitter</span><span class="q2">Sûr ?</span></button></div>
+</div></div>
+<div class="toast hide" id="toast" role="status"></div>
+<div class="pause hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. Le marché reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/marche/marche.js"></script>
+</body>
+</html>

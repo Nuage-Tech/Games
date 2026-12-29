@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -352,3 +352,16 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
+
+
+## Le Grand Marché (29 décembre 2026)
+
+`marche.html`, 3 à 8 joueurs, uniquement à plusieurs téléphones. Univers : port en azulejos, auvents rayés et pièces d'or, police Rakkas. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/marche.js`. Phases `goals`, puis six journées de `rumor`, `trade`, `order` et `open`, puis `end`. Chaque phase a une limite de temps ; les absents sont gérés par `commun.js`.
+- **Contenus** : `server/src/jeux/marche-nouvelles.js`, cinq marchandises et douze nouvelles chacune (deux par sens et par force). Ne pas écrire de chiffre dans une nouvelle : l'effet est ajouté par le jeu. Objectifs : `GOALS` dans `marche.js`.
+- **Quantités signées** : du côté du joueur, + il reçoit ou achète, − il donne ou vend. Une offre modifiée change de numéro : on ne peut donc pas accepter une offre qui vient de changer.
+- **Prix** : `market` applique ancien + nouvelle + achats − ventes, entre 1 et 12, puis paie tous les ordres au nouveau prix. Une nouvelle fait plus souvent remonter un prix bas et redescendre un prix haut (`news`). Bourse trop courte : on achète ce qu'on peut. Au-delà de dix marchandises, les moins chères sont perdues.
+- **Secrets** : `view` ne donne jamais la bourse, la réserve, les objectifs, la rumeur du jour ni les ordres d'un autre avant leur révélation. Le contenu d'un échange n'est connu que des deux joueurs.
+- **Équilibrage** : `node test/marche.sim.mjs [parties]` mesure les prix, les fortunes et les objectifs réussis.
+- **Essai complet** : `npm run test:marche` (cinq téléphones simulés, moins d'une minute).

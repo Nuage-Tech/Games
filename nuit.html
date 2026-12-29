@@ -7,6 +7,7 @@
 <title>La Nuit la plus courte</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
 <link rel="stylesheet" href="games/nuit/nuit.css">
 </head>
 <body>
@@ -51,9 +52,9 @@
   <section id="day" class="card hide">
     <h2>Le jour se lève</h2>
     <p id="dhow"></p>
-    <div class="fill"><div class="clock" id="clock"></div></div>
+    <div class="fill"><div class="clock" id="clock"></div><div id="dmine" class="act hide"></div></div>
     <div class="cast" id="dcast"></div>
-    <div class="actions"><button id="tovote" class="big-btn">Passer au vote</button></div>
+    <div class="actions"><button type="button" class="alt hide" id="dhold">Maintiens pour revoir ta nuit</button><button id="tovote" class="big-btn">Passer au vote</button></div>
   </section>
 
   <section id="vote" class="card hide">
@@ -69,9 +70,15 @@
     <div class="tale" id="tale"></div>
     <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
+  <section id="wait" class="card hide">
+    <h2 id="wtitle"></h2>
+    <p class="note" id="wnote"></p>
+    <div class="fill"><div id="wcrew" role="status"></div></div>
+  </section>
 </main>
 
 <script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
 <script src="games/nuit/nuit.js"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
 <title>L'Intrus</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
 <link rel="stylesheet" href="games/intrus/intrus.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
 
   <section id="pass" class="card hide">
     <div class="pname"><span id="pav"></span><h2 id="pname"></h2></div>
-    <p class="note">Passe-lui le téléphone. Les autres ne regardent pas !</p>
+    <p class="note" id="pnote">Passe-lui le téléphone. Les autres ne regardent pas !</p>
     <div class="fill">
       <div class="slot">
         <p id="sealed" class="hold">Maintiens le doigt sur le dossier pour voir ton mot</p>
@@ -48,13 +49,38 @@
     <div class="stamp" id="who"></div>
     <p class="words">Le mot était : <b id="rw"></b><br>Le mot proche de l’intrus : <b id="rn"></b></p>
     <p class="note">L’intrus gagne s’il n’est pas démasqué, ou s’il devine le mot !</p>
+    <div id="tally" class="rows hide"></div>
     <div id="out"><p><b>Qui a gagné ?</b></p><div class="two"><button class="alt" id="wonI">L’intrus</button><button class="alt" id="wonG">Le groupe</button></div></div>
     <p class="note" id="saved" role="status"></p>
     <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
+  <section id="vote" class="card hide">
+    <h2>Qui est l’intrus ?</h2>
+    <p class="note">Vote en secret. Les votes s’ouvrent tous en même temps.</p>
+    <div class="folk" id="folk"></div>
+    <div class="actions"><button id="vok" class="big-btn" disabled>Voter</button></div>
+  </section>
+  <section id="guess" class="card hide">
+    <h2>Démasqué !</h2>
+    <label for="gtext">Tu peux encore gagner : quel était leur mot ?</label>
+    <div class="bar" id="gbar"><i></i></div>
+    <input type="text" id="gtext" maxlength="40" autocomplete="off" enterkeyhint="done">
+    <div class="actions"><button id="gok" class="big-btn">C’est mon dernier mot</button></div>
+  </section>
+  <section id="podium" class="card hide">
+    <h2 id="ptitle"></h2>
+    <div id="prank" class="rows"></div>
+    <div class="actions duo"><button id="pagain" class="big-btn"></button><button class="alt" id="pquit">Quitter</button></div>
+  </section>
+  <section id="wait" class="card hide">
+    <h2 id="wtitle"></h2>
+    <p class="note" id="wnote"></p>
+    <div class="fill"><div id="wcrew" role="status"></div></div>
+  </section>
 </main>
 
 <script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
 <script src="games/intrus/intrus.js"></script>
 </body>
 </html>

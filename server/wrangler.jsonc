@@ -6,5 +6,7 @@
   "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
   // Offre gratuite : seuls les Durable Objects avec stockage SQLite sont acceptés.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }],
+  // Aperçu construit par Cloudflare pour chaque pull request : ses salons sont séparés de ceux du vrai serveur.
+  "previews": { "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] } }
 }

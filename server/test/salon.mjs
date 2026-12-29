@@ -68,17 +68,17 @@ assert.equal(last(cut).g.mine.join(), before); step("coupure de réseau, mêmes 
 
 let rounds = 0;
 while (last(a).g.phase !== "end") {
-  const p = mover();
+  const p = mover(), seen = all.map(x => frames.get(x.who).length);
   if (p) {
-    const n = frames.get(p.who).length;
     if (last(p).g.bid && Math.random() < .5) { await p.click("#liar"); await p.waitForSelector("#show:not(.hide)"); }
     else await p.click("#say:not([disabled]):not(.hide)", { timeout: 1500 }).catch(() => p.click("#liar"));
-    await p.waitForFunction(() => true); while (frames.get(p.who).length === n) await p.waitForTimeout(20);
   } else {
     await a.waitForSelector("#snext:not([disabled])", { timeout: 9000 });
     if (!rounds++) { await shot(b, "4-revelation"); assert.equal(new Set(await Promise.all(all.map(x => x.textContent("#ver")))).size, 1); }
     await (rounds % 2 ? a : b).click("#snext:not([disabled])");
   }
+  /* chaque téléphone a reçu la suite avant le geste suivant, même si le serveur est loin */
+  while (all.some((x, k) => frames.get(x.who).length === seen[k])) await a.waitForTimeout(20);
   await a.waitForTimeout(60);
 }
 for (const p of all) await p.waitForSelector("#end:not(.hide)");

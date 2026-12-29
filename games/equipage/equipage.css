@@ -121,7 +121,7 @@ h3{font:400 1.2rem/1.2 var(--display);margin:16px 0 8px;text-align:left}
 @media (orientation:landscape) and (max-height:520px){
   #fly:not(.hide){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:96px 1fr 48px}
   .sky{grid-area:1/1;height:auto;margin:0 0 0 -10px}.ticket{grid-area:2/1;height:auto}.foot{grid-area:3/1}.board{grid-area:1/2/4/3;padding-top:8px;grid-template-columns:repeat(3,1fr)}
-  .sw i{width:38px}.sw[aria-checked=true] i::after{transform:translateX(12px)}.dial i{width:28px;height:28px}.dial i::after{left:12px;height:12px}.sw span,.dial span{font-size:.86rem}
+  .sw i{width:38px}.sw[aria-checked=true] i::after{transform:translateX(12px)}.dial i{width:28px;height:28px}.dial i::after{left:12px;height:12px}.sw,.dial{gap:5px;padding:3px 5px}.sw span,.dial span{font-size:.82rem}
   .board.n4{grid-template-columns:1fr 1fr}.board.n5 .ctl:last-child{grid-column:auto}
   .gust{inset:0 -10px -8px;z-index:8;gap:8px}#grip{width:40vh;height:40vh;font-size:1.2rem}.gust h2{font-size:1.5rem}
   .post{width:80px;height:80px;padding:16px;margin:0 auto 6px;border-width:4px}.secret{min-height:80px}.region svg{height:90px;width:auto}

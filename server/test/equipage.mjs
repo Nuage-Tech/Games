@@ -88,7 +88,7 @@ for (let leg = 0; leg < 4; leg++) {
   if (g(a).phase === "final" || leg === 3) break;
   await phase("report"); const cap = all.find(p => st(p).me === g(p).cap); await shot(cap, "escale-capitaine"); await shot(all.find(p => p !== cap), "escale");
   await cap.click("#perks button"); await phase("vote");
-  await Promise.all(all.map(p => p.click(p === b ? '#who [data-v="-1"]' : leg ? '#who [data-v="-1"]' : p === c ? '#who [data-v="1"]' : '#who [data-v="2"]')));
+  await Promise.all(all.map(p => p.click(p === b ? '#who [data-v="-1"]' : leg ? '#who [data-v="-1"]' : `#who [data-v="${st(p === c ? b : c).me}"]`)));
   await shot(a, `vote-${leg + 1}`); await Promise.all(all.map(p => p.click("#cast")));
 }
 await phase("final"); await shot(a, "accusation"); const si = st(sab).me;

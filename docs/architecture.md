@@ -53,7 +53,7 @@ Constats :
 └── docs/                       cette documentation et le schéma des données
 ```
 
-Principes : pas de backend, pas de base de données, pas de dépendance (ni npm ni CDN) ;
+Principes : pas de backend, pas de base de données, pas de dépendance (ni npm ni CDN), sauf pour le mode « Chacun son téléphone » (voir « Salons ») ;
 chemins **relatifs** (compatible GitHub Pages sous `https://<user>.github.io/<repo>/`) ;
 une page HTML par jeu reste l'URL publique, seul son contenu est allégé.
 
@@ -296,5 +296,22 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **La Grande Galopade** : `simulate` calcule toute la course avant l'animation. Les caractères des animaux (`A`) ont été équilibrés par simulation : sans carte ciblée, chacun gagne entre 7 et 23 % des courses. À refaire si on change une vitesse.
 - **Téléphone dessiné** : les dessins sont gardés en traits (720 × 720), en mémoire seulement. `souvenir` fabrique l'image de la chaîne sur l'appareil, partagée ou téléchargée ; rien n'est envoyé.
 - **Pareil !** : `key` ignore accents, articles, majuscules et pluriels ; le groupe corrige le reste à la main.
-- **Les Dés menteurs** : un seul téléphone, donc seul le joueur suivant peut crier « menteur ».
+- **Les Dés menteurs** : dans les deux modes, seul le joueur suivant peut crier « menteur ».
 - **La Nuit la plus courte** : `mine` garde les cartes reçues, `now` les cartes après la nuit, les trois dernières places étant au centre. Le mode « Yeux fermés » utilise la synthèse vocale du navigateur (`speechSynthesis`) ; sans voix, le texte s'affiche et la nuit continue. En mode « De main en main », les échanges sont appliqués après le tour de table, et l'Insomniaque est remplacé par un villageois.
+
+## Salons : une partie, plusieurs téléphones (29 décembre 2026)
+
+Premier jeu : Les Dés menteurs. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+
+- **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
+- **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
+- **`server/src/salon.js`** : un salon par partie. Joueurs, absences, personne qui mène, effacement (30 minutes sans personne, 2 heures sans jeu, ou dès que tout le monde a quitté).
+- **`server/src/jeux/<jeu>.js`** : règles d'un jeu, sans réseau : `min`, `max`, `options`, `start`, `act`, `waitsFor`, `drop`, `view`. `view` décide de ce que chaque joueur a le droit de voir : ne jamais y mettre un secret des autres.
+- **`shared/js/salon.js`** : `NuageGames.salon({game, min, setup, show, options, describe, onState, onLeave})`, côté téléphone : entrée, QR code, salle d'attente, reconnexion. `shared/js/qrcode.js` (Kazuhiko Arase, licence MIT) n'est chargé que dans la salle d'attente.
+- **Échanges** : le téléphone envoie un geste, le serveur le vérifie puis renvoie à chacun l'état complet qu'il peut voir. Un téléphone coupé retrouve donc sa partie sans rattrapage, grâce à un jeton secret gardé dans `ng.salon`.
+- **Absences** : place gardée ; après une minute, si c'est son tour, les autres peuvent continuer sans ce joueur. On n'entre pas dans une partie commencée.
+- **Statistiques** : enregistrées une seule fois, sur le téléphone qui a créé la partie.
+
+Mise en ligne : Cloudflare est relié au dépôt, dossier racine `server`, projet `nuage-games-salons` (même nom que dans `wrangler.jsonc`). Chaque fusion dans `main` le met à jour.
+
+Essais : dans `server/`, `npm install`, `npm test` (règles), puis `npm run dev` et `npm run test:salon` (téléphones simulés, site servi sur le port 8080 ; demande Playwright). Sur `localhost`, l'adresse du serveur se règle avec `localStorage["ng.salon.serveur"] = '"http://localhost:8787"'`.

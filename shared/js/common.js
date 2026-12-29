@@ -155,8 +155,9 @@
     return p.c;
   }
   NG.color = function (n) { return FACES[faceOf(n) % FACES.length]; };
-  NG.avatar = function (n) {
-    const k = faceOf(n);
+  /** k : numéro de visage imposé, pour montrer le même sur tous les téléphones d'un salon. */
+  NG.avatar = function (n, k) {
+    if (k === undefined) k = faceOf(n);
     return '<i class="ng-av" aria-hidden="true"><svg viewBox="0 0 64 64" fill="#fff"><circle cx="32" cy="32" r="30" fill="' + FACES[k % FACES.length] + '" stroke="#fff" stroke-width="4"/>' +
       EYES[k % EYES.length] + MOUTHS[(k + (k / 12 | 0)) % MOUTHS.length] + '</svg></i>';
   };

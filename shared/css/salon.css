@@ -1,0 +1,26 @@
+/* Salons (shared/js/salon.js) : entrée, salle d'attente, coupures. Les couleurs viennent des variables du jeu. */
+.door form{display:flex;flex-direction:column;flex:1;text-align:left}
+.door{flex:1;display:flex;flex-direction:column}
+.door label{display:block;font-weight:700;margin:6px 0}
+.door input{flex:none}
+#scode{font:400 2rem/1 var(--display);text-align:center;letter-spacing:.3em;text-transform:uppercase}
+#scode::placeholder{font:600 1.05rem Rubik,sans-serif;letter-spacing:0;text-transform:none}
+.serr{min-height:1.4em;margin-top:10px;font-weight:700}
+.invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.qr{aspect-ratio:1;background:#fff;border-radius:16px;overflow:hidden}
+.qr svg{display:block;width:100%;height:100%}
+.invite p{font-weight:600}
+.invite .code{font:400 clamp(2.2rem,12vw,3.2rem)/1 var(--display);letter-spacing:.08em;margin:8px 0 10px}
+.invite .share{width:100%;min-height:48px;padding:6px 10px;font-size:1rem}
+.salon h2{margin-bottom:8px}
+.salon .chips{gap:6px}.salon .chips span{min-height:42px;padding:3px 12px 3px 4px}.salon .chips .ng-av{width:32px;height:32px}
+.salon .chips [data-i]{min-height:44px}
+.salon .note{margin-top:10px}
+.salon .chips span:not([data-i]){cursor:default}
+.chips .away{opacity:.55}
+.sbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;padding:12px 20px;border-radius:18px;background:#1b1b3a;color:#fff;
+  font:700 1rem/1.3 Rubik,system-ui,sans-serif;border:3px solid #fff;width:max-content;max-width:92vw;text-align:center}
+@media (orientation:landscape) and (max-height:520px){
+  .salon:not(.hide){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:4px 20px;align-content:start}
+  .salon .invite{grid-row:1/5;margin:0;align-self:start}.salon .actions{grid-column:2}
+}

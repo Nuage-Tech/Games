@@ -7,13 +7,14 @@ import * as intrus from "./jeux/intrus.js";
 import * as nuit from "./jeux/nuit.js";
 import * as enquete from "./jeux/enquete.js";
 import * as marche from "./jeux/marche.js";
+import * as casse from "./jeux/casse.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */

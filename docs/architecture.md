@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Premier jeu : Les Dés menteurs. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -315,3 +315,15 @@ Premier jeu : Les Dés menteurs. Le site reste statique ; un petit serveur (`ser
 Mise en ligne : Cloudflare est relié au dépôt, dossier racine `server`, projet `nuage-games-salons` (même nom que dans `wrangler.jsonc`). Chaque fusion dans `main` le met à jour.
 
 Essais : dans `server/`, `npm install`, `npm test` (règles), puis `npm run dev` et `npm run test:salon` (téléphones simulés, site servi sur le port 8080 ; demande Playwright). Sur `localhost`, l'adresse du serveur se règle avec `localStorage["ng.salon.serveur"] = '"http://localhost:8787"'`.
+
+
+## L'Équipage (29 décembre 2026)
+
+`equipage.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones (`only: true` dans `NuageGames.salon`). Univers : dirigeable Belle Époque, police Limelight. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/equipage.js`. Phases `role`, `brief`, `fly`, `report`, `vote`, `final`, `end`. Chaque phase a une limite de temps, donc un absent ne bloque jamais la partie.
+- **Contenus** : `server/src/jeux/equipage-postes.js`, huit postes de huit commandes. Les noms et les phrases doivent rester uniques (vérifié par `npm test`) et courts.
+- **Temps réel** : un jeu peut définir `tick(g, heure)`, `due(g)` (prochaine échéance), `live(g)` (état enregistré toutes les 3 secondes au plus) et `presence(g, i, connecté)`. `server/src/salon.js` programme alors un réveil avec `setTimeout`. Un jeu qui ne les définit pas n'est pas concerné. `act` peut renvoyer `"moi"` : seul ce téléphone est mis à jour.
+- **Secrets** : un incident dû au saboteur est identique à un incident dû au hasard. `view` ne donne jamais sa cause, ni le rôle des autres, avant la phase `end`.
+- **Équilibrage** : `node test/equipage.sim.mjs [parties] [difficulté]` fait voler des équipages simulés. À relancer si on change une constante en tête de `equipage.js`.
+- **Essai complet** : `npm run test:equipage` (cinq téléphones simulés, environ deux minutes).

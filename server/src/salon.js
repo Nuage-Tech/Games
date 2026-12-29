@@ -1,8 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
 import * as menteurs from "./jeux/menteurs.js";
+import * as equipage from "./jeux/equipage.js";
 
-/* Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js */
-export const GAMES = { menteurs };
+/*
+ * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
+ * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
+ */
+export const GAMES = { menteurs, equipage };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */
@@ -10,6 +14,7 @@ const PATIENCE = 60_000;        /* attente avant de pouvoir continuer sans un ab
 const EMPTY = 30 * 60_000;      /* salon effacé si plus personne n'est connecté */
 const IDLE = 2 * 3600_000;      /* salon effacé si plus personne ne joue */
 const MAX_SOCKETS = 24;
+const SAVE = 3000;              /* en temps réel, l'état est enregistré au plus à ce rythme */
 
 /**
  * Un salon = une partie. L'état est relu depuis le stockage après une mise en sommeil.
@@ -21,7 +26,7 @@ export class Salon extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
-    ctx.blockConcurrencyWhile(async () => { this.s = await ctx.storage.get("s") || null; });
+    ctx.blockConcurrencyWhile(async () => { this.s = await ctx.storage.get("s") || null; this.arm(); });
   }
 
   /** Ouvre le salon. Renvoie false si ce code est déjà utilisé. */
@@ -41,7 +46,7 @@ export class Salon extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  save() { return this.ctx.storage.put("s", this.s); }
+  save() { this.saved = Date.now(); return this.ctx.storage.put("s", this.s); }
   refuse(ws, why) { try { ws.send(JSON.stringify({ t: "no", why })); ws.close(4000, why); } catch { /* déjà fermé */ } }
   socketsOf(id, but) { return this.ctx.getWebSockets().filter(w => w !== but && w.readyState === 1 && w.deserializeAttachment()?.id === id); }
   /** Le créateur mène la partie ; s'il est absent, c'est le premier joueur connecté. */
@@ -56,7 +61,25 @@ export class Salon extends DurableObject {
     });
   }
   send(ws) { const id = ws.deserializeAttachment()?.id; if (id) try { ws.send(this.view(id)); } catch { /* en cours de fermeture */ } }
-  async commit() { await this.save(); this.ctx.getWebSockets().forEach(w => this.send(w)); }
+  /** Enregistre et prévient tous les téléphones. soft : simple geste de jeu, l'enregistrement peut attendre en temps réel. */
+  async commit(soft) {
+    this.arm();
+    if (!(soft && GAMES[this.s.game].live?.(this.s.g) && Date.now() - this.saved < SAVE)) await this.save();
+    this.ctx.getWebSockets().forEach(w => this.send(w));
+  }
+
+  /** Jeux en temps réel : réveille le salon à la prochaine échéance. L'attente en cours empêche la mise en sommeil. */
+  arm() {
+    clearTimeout(this.timer);
+    const g = this.s?.g, at = g && GAMES[this.s.game].due?.(g);
+    if (at) this.timer = setTimeout(() => this.beat(), Math.max(20, at - Date.now()));
+  }
+  async beat() {
+    const g = this.s?.g;
+    if (!g) return;
+    if (GAMES[this.s.game].tick(g)) await this.commit(true); else this.arm();
+  }
+  presence(p, on) { const s = this.s; if (s.g) GAMES[s.game].presence?.(s.g, s.players.indexOf(p), on); }
 
   async webSocketMessage(ws, raw) {
     if (!this.s) return this.refuse(ws, "inconnu");
@@ -76,7 +99,7 @@ export class Salon extends DurableObject {
       this.socketsOf(out.id).forEach(w => this.refuse(w, "retire"));
       if (s.owner === out.id) s.owner = id;
     }
-    else if (m.t === "start" && boss && lobby && s.players.length >= game.min) { s.g = game.start(s.players.length, s.opts); s.gid = crypto.randomUUID(); ok = true; }
+    else if (m.t === "start" && boss && lobby && s.players.length >= game.min) { s.g = game.start(s.players.length, s.opts); s.gid = crypto.randomUUID(); s.players.forEach(p => p.off && this.presence(p, false)); ok = true; }
     else if (m.t === "again" && boss && s.g?.phase === "end") {
       s.g = null; ok = true;
       s.players = s.players.filter(p => p.token && !(p.off && Date.now() - p.off >= PATIENCE));   /* sans ceux qui sont partis */
@@ -86,8 +109,14 @@ export class Salon extends DurableObject {
       const p = s.players[m.i];
       if (p?.off && Date.now() - p.off >= PATIENCE && game.waitsFor(s.g, m.i)) { game.drop(s.g, m.i); ok = true; }
     }
-    else if (s.g) ok = game.act(s.g, i, m);
-    if (!ok) return this.send(ws);   /* geste refusé ou arrivé trop tard : le téléphone se remet à jour */
+    else if (s.g) {
+      const late = game.tick?.(s.g);   /* une échéance vient de passer : elle compte avant ce geste */
+      ok = game.act(s.g, i, m) || late;
+      if (ok === "moi" && late) ok = true;
+      if (ok) s.last = Date.now();
+      if (ok === true) return this.commit(true);
+    }
+    if (!ok || ok === "moi") return this.send(ws);   /* geste refusé, arrivé trop tard, ou sans effet pour les autres */
     s.last = Date.now();
     await this.commit();
   }
@@ -109,7 +138,7 @@ export class Salon extends DurableObject {
     }
     this.socketsOf(p.id, ws).forEach(w => this.refuse(w, "ailleurs"));
     ws.serializeAttachment({ id: p.id, at: Date.now() });
-    p.off = 0; s.last = Date.now();
+    p.off = 0; s.last = Date.now(); this.presence(p, true);
     await this.ctx.storage.setAlarm(Date.now() + CHECK);
     await this.commit();
   }
@@ -134,7 +163,7 @@ export class Salon extends DurableObject {
   async gone(ws, at) {
     const id = ws.deserializeAttachment()?.id, p = id && this.s?.players.find(x => x.id === id);
     if (!p || p.off || this.socketsOf(id, ws).length) return;
-    p.off = at;
+    p.off = at; this.presence(p, false);
     await this.commit();
   }
 
@@ -154,7 +183,7 @@ export class Salon extends DurableObject {
   }
 
   async wipe() {
-    this.s = null;
+    this.s = null; this.arm();
     this.ctx.getWebSockets().forEach(w => this.refuse(w, "inconnu"));
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();

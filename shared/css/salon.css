@@ -15,12 +15,21 @@
 .salon h2{margin-bottom:8px}
 .salon .chips{gap:6px}.salon .chips span{min-height:42px;padding:3px 12px 3px 4px}.salon .chips .ng-av{width:32px;height:32px}
 .salon .chips [data-i]{min-height:44px}
+.salon .actions.duo:not(:has(>.hide)){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.salon .actions button{padding:8px}
 .salon .note{margin-top:10px}
 .salon .chips span:not([data-i]){cursor:default}
 .chips .away{opacity:.55}
+/* Qui a fini, qui on attend (NG.salonCrew) */
+.await{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center;margin:14px 0}
+.await span{width:74px;text-align:center;opacity:.55}.await .ok{opacity:1}
+.await .ng-av{width:52px;height:52px}.await .ok .ng-av{border-radius:50%;box-shadow:0 0 0 4px var(--ok)}
+.await .away .ng-av{filter:grayscale(1)}
+.await small{display:block;font-weight:700;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.await i:not(.ng-av){display:block;font-style:normal;font-size:.9rem;min-height:1.3em}
 .sbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;padding:12px 20px;border-radius:18px;background:#1b1b3a;color:#fff;
   font:700 1rem/1.3 Rubik,system-ui,sans-serif;border:3px solid #fff;width:max-content;max-width:92vw;text-align:center}
 @media (orientation:landscape) and (max-height:520px){
+  .await{margin:4px 0;gap:4px}.await .ng-av{width:36px;height:36px}
   .salon:not(.hide){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:4px 20px;align-content:start}
   .salon .invite{grid-row:1/5;margin:0;align-self:start}.salon .actions{grid-column:2}
 }

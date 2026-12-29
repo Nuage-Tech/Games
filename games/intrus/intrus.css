@@ -56,6 +56,17 @@ section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;
 #end .note{font-size:.95rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 
+/* Chacun son téléphone */
+.folk{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.folk button{display:flex;align-items:center;gap:9px;min-height:56px;margin:0 0 5px;padding:6px 10px;font-size:1rem;text-align:left;line-height:1.1;overflow-wrap:anywhere}
+.folk span{min-width:0}.folk .ng-av{width:36px;height:36px}.folk button[aria-pressed=true]{background:#f2b84b}
+#guess label{font-weight:700;font-size:1.1rem}#guess input{flex:none;margin-top:4px}
+.bar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;background:#1f5b3a;transform-origin:0 50%}.bar.hurry i{background:#b5162b}
+#tally{margin-top:10px;animation:enter .3s 2.3s ease-out backwards}#tally .rw{padding:4px 12px 4px 6px}#tally .ng-av{width:32px;height:32px}
+#end:has(#tally:not(.hide)) .words~.note:not(#saved){display:none}
+#pass.net .pname h2{font-size:clamp(1.4rem,7vw,2rem);line-height:1.1}
+#tally{order:1}#end:has(#tally:not(.hide)) .actions{order:2}#end:has(#tally:not(.hide)) #saved{font-weight:700;opacity:1;font-size:1.05rem;margin-top:10px;animation:enter .3s 2.3s ease-out backwards}
 @media (max-height:700px) and (orientation:portrait){
   .slot{min-height:192px}#show{width:min(46%,160px)}#hidebtn{min-height:60px;font-size:1.15rem;padding:8px 12px}
   #pass .stamp:not(.long){font-size:min(10vw,2.3rem)}.near{margin-top:14px}.near b{font-size:1.5rem}.hold{font-size:1.15rem}
@@ -75,3 +86,5 @@ section.card::before{content:"Dossier confidentiel";position:absolute;top:-26px;
   #end:not(.hide){display:grid;grid-template-columns:1.2fr 1fr;column-gap:22px;align-items:center;align-content:space-between}#end h2,#end .words~.note:not(#saved){display:none}#end .files{grid-row:1/span 2}#end #out,#end #saved,#end .actions{grid-column:1/-1}#end #saved:empty{display:none}#out p{display:inline-block;margin-right:14px}#out .two{display:inline-grid;width:60%}#out button{min-height:44px}
   .files{margin:12px 0}.file .in{min-height:104px;padding-top:6px}.file .ng-av{width:36px;height:36px}.words{margin:14px 0 4px}
 }
+@media (max-height:700px) and (orientation:portrait){#end:has(#tally:not(.hide)) #who{display:none}#pass.net .pname .ng-av{width:42px;height:42px}#pass.net .slot{min-height:170px}}
+@media (orientation:landscape) and (max-height:520px){.folk{grid-template-columns:repeat(4,1fr);margin-top:8px}.folk button{min-height:46px}#tally{grid-column:1/-1;grid-template-columns:1fr 1fr;margin:0}#pass.net .pname h2{font-size:1.4rem}}

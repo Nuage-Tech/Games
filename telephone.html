@@ -7,6 +7,7 @@
 <title>Téléphone dessiné</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
 <link rel="stylesheet" href="games/telephone/telephone.css">
 </head>
 <body>
@@ -42,6 +43,7 @@
   <section id="guess" class="card hide">
     <label class="lead" for="gtext" id="glabel"></label>
     <div class="paper" id="gpaper"><canvas id="gpad" width="720" height="720"></canvas></div>
+    <div class="bar hide" id="gbar"><i></i></div>
     <textarea id="gtext" maxlength="70" rows="2" autocomplete="off" enterkeyhint="done"></textarea>
     <p class="err" id="gerr" role="alert"></p>
     <div class="actions"><button id="gok" class="big-btn">Raccrocher</button></div>
@@ -59,9 +61,15 @@
     <div id="rank" class="rows"></div>
     <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
   </section>
+  <section id="wait" class="card hide">
+    <h2 id="wtitle"></h2>
+    <p class="note" id="wnote"></p>
+    <div class="fill"><div id="wcrew" role="status"></div></div>
+  </section>
 </main>
 
 <script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
 <script src="games/telephone/telephone.js"></script>
 </body>
 </html>

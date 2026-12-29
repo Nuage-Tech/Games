@@ -1,6 +1,9 @@
 /* La Nuit la plus courte : rôles secrets, une nuit, un vote. Aucun fichier de données. */
 const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id);
-const show=id=>{["setup","pass","role","dusk","night","day","vote","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));scrollTo(0,0)};
+const show=id=>{const el=typeof id==="string"?$(id):id,same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!net||!same)scrollTo(0,0)};
+/* net : dernier état reçu du salon quand chacun a son téléphone, sinon null. Le serveur garde alors les cartes et règle toute la nuit. */
+let net=null,room=null;
+const face=(p,i)=>net?NG.avatar(p,i):NG.avatar(p);
 let P=[],mine=[],now=[],pool=[],who=0,step="",votes=[],log=[],timers=[],run=0,plan=[],stats={};
 /* mine : carte reçue par chaque joueur, puis les trois cartes du centre (P.length à P.length+2) ; now : les mêmes places après la nuit */
 const talk="speechSynthesis" in window;
@@ -48,7 +51,7 @@ function role(){
 }
 function hold(on){
   const k=mine[who];$("tarot").innerHTML=on?card(k):'<span class="back1"><b>Maintiens le doigt pour voir ta carte</b></span>';
-  if(on){$("rok").disabled=false;NG.tap(10)}
+  if(on){if(!net||!net.g.mineDone)$("rok").disabled=false;NG.tap(10)}
 }
 $("tarot").onpointerdown=e=>{if(e.button)return;try{$("tarot").setPointerCapture(e.pointerId)}catch(x){/* pointeur déjà relâché */}hold(true)};
 ["pointerup","pointercancel","lostpointercapture","blur"].forEach(t=>$("tarot").addEventListener(t,()=>hold(false)));
@@ -57,7 +60,7 @@ $("tarot").onclick=e=>{if(e.detail===0&&!e.pointerType)hold(!$("tarot").querySel
 ["role","night"].forEach(s=>{$(s).oncontextmenu=e=>e.preventDefault()});
 let acting=false;
 $("rok").onclick=()=>{
-  hold(false);
+  hold(false);if(net)return net.g.phase==="night"&&step2();
   if(!voice()&&!acting){acting=true;$("tarot").parentNode.classList.add("hide");$("act").classList.remove("hide");$("rok").textContent="C’est fait";$("rok").disabled=true;power($("act"),mine[who],who,()=>{$("rok").disabled=false});return}
   acting=false;$("tarot").parentNode.classList.remove("hide");
   if(++who<P.length)handoff();else if(voice())dusk();else{plan.sort((a,b)=>a.o-b.o).forEach(f=>f.f());day()}
@@ -67,7 +70,7 @@ $("rok").onclick=()=>{
    me : place du joueur éveillé, ou -1 si la carte dort au centre (l'écran s'affiche quand même, personne ne le voit).
    done() quand l'action est finie. En mode « de main en main », les échanges attendent la fin du tour de table. */
 const later=(o,f)=>{if(voice())f();else plan.push({o,f})};
-const people=(me,skip)=>`<div class="ppl">${P.map((p,i)=>i===me||i===skip?"":`<button type="button" data-i="${i}" aria-pressed="false">${NG.avatar(p)}${esc(p)}</button>`).join("")}</div>`;
+const people=(me,skip)=>`<div class="ppl">${P.map((p,i)=>i===me||i===skip?"":`<button type="button" data-i="${i}" aria-pressed="false">${face(p,i)}${esc(p)}</button>`).join("")}</div>`;
 const centre=()=>`<div class="ctr">${[0,1,2].map(i=>`<button type="button" data-i="${P.length+i}" aria-pressed="false">Centre ${i+1}</button>`).join("")}</div>`;
 const seen=(l,t)=>`<p>${t}</p><div class="seen">${l.map(([k,s])=>card(k,esc(s))).join("")}</div>`;
 function choose(el,n,html,cb){
@@ -140,16 +143,19 @@ $("nstop").onclick=()=>{run++;stop_();show("dusk");log=[];now=mine.slice()};
 /* ---------- Le jour ---------- */
 let left=0,iv=0;
 function day(){
-  stop_();step="vote";$("dhow").textContent=`Qui est un loup ? Des cartes ont pu changer de main cette nuit, la tienne aussi. ${P[Math.floor(Math.random()*P.length)]} parle en premier.`;$("dcast").innerHTML=castHtml();
-  const end=performance.now()+NG.opt("nuit.min",5)*60000;clearInterval(iv);NG.keepAwake(true);
-  const tick=()=>{left=Math.max(0,Math.ceil((end-performance.now())/1000));$("clock").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("clock").classList.toggle("hurry",left<=30);if(!left){clearInterval(iv);NG.signal("C’est l’heure du vote !")}};
-  tick();iv=setInterval(tick,250);show("day");
+  stop_();$("dhold").classList.add("hide");step="vote";$("dhow").textContent=`Qui est un loup ? Des cartes ont pu changer de main cette nuit, la tienne aussi. ${P[Math.floor(Math.random()*P.length)]} parle en premier.`;$("dcast").innerHTML=castHtml();
+  clock(NG.opt("nuit.min",5)*60000);show("day");
 }
-$("tovote").onclick=()=>{clearInterval(iv);NG.keepAwake(false);who=0;votes=[];handoff()};
+function clock(ms){
+  const end=performance.now()+ms;clearInterval(iv);NG.keepAwake(true);
+  const tick=()=>{left=Math.max(0,Math.ceil((end-performance.now())/1000));$("clock").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("clock").classList.toggle("hurry",left<=30);if(!left){clearInterval(iv);NG.signal("C’est l’heure du vote !")}};
+  tick();iv=setInterval(tick,250);
+}
+$("tovote").onclick=()=>{if(net)return room.send({t:"ready",p:"day"});clearInterval(iv);NG.keepAwake(false);who=0;votes=[];handoff()};
 function vote(){
-  let pick=-1;$("vq").textContent=`${P[who]}, qui est un loup ?`;$("folk").innerHTML=people(who);$("vok").disabled=true;show("vote");
+  let pick=-1;$("vq").textContent=net?"Qui est un loup ?":`${P[who]}, qui est un loup ?`;$("folk").innerHTML=people(who);$("vok").disabled=true;show("vote");
   $("folk").onclick=e=>{const b=e.target.closest("button");if(!b)return;pick=+b.dataset.i;NG.tap(8);$("folk").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("vok").disabled=false};
-  $("vok").onclick=()=>{votes.push(pick);NG.tap(12);if(++who<P.length)handoff();else verdict()};
+  $("vok").onclick=()=>{NG.tap(12);if(net)return room.send({t:"vote",i:pick});votes.push(pick);if(++who<P.length)handoff();else verdict()};
 }
 /* le plus de voix : éliminé, tous les ex æquo aussi ; si personne n'a plus d'une voix, personne ne l'est */
 function verdict(){
@@ -157,16 +163,101 @@ function verdict(){
   const wolf=P.map((_,i)=>i).filter(i=>now[i]==="loup"),dead=out.some(i=>now[i]==="loup"),scare=out.filter(i=>now[i]==="epouvantail");
   const vill=dead||(!wolf.length&&!out.length),win=i=>scare.length&&scare.includes(i)||(now[i]==="loup"?!dead&&!scare.length:now[i]!=="epouvantail"&&vill);
   const names=l=>l.map(i=>P[i]).join(", ").replace(/, ([^,]*)$/," et $1"),s=NG.session("nuit");
-  P.forEach((p,i)=>s.add(p,{d:1,v:win(i)?1:0,loup:now[i]==="loup"?1:0,vloup:now[i]==="loup"&&win(i)?1:0,juste:now[votes[i]]==="loup"?1:0,votes:1}));
+  /* en salon, une seule sauvegarde par partie, sur le téléphone qui l'a créée */
+  if(!net||room.once(net.gid))P.forEach((p,i)=>s.add(p,{d:1,v:win(i)?1:0,loup:now[i]==="loup"?1:0,vloup:now[i]==="loup"&&win(i)?1:0,juste:now[votes[i]]==="loup"?1:0,votes:votes[i]===null?0:1}));
   $("etitle").textContent=scare.length&&!dead?"L’épouvantail vous a bien eus":vill?"Le village dort tranquille":wolf.length?"Les loups l’emportent":"Personne ne gagne";
   $("why").textContent=(out.length?`${names(out)} ${out.length>1?"sont éliminés":"est éliminé"}. `:"Personne n’est éliminé. ")+(wolf.length?`${wolf.length>1?"Les loups étaient":"Le loup était"} ${names(wolf)}.`:"Les loups dormaient au centre : il n’y en avait aucun parmi vous.");
-  $("rank").innerHTML=P.map((p,i)=>i).sort((a,b)=>win(b)-win(a)).map(i=>`<div class="rw ${win(i)?"top":""} ${out.includes(i)?"gone":""}">${NG.avatar(P[i])}<span class="n">${esc(P[i])}<small>${mine[i]===now[i]?R[now[i]].n:`${R[mine[i]].n}, devenu ${R[now[i]].n}`}${c[i]?`, ${c[i]} voix`:""}, a voté ${esc(P[votes[i]])}</small></span><span class="mini">${art(now[i])}</span></div>`).join("");
+  $("rank").innerHTML=P.map((p,i)=>i).sort((a,b)=>win(b)-win(a)).map(i=>`<div class="rw ${win(i)?"top":""} ${out.includes(i)?"gone":""}">${face(P[i],i)}<span class="n">${esc(P[i])}<small>${mine[i]===now[i]?R[now[i]].n:`${R[mine[i]].n}, devenu ${R[now[i]].n}`}${c[i]?`, ${c[i]} voix`:""}, ${votes[i]===null?"n’a pas voté":`a voté ${esc(P[votes[i]])}`}</small></span><span class="mini">${art(now[i])}</span></div>`).join("");
   $("tale").innerHTML=`<b>Ce qui s’est passé cette nuit</b>${log.map(t=>`<p>${esc(t)}</p>`).join("")}<p>Au centre : ${mine.slice(P.length).map(k=>R[k].n).join(", ")}.</p>`;
   show("end");NG.confetti(["#f0b93a","#f6ead0","#d9472b","#4560b8"]);
 }
-$("start").onclick=()=>{acting=false;$("tarot").parentNode.classList.remove("hide");newGame()};$("again").onclick=$("start").onclick;$("menu").onclick=()=>show("setup");
+$("start").onclick=()=>{acting=false;$("tarot").parentNode.classList.remove("hide");newGame()};$("again").onclick=()=>net?room.send({t:"again"}):$("start").onclick();$("menu").onclick=()=>net?room.leave():show("setup");
+
+/* ---------- Chacun son téléphone : toute la nuit se joue en même temps, sans fermer les yeux ----------
+   Le serveur ne donne que la carte du joueur et ce que son pouvoir lui montre. */
+let key="",stage="",chosen=null;
+const place=i=>i<P.length?P[i]:`carte ${i-P.length+1} du centre`;
+/* ce que le joueur a appris cette nuit */
+function learned(g){
+  const k=g.role,s=g.saw;
+  if(k==="loup"&&g.pack.length>1)return `<p>La meute de cette nuit :</p><div class="cast">${g.pack.map(i=>`<span>${face(P[i],i)}${esc(P[i])}</span>`).join("")}</div>`;
+  if(k==="lutin"&&s)return `<p>Tu as échangé les cartes ${esc(NG.de(P[s[0][0]]))} et ${esc(NG.de(P[s[1][0]]))}, sans les voir.</p>`;
+  if(k==="insomniaque"&&s)return seen([[s[0][1],s[0][1]===k?"rien n’a changé":"on t’a échangé !"]],"Ta carte au petit matin :");
+  if(k==="pie"&&s)return seen([[s[0][1],`volé à ${P[s[0][0]]}`]],"Ta nouvelle carte :");
+  return s?seen(s.map(([i,c])=>[c,place(i)]),"Tu as vu :"):"";
+}
+/* la nuit : d'abord sa carte, puis un geste pour tout le monde, avec ou sans pouvoir */
+function step2(){
+  const g=net.g;
+  if(stage==="card"){stage="act";nightAct();return}
+  stage="done";$("rok").disabled=true;room.send({t:"ready",p:"night"});
+}
+function nightAct(){
+  const g=net.g,k=g.role,el=$("act"),known=learned(g),me=net.me;
+  $("tarot").parentNode.classList.add("hide");el.classList.remove("hide");el.onclick=null;$("rok").textContent="C’est fait";$("rok").disabled=true;
+  if(known){el.innerHTML=known;$("rok").disabled=false;return}
+  const go=p=>{chosen=p;room.send({t:"act",p})};
+  if(k==="loup")choose(el,()=>1,`<p>Tu es le seul loup. Regarde une carte du centre.</p>${centre()}`,go);
+  else if(k==="voyante")choose(el,l=>l[0]>=P.length?2:1,`<p>Regarde la carte d’un joueur…</p>${people(me)}<p>… ou deux cartes du centre</p>${centre()}`,l=>go(l[0]>=P.length&&l[1]<P.length?[l[1]]:l));
+  else if(k==="pie")choose(el,()=>1,`<p>Avec qui échanges-tu ta carte ?</p>${people(me)}`,go);
+  else if(k==="lutin")choose(el,()=>2,`<p>Choisis deux joueurs : leurs cartes vont s’échanger.</p>${people(me)}`,go);
+  else choose(el,()=>1,`<p>${k==="epouvantail"?"Tu gagnes si on t’élimine. De qui vas-tu te méfier tout haut ?":k==="insomniaque"?"Tu verras ta carte au petit matin. De qui te méfies-tu d’instinct ?":"Tu dors. De qui te méfies-tu d’instinct ?"}</p>${people(me)}`,([c])=>{el.innerHTML=`<p>Garde ${esc(P[c])} à l’œil…</p>`;$("rok").disabled=false});
+}
+function story(g){
+  const l=[],n=P.length,W=P.map((_,i)=>i).filter(i=>g.mine[i]==="loup");
+  if(W.length>1)l.push(`${W.map(i=>P[i]).join(", ").replace(/, ([^,]*)$/," et $1")} se sont reconnus entre loups.`);
+  ["loup","voyante","pie","lutin"].forEach(k=>{
+    const i=g.mine.indexOf(k),m=i<n&&g.moves[i];if(!m)return;const saw=m.map(c=>`${c<n?`la carte ${NG.de(P[c])}`:seat(c)} : ${R[g.mine[c]].n}`).join(", ");
+    l.push(k==="loup"?`${P[i]}, loup solitaire, a vu ${saw}.`:k==="voyante"?`${P[i]}, voyante, a vu ${saw}.`:k==="pie"?`${P[i]}, pie voleuse, a pris ${saw}.`:`${P[i]}, lutin farceur, a échangé les cartes ${NG.de(P[m[0]])} et ${NG.de(P[m[1]])}.`);
+  });
+  const i=g.mine.indexOf("insomniaque");if(i>=0&&i<n)l.push(`${P[i]}, insomniaque, s’est vu ${R[g.now[i]].n} au petit matin.`);
+  return l;
+}
+const readyOf=g=>{const on=P.map((_,i)=>i).filter(i=>!g.away[i]);return `(${on.filter(i=>g.done[i]).length} sur ${on.length})`};
+function onState(s){
+  const g=s.g,me=s.me,k=[s.gid,g.phase].join(),fresh=k!==key;key=k;net=s;pool=g.pool;$("info").textContent="";
+  $("role").classList.add("net");
+  if(fresh){clearInterval(iv);peek(false)}
+  if(g.phase==="night"){
+    mine=[];mine[me]=g.role;who=me;
+    if(g.mineDone){hold(false);$("wtitle").textContent="Tu te rendors";$("wnote").textContent="Le jour se lève quand tout le monde a fini sa nuit.";$("wcrew").innerHTML=`<div class="moonrise"></div><p class="nb">${g.count} sur ${g.of}</p>`;return show("wait")}
+    if(fresh){stage="card";$("rwho").innerHTML=`${face(P[me],me)}${esc(P[me])}`;$("tarot").parentNode.classList.remove("hide");hold(false);$("act").classList.add("hide");$("rok").textContent="Et maintenant…";$("rok").disabled=true;show("role");NG.tap(40)}
+    else if(stage==="act"&&chosen){if(g.saw){chosen=null;nightAct()}else room.send({t:"act",p:chosen})}   /* sans réponse : la connexion a coupé, on renvoie */
+    else if(stage==="done")room.send({t:"ready",p:"night"});
+  }else if(g.phase==="day"){
+    if(fresh){
+      $("dhow").textContent=`Qui est un loup ? Des cartes ont pu changer de main cette nuit, la tienne aussi. ${g.first===me?"Tu parles":`${P[g.first]} parle`} en premier.`;$("dcast").innerHTML=castHtml();
+      $("dhold").classList.remove("hide");clock(g.left);NG.beep(660,.3);NG.tap(60);
+    }
+    $("tovote").disabled=g.done[me];$("tovote").textContent=g.done[me]?`On attend les autres ${readyOf(g)}`:"Prêt à voter";show("day");
+  }else if(g.phase==="vote"){
+    if(g.done[me]){$("wtitle").textContent="A voté !";$("wnote").textContent="Le verdict tombe dès que tout le monde a voté.";$("wcrew").innerHTML=NG.salonCrew(s,g.done,g.away);return show("wait")}
+    if(fresh){who=me;vote();NG.tap(40)}
+  }else{
+    const boss=me===s.host;$("again").textContent=boss?"Nouvelle partie":`On attend ${P[s.host]}`;$("again").disabled=!boss;$("menu").textContent="Quitter";
+    if(!fresh)return;
+    if(g.stop){$("etitle").textContent="Il n’y a plus assez de joueurs";$("why").textContent="";$("rank").innerHTML=$("tale").innerHTML="";return show("end")}
+    mine=g.mine;now=g.now;votes=g.votes;log=story(g);verdict();
+  }
+}
+/* le jour, revoir sa carte et ce qu'on a appris, le temps d'un appui */
+function peek(on){
+  $("dhold").classList.toggle("held",on);$("day").classList.toggle("peek",on);$("clock").classList.toggle("hide",on);$("dmine").classList.toggle("hide",!on);if(!on){$("dmine").innerHTML="";return}
+  const g=net.g;$("dmine").innerHTML=`<p>Ta carte du soir : ${R[g.role].n}</p>${learned(g)||`<div class="seen">${card(g.role)}</div>`}`;NG.tap(10);
+}
+$("dhold").onpointerdown=e=>{if(e.button)return;try{$("dhold").setPointerCapture(e.pointerId)}catch(x){/* pointeur déjà relâché */}peek(true)};
+["pointerup","pointercancel","lostpointercapture","blur"].forEach(t=>$("dhold").addEventListener(t,()=>peek(false)));
+$("dhold").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)peek(true)}};$("dhold").onkeyup=()=>peek(false);
+$("dhold").onclick=e=>{if(e.detail===0&&!e.pointerType)peek(!$("dhold").classList.contains("held"))};$("day").oncontextmenu=e=>e.preventDefault();
+room=NG.salon({
+  game:"nuit",min:4,setup:$("setup"),show,players:P,onState,
+  options:()=>({min:NG.opt("nuit.min",5)}),
+  describe:o=>`Chacun joue sa nuit en secret, tous en même temps. Puis ${o.min} minutes de débat. 4 à 10 joueurs.`,
+  onLeave(){net=null;key="";$("role").classList.remove("net");clearInterval(iv);peek(false);hold(false);NG.keepAwake(false);acting=false;$("dhold").classList.add("hide");$("tarot").parentNode.classList.remove("hide");$("again").disabled=$("tovote").disabled=false;$("again").textContent="Rejouer";$("menu").textContent="Changer les joueurs";$("tovote").textContent="Passer au vote"}
+});
 addEventListener("pagehide",stop_);if(talk)speechSynthesis.getVoices();
 NG.panel({
-  rules:"Chacun reçoit un rôle secret, et trois cartes restent au centre. La nuit, certains rôles agissent : regarder une carte, en échanger deux… Ta carte peut donc changer sans que tu le saches. Seule compte celle que tu as à la fin.\nLe jour, débattez, bluffez, accusez, puis votez tous en secret. Le village gagne si un loup est éliminé. S’il n’y a aucun loup parmi vous, il gagne si personne n’est éliminé, c’est-à-dire si personne n’a plus d’une voix. L’épouvantail, à partir de 7 joueurs, gagne seul s’il est éliminé.",
-  options:[{id:"nuit.min",label:"Durée du débat",def:5,choices:[[3,"3 minutes"],[5,"5 minutes"],[8,"8 minutes"]]},{id:"nuit.sec",label:"Temps par rôle la nuit",def:10,choices:[[7,"7 secondes"],[10,"10 secondes"],[15,"15 secondes"]]}]
+  rules:"Chacun reçoit un rôle secret, et trois cartes restent au centre. La nuit, certains rôles agissent : regarder une carte, en échanger deux… Ta carte peut donc changer sans que tu le saches. Seule compte celle que tu as à la fin.\nLe jour, débattez, bluffez, accusez, puis votez tous en secret. Le village gagne si un loup est éliminé. S’il n’y a aucun loup parmi vous, il gagne si personne n’est éliminé, c’est-à-dire si personne n’a plus d’une voix. L’épouvantail, à partir de 7 joueurs, gagne seul s’il est éliminé.\nChacun son téléphone : pas besoin de fermer les yeux, tout le monde joue sa nuit en même temps sur son écran.",
+  options:[{id:"nuit.min",label:"Durée du débat",def:5,choices:[[3,"3 minutes"],[5,"5 minutes"],[8,"8 minutes"]]},{id:"nuit.sec",label:"Temps par rôle la nuit",def:10,choices:[[7,"7 secondes"],[10,"10 secondes"],[15,"15 secondes"]]}],
+  onChange:()=>{if(room)room.sync()}
 });

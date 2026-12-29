@@ -43,8 +43,13 @@ h2{font-size:1.9rem}
 .rw.gone{outline:3px solid #c2301a}
 .tale{text-align:left;margin-top:14px;display:grid;gap:6px}
 .tale p{padding:5px 12px;border-left:4px solid #f0b93a}
+/* Chacun son téléphone */
+#dhold{touch-action:none}#day.peek h2,#day.peek #dhow,#day.peek #dcast{display:none}#dhold.held{background:#4560b8}
+#day{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#dmine{align-content:center}
+#wcrew .nb{font:400 2.4rem/1 var(--display)}
 @media (max-height:700px) and (orientation:portrait){.tarot{width:min(60vw,33vh)}.back1 b{font-size:1rem}.voice{font-size:1.25rem;min-height:3.6em}.ppl button{min-height:50px}.seen .rc{width:116px;height:152px}.seen .rc b{font-size:.92rem}.moonrise{width:90px;height:90px;margin:16px auto}}
 @media (orientation:landscape) and (max-height:520px){
   .tarot{width:auto;height:min(52vh,210px);margin:2px auto}.back1{padding:12px}.back1 b{font-size:.86rem}.rc{padding:10px}.rc b{font-size:1.1rem}.rc small{font-size:.78rem}
   #role .act{margin:0}.ppl{grid-template-columns:repeat(5,1fr);gap:4px 8px}.ppl button{min-height:44px;padding:4px 8px}.ppl .ng-av{width:28px;height:28px}.ctr button{min-height:44px;margin-bottom:4px}.voice{min-height:1.9em;font-size:1.05rem;padding:4px 14px;margin-top:0}#night .act{gap:4px;margin-top:2px}#night .actions{padding-top:4px}.quit2{min-height:44px}.moonrise{display:none}.clock{font-size:4.2rem}.seen .rc{height:132px}
 }
+@media (orientation:landscape) and (max-height:520px){#role.net:has(#act:not(.hide)) .pname{display:none}#wcrew .moonrise{display:none}}

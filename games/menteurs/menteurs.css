@@ -40,6 +40,11 @@ header>div{font-size:1.8rem}
 /* Chacun son téléphone */
 .cm.away .ng-av{filter:grayscale(1);opacity:.6}
 .wait{padding:14px 10px;font-weight:700;font-size:1.12rem;text-wrap:balance}
+/* Avec « Pile-poil ! », l'annonce prend toute la largeur et les deux réponses se partagent la ligne du dessous */
+#turn .pile{background:#1f6b4a;color:#fff;box-shadow:0 6px 0 #0d3322;font:400 1.7rem/1 var(--display)}
+#acts:has(>.pile:not(.hide)){grid-template-columns:1fr 1fr;gap:10px 12px}
+#acts:has(>.pile:not(.hide)) button{min-height:56px;white-space:nowrap}
+#acts:has(>.pile:not(.hide)) #say{grid-column:1/-1}
 /* On soulève les gobelets */
 .table{display:grid;gap:8px;text-align:left}
 .tb{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:7px 10px;border-radius:14px;background:#1f6b4a;color:#fff}
@@ -52,11 +57,20 @@ header>div{font-size:1.8rem}
 .count{font:400 3.6rem/1 var(--display);margin-top:14px}
 .verdict{font-weight:700;font-size:1.12rem;min-height:2.8em;margin-top:4px;text-wrap:balance}
 @media (max-height:700px) and (orientation:portrait){.bid{min-height:70px}.bid .w{font-size:2.3rem}.bid svg{width:44px;height:44px}.tray{min-height:52px;margin:7px 0}.die{width:40px;height:40px}.me{font-size:1.5rem}.me .ng-av{width:30px;height:30px}#hold{min-height:50px}.qty button{min-height:46px}.cm .ng-av{width:26px;height:26px}.mine{padding:8px 10px}.tb{padding:3px 10px}.tb .ng-av{width:26px;height:26px}.count{font-size:2.4rem;margin-top:4px}}
+/* très petits écrans (iPhone SE de 2016) : tout tient sans défiler, même avec trois réponses */
+@media (max-height:600px) and (orientation:portrait){
+  header>div{font-size:1.25rem}header small{font-size:.8rem}
+  #hold{font-size:.95rem;min-height:46px;padding:6px 10px}.tray{min-height:48px;margin:5px 0}
+  #acts:has(>.pile:not(.hide)){grid-template-columns:1.2fr 1fr 1fr;gap:8px}#acts:has(>.pile:not(.hide)) button{padding:6px 4px;font-size:1.25rem}
+  #acts:has(>.pile:not(.hide)) #say{grid-column:auto;font-size:.95rem;white-space:normal}#acts:has(>.pile:not(.hide)):has(#say.hide){grid-template-columns:1fr 1fr}
+  .bid{min-height:52px;grid-auto-flow:column;gap:12px}.bid .w{font-size:1.9rem}.bid svg{width:38px;height:38px}
+}
 @media (orientation:landscape) and (max-height:520px){
   #turn:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-content:start}
   .crew{grid-column:1/-1}.cm{grid-template-columns:auto auto;padding:3px 8px;max-width:none;align-items:center}.cm .ng-av{width:24px;height:24px;grid-row:1/3}
   .mine{grid-column:1;grid-row:2/4;margin:0;padding:8px 12px}.bid{grid-column:2;grid-row:2;min-height:52px;grid-auto-flow:column}.bid .w{font-size:1.8rem}.bid svg{width:36px;height:36px}
   .make{grid-column:2;grid-row:3;grid-template-columns:auto 1fr;align-items:center}.qty{gap:4px}.qty button{width:44px;min-height:44px}.qty b{min-width:1.6em;font-size:1.8rem}
   #turn .actions{grid-column:1/-1;padding-top:2px}.tray{min-height:50px;margin:5px 0}.die{width:38px;height:38px}.me{font-size:1.4rem}.me .ng-av{width:28px;height:28px}#hold{min-height:44px}
+  #acts:has(>.pile:not(.hide)){grid-template-columns:3fr 2fr 2fr;grid-auto-flow:row}#acts:has(>.pile:not(.hide)) button{min-height:48px}#acts:has(>.pile:not(.hide)) #say{grid-column:auto}#acts:has(>.pile:not(.hide)):has(#say.hide){grid-template-columns:1fr 1fr}
   .table{grid-template-columns:1fr 1fr}.tb .die{width:28px;height:28px}.table:has(>.tb:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}.table:has(>.tb:nth-child(5)) .tb{padding:4px 6px;gap:4px}.table:has(>.tb:nth-child(5)) .nm{width:62px;font-size:.9rem;gap:4px}.table:has(>.tb:nth-child(5)) .die{width:20px;height:20px}.table:has(>.tb:nth-child(5)) .ds{gap:3px;flex-wrap:nowrap}.count{font-size:2rem;margin-top:0}.verdict{min-height:1.4em;margin-top:0}#show{padding-top:6px}#show h2{font-size:1.4rem}#show .actions{padding-top:6px}
 }

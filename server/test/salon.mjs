@@ -66,11 +66,12 @@ await cut.context().setOffline(true); await cut.waitForSelector("text=Connexion 
 await cut.context().setOffline(false); await cut.waitForSelector(".sbar.hide", { state: "attached", timeout: 15000 });
 assert.equal(last(cut).g.mine.join(), before); step("coupure de réseau, mêmes dés au retour");
 
-let rounds = 0;
+let rounds = 0, piles = 0;
 while (last(a).g.phase !== "end") {
   const p = mover(), seen = all.map(x => frames.get(x.who).length);
   if (p) {
-    if (last(p).g.bid && Math.random() < .5) { await p.click("#liar"); await p.waitForSelector("#show:not(.hide)"); }
+    if (await p.isVisible("#pile") && Math.random() < .4) { await p.click("#pile"); await p.waitForSelector("#show:not(.hide)"); piles++; }
+    else if (last(p).g.bid && Math.random() < .5) { await p.click("#liar"); await p.waitForSelector("#show:not(.hide)"); }
     else await p.click("#say:not([disabled]):not(.hide)", { timeout: 1500 }).catch(() => p.click("#liar"));
   } else {
     await a.waitForSelector("#snext:not([disabled])", { timeout: 9000 });
@@ -82,7 +83,7 @@ while (last(a).g.phase !== "end") {
   await a.waitForTimeout(60);
 }
 for (const p of all) await p.waitForSelector("#end:not(.hide)");
-await shot(a, "5-fin"); await shot(c, "5-fin-invite"); step(`partie complète en ${rounds} manches`);
+await shot(a, "5-fin"); await shot(c, "5-fin-invite"); step(`partie complète en ${rounds} manches, dont ${piles} « Pile-poil ! »`);
 
 /* le serveur n'a jamais envoyé les dés des autres avant la révélation */
 for (const [who, list] of frames) for (const m of list) if (m.g?.phase === "turn") assert.ok(!("dice" in m.g) && m.g.mine.length === (m.g.left[m.me] ?? 0), who);

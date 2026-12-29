@@ -3,7 +3,7 @@ const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id);
 const show=id=>{const el=typeof id==="string"?$(id):id;const same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!same||!room)scrollTo(0,0)};
 let P=[],dice=[],left=[],turn=0,bid=null,q=1,f=2,stats={},timers=[],outs=[];
 /* net : dernier état reçu du salon quand chacun a son téléphone, sinon null. Le serveur arbitre alors toute la partie. */
-let net=null,room=null,key="",skipT=0;
+let net=null,room=null,key="",skipT=0,full=5;   /* full : dés de chacun au départ, à ne pas dépasser */
 const START=()=>NG.opt("menteurs.n",5),JOKER=()=>net?net.opts.joker:NG.opt("menteurs.joker",1);
 const me=()=>net?net.me:turn,face=i=>net?NG.avatar(P[i],i):NG.avatar(P[i]);
 NG.playerSetup({players:P,min:2,max:6});
@@ -34,7 +34,7 @@ function play(){
   $("me").innerHTML=!net?`${face(turn)}À toi, ${esc(P[turn])}`:out?"Tu regardes la fin":my?`${face(turn)}À toi de parler`:`${face(net.me)}Tes dés`;
   if(net)$("tray").innerHTML=out?"":dice[net.me].map(v=>box(v)).join(""),$("tray").setAttribute("aria-label","Tes dés : "+dice[net.me].join(", "));else hide_();
   $("hold").classList.toggle("hide",!!net);$("tray").classList.toggle("hide",!!out);
-  $("liar").classList.toggle("hide",!bid);$("make").classList.toggle("hide",!my||!!maxed());$("say").classList.toggle("hide",!!maxed());$("acts").classList.toggle("hide",!my);
+  $("liar").classList.toggle("hide",!bid);$("pile").classList.toggle("hide",!bid||left[turn]>=full);$("make").classList.toggle("hide",!my||!!maxed());$("say").classList.toggle("hide",!!maxed());$("acts").classList.toggle("hide",!my);
   waiting(my);faces();ready();show("turn");
 }
 /* En salon : qui on attend, et la possibilité de continuer sans un joueur parti depuis plus d'une minute */
@@ -72,23 +72,32 @@ $("liar").onclick=()=>{
   if(net)return room.send({t:"liar"});
   const by=turn,b=bid,n=dice.flat().filter(v=>hits(v,b)).length,lied=n<b.q,loser=lied?b.by:by;
   stats[P[by]]=NG.tally(stats[P[by]],{accuse:1,juste:lied?1:0});stats[P[b.by]]=NG.tally(stats[P[b.by]],{pris:lied?1:0});
-  reveal({by,bid:b,n,lied,loser,dead:left[loser]===1},alive(),()=>{
-    left[loser]--;const dead=!left[loser],l=alive();if(dead)outs.push(loser);
-    $("snext").disabled=false;$("snext").onclick=()=>l.length<2?finish(l[0]):deal(dead?nxt(loser):loser);
-  });
+  reveal({by,bid:b,n,lied,loser,dead:left[loser]===1},alive(),()=>settle(loser,-1));
 };
+/* ---------- « Pile-poil ! » : compte exact, on regagne un dé perdu ; sinon on en perd un autre ---------- */
+$("pile").onclick=()=>{
+  if(net)return room.send({t:"pile"});
+  const by=turn,b=bid,n=dice.flat().filter(v=>hits(v,b)).length,exact=n===b.q;
+  stats[P[by]]=NG.tally(stats[P[by]],{pile:1,poil:exact?1:0});
+  reveal({pile:true,by,bid:b,n,exact,loser:exact?null:by,dead:!exact&&left[by]===1},alive(),()=>settle(by,exact?1:-1));
+};
+/* fin d'une révélation : le joueur i gagne ou perd un dé, puis relance */
+function settle(i,d){
+  left[i]+=d;const dead=!left[i],l=alive();if(dead)outs.push(i);
+  $("snext").disabled=false;$("snext").onclick=()=>l.length<2?finish(l[0]):deal(dead?nxt(i):i);
+}
 const hits=(v,b)=>v===b.f||(JOKER()&&v===1);
-/* r = {by, bid, n, lied, loser, dead}, seats : joueurs qui avaient des dés, done : appelé quand le compte est fini */
+/* r = {by, bid, n, lied, loser, dead} ou, pour « Pile-poil ! », {pile, by, bid, n, exact, loser, dead} ; seats : joueurs qui avaient des dés, done : appelé quand le compte est fini */
 function reveal(r,seats,done){
   const b=r.bid,last=r.dead&&seats.length<3;
-  $("shq").innerHTML=`${esc(P[r.by])} ne croit pas ${esc(P[b.by])} <small>Annonce : au moins ${b.q} dé${b.q>1?"s":""} de ${b.f}${JOKER()?", têtes de mort comprises":""}</small>`;
+  $("shq").innerHTML=`${r.pile?`${esc(P[r.by])} dit « Pile-poil ! »`:`${esc(P[r.by])} ne croit pas ${esc(P[b.by])}`} <small>Annonce${r.pile?` de ${esc(P[b.by])}`:""} : au moins ${b.q} dé${b.q>1?"s":""} de ${b.f}${JOKER()?", têtes de mort comprises":""}</small>`;
   $("table").innerHTML=seats.map(i=>`<div class="tb"><span class="nm">${face(i)}<span>${esc(P[i])}</span></span><span class="ds" aria-label="${dice[i].join(", ")}">${dice[i].map(v=>box(v)).join("")}</span></div>`).join("");
   $("cnt").textContent="0";$("ver").textContent="";$("snext").disabled=true;$("snext").textContent="Rejeter les dés";show("show");NG.beep(140,.3);
   const on=[...$("table").querySelectorAll(".die")].filter(d=>hits(+d.dataset.v,b)),gap=NG.calm()?60:Math.min(420,2600/Math.max(1,on.length));
   on.forEach((d,i)=>timers.push(setTimeout(()=>{d.classList.add("hit");$("cnt").textContent=i+1;NG.beep(300+i*45,.1);NG.tap(8)},700+i*gap)));
   timers.push(setTimeout(()=>{
-    $("cnt").textContent=`${r.n} sur ${b.q}`;$("ver").textContent=`${r.lied?`${P[b.by]} a menti !`:`${P[b.by]} disait vrai !`} ${P[r.loser]} perd un dé${r.dead?" et quitte la table":""}.`;
-    if(NG.soundOn()&&navigator.vibrate)navigator.vibrate(r.lied?[60,40,160]:80);NG.beep(r.lied?620:200,.35);
+    $("cnt").textContent=`${r.n} sur ${b.q}`;$("ver").textContent=r.exact?`Pile-poil ! ${P[r.by]} regagne un dé.`:`${r.pile?"Raté, le compte n’y est pas !":r.lied?`${P[b.by]} a menti !`:`${P[b.by]} disait vrai !`} ${P[r.loser]} perd un dé${r.dead?" et quitte la table":""}.`;
+    if(NG.soundOn()&&navigator.vibrate)navigator.vibrate(r.lied||r.exact?[60,40,160]:80);NG.beep(r.exact?880:r.lied?620:200,.35);
     if(last)$("snext").textContent="Voir le capitaine";
     done();
   },1000+on.length*gap));
@@ -103,14 +112,14 @@ function podium(r){
   show("end");NG.confetti(["#f2a81d","#c9252b","#fff8e6","#1f6b4a"]);
 }
 const stopTimers=()=>{timers.forEach(clearTimeout);timers=[];clearTimeout(skipT)};
-function newGame(){stopTimers();left=P.map(START);stats={};outs=[];deal(Math.floor(Math.random()*P.length))}
+function newGame(){stopTimers();full=START();left=P.map(()=>full);stats={};outs=[];deal(Math.floor(Math.random()*P.length))}
 $("start").onclick=newGame;$("again").onclick=()=>net?room.send({t:"again"}):newGame();$("menu").onclick=()=>net?room.leave():show("setup");
 
 /* ---------- Chacun son téléphone : le serveur envoie l'état, ce téléphone l'affiche ---------- */
 const endLabels=(a,b)=>{$("again").textContent=a;$("menu").textContent=b};
 let shown="";
 function onState(s){
-  const g=s.g,was=net,old=turn,oldBid=bid;net=s;P.splice(0,P.length,...s.players.map(p=>p.name));left=g.left;turn=g.turn;bid=g.bid;
+  const g=s.g,was=net,old=turn,oldBid=bid;net=s;P.splice(0,P.length,...s.players.map(p=>p.name));left=g.left;turn=g.turn;bid=g.bid;full=s.opts.n;
   dice=g.dice||P.map((_,i)=>i===s.me?g.mine:[]);
   const id=[s.gid,g.round,g.phase].join(),again=id===shown;shown=id;
   if(g.phase==="turn"){
@@ -121,7 +130,7 @@ function onState(s){
   }else if(g.phase==="show"){
     if(again)return;
     stopTimers();
-    /* les dés dévoilés sont ceux d'avant la perte : la table garde le joueur qui vient de perdre son dernier dé */
+    /* les dés dévoilés sont ceux d'avant le résultat : la table garde le joueur qui vient de perdre son dernier dé */
     const t=Date.now()+g.wait;
     reveal(g.rev,P.map((_,i)=>i).filter(i=>dice[i].length),()=>{
       timers.push(setTimeout(()=>{$("snext").disabled=false},Math.max(0,t-Date.now())+150));$("snext").onclick=()=>room.send({t:"next"});
@@ -144,7 +153,7 @@ room=NG.salon({
   onLeave:()=>{stopTimers();if(table)P.splice(0,P.length,...table);table=null;net=null;shown=key="";$("info").textContent="";$("again").disabled=false;endLabels("Rejouer","Changer les joueurs")}
 });
 NG.panel({
-  rules:"Chacun a ses dés cachés. À ton tour, maintiens le doigt pour voir les tiens, puis annonce combien de dés d’une valeur il y a sur toute la table, par exemple « cinq 4 ». Chaque annonce doit monter : plus de dés, ou autant de dés d’une valeur plus haute.\nTu ne crois pas l’annonce précédente ? Crie « menteur ! ». On compte tous les dés : s’il y en a assez, tu perds un dé ; sinon, c’est le menteur qui en perd un. Le dernier à avoir des dés gagne.\nLes têtes de mort remplacent n’importe quelle valeur.",
+  rules:"Chacun a ses dés cachés. À ton tour, maintiens le doigt pour voir les tiens, puis annonce combien de dés d’une valeur il y a sur toute la table, par exemple « cinq 4 ». Chaque annonce doit monter : plus de dés, ou autant de dés d’une valeur plus haute.\nTu ne crois pas l’annonce précédente ? Crie « menteur ! ». On compte tous les dés : s’il y en a assez, tu perds un dé ; sinon, c’est le menteur qui en perd un. Le dernier à avoir des dés gagne.\nTu as déjà perdu un dé et tu penses que l’annonce est exacte ? Dis « pile-poil ! » : si le compte est juste, au dé près, tu regagnes un dé ; sinon, tu en perds un.\nLes têtes de mort remplacent n’importe quelle valeur.",
   options:[{id:"menteurs.n",label:"Dés par joueur",def:5,choices:[[3,"3 dés"],[4,"4 dés"],[5,"5 dés"]]},{id:"menteurs.joker",label:"Têtes de mort jokers",def:1,choices:[[1,"Oui"],[0,"Non, un 1 vaut 1"]]}],
   onChange:()=>{if(room)room.sync()}
 });

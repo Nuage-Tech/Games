@@ -26,6 +26,8 @@ SIL Open Font License 1.1 :
 - berkshire-swash.woff2 : Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI)
 - limelight.woff2 : Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com), Reserved Font Name "Limelight"
 - yeseva-one.woff2 : Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), Reserved Font Name "Yeseva"
+- rakkas.woff2 : Copyright 2016 Zeynep Akay
+- londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 
 Apache License 2.0 (texte complet dans special-elite-LICENSE.txt) :

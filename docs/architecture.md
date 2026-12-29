@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -352,3 +352,15 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
+
+## Le Quiz éclair (29 décembre 2026)
+
+`quizeclair.html`, 3 à 10 joueurs, uniquement à plusieurs téléphones. Univers : bande dessinée, trame de points et trait noir, police Bangers. À ne pas confondre avec Le Grand Défi (`quiz`).
+
+- **Règles** : `server/src/jeux/quizeclair.js`. Phases `bet` (thème, mise, sabotage), `ask`, `show`, puis `end`. Chaque phase a une limite de temps. Un téléphone coupé est attendu cinq secondes (`WAIT`), et ne perd pas de points.
+- **Points** : `worth` va de 100 à 50 selon le temps mesuré par le serveur. En double : ×2, et −50 pour une erreur ou une absence de réponse (sinon le double serait toujours gagnant). Tout est multiplié par deux à la dernière question. Le score peut être négatif.
+- **Sabotages** : `flou` ou `melange`, un seul par cible et par question. La cible l'apprend quand la question s'affiche. Visé mais absent : le sabotage n'est pas décompté.
+- **Secrets** : `view` n'envoie la question qu'à la phase `ask`, et la bonne réponse qu'à la phase `show`. Chacun reçoit les réponses dans un ordre différent (`mix`).
+- **Mélange** : les boutons changent de place par la propriété CSS `order`, sans être recréés, pour ne pas perdre un appui en cours.
+- **Questions** : `data/quizeclair.json` (`choice@1`), 13 thèmes de 20 questions, avec une source par question. La pioche se vide thème par thème et continue d'une partie à l'autre dans un même salon.
+- **Essai complet** : `npm run test:quizeclair` (quatre téléphones simulés et six joueurs automatiques, environ une minute).

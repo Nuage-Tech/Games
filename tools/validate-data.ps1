@@ -40,11 +40,12 @@ $schemas = @{
   'order'   = @{ list='items';   required=@('id','title','order') }
   'scale'   = @{ list='items';   required=@('id','left','right') }
   'lexicon' = @{ list='items';   required=@('id','word','grammar','definition') }
+  'choice'  = @{ list='items';   required=@('id','theme','question','answers','source') }
   'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
 $gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target'); 'intrus' = @('id','text','near') }
-$gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 } }
+$gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 }; 'quizeclair' = @{ field='answers'; count=4 } }
 $allIds = @{}
 $files = Get-ChildItem (Join-Path $Root 'data') -Filter *.json -File -ErrorAction SilentlyContinue
 if(-not $files){ Err 'data' 'aucun fichier .json trouvé'; }

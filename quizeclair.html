@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2fd0e6">
+<title>Le Quiz éclair</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/quizeclair/quizeclair.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Le Quiz éclair</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Réponds vite, sabote les autres <small>3 à 10 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="bet" class="card hide">
+    <p class="step"></p>
+    <div class="fill"><div class="boom" id="btheme"></div></div>
+    <p class="alarm hide" id="blast">Dernière question : tout compte double !</p>
+    <button type="button" class="alt" id="bsab"></button>
+    <p class="note" id="bnote" role="status"></p>
+    <div class="actions duo" id="bbtns"><button type="button" class="big-btn" id="dbl" data-v="2"></button><button type="button" class="alt" id="one" data-v="1"></button></div>
+  </section>
+
+  <section id="ask" class="card hide">
+    <p class="step"></p>
+    <div class="bar" aria-hidden="true"><i id="abar"></i></div>
+    <p class="alarm hide" id="ahit" role="alert"></p>
+    <h2 class="bubble" id="aq"></h2>
+    <div class="ans" id="alist"></div>
+    <p class="note" id="anote" role="status"></p>
+  </section>
+
+  <section id="show" class="card hide">
+    <p class="step"></p>
+    <div class="verdict" id="sgain" role="status"></div>
+    <p class="note" id="sq"></p>
+    <p class="right" id="sgood"></p>
+    <div class="rows" id="srank"></div>
+    <div class="actions"><button type="button" class="big-btn" id="snext"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <div class="rows" id="erank"></div>
+    <div class="actions duo"><button type="button" class="big-btn" id="again"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="sab"><div role="dialog" aria-modal="true" aria-labelledby="stitle">
+  <h2 id="stitle">Saboter qui ?</h2>
+  <div class="kinds" id="skind" role="radiogroup" aria-label="Sabotage"></div>
+  <div class="who" id="swho"></div>
+  <div class="actions"><button type="button" class="alt" id="sclose">Annuler</button></div>
+</div></div>
+<div class="flash hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/icons.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/quizeclair/quizeclair.js"></script>
+</body>
+</html>

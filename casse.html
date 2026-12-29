@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d23c1b">
+<title>Le Casse</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/casse/casse.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Le Casse</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Trois nuits, trois coffres <small>3 à 5 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="brief" class="card hide">
+    <h2 id="btitle"></h2>
+    <div class="front" id="bfront"></div>
+    <div id="broles"></div>
+    <ul class="crew" id="bcrew"></ul>
+    <p class="note" id="bnote"></p>
+    <div class="actions duo"><button type="button" class="big-btn ready"></button><button type="button" class="alt leave">Quitter</button></div>
+  </section>
+
+  <section id="night" class="hide">
+    <div class="hud" id="hud"></div>
+    <div class="card">
+      <div class="tabs hide" id="tabs" role="tablist"></div>
+      <div id="panel"></div>
+    </div>
+    <button type="button" class="alt leave">Quitter la partie</button>
+    <p class="toast" id="toast" role="status"></p>
+  </section>
+
+  <section id="report" class="card hide">
+    <h2 id="rtitle"></h2>
+    <p class="note" id="rtext"></p>
+    <div id="rplan"></div>
+    <p class="note" id="rkey"></p>
+    <div class="actions duo"><button type="button" class="big-btn ready"></button><button type="button" class="alt leave">Quitter</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <div class="total" id="etotal"></div>
+    <p class="note" id="etext"></p>
+    <div class="rows" id="enights"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="vault"><div role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <h2 id="vtitle">Le coffre</h2>
+  <div class="door-safe" id="vdoor"></div>
+  <div class="dials" id="vdials"></div>
+  <div class="actions duo"><button type="button" class="big-btn" id="vtry">Essayer ce code</button><button type="button" class="alt" id="vclose">Reculer</button></div>
+</div></div>
+<div class="sheet hide" id="pause"><div><h2>Pause</h2><p class="note" id="ptext"></p></div></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/casse/casse.js"></script>
+</body>
+</html>

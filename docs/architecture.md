@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Casse. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -352,3 +352,16 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
+
+
+## Le Casse (29 décembre 2026)
+
+`casse.html`, 3 à 5 joueurs, uniquement à plusieurs téléphones. Univers : affiche de film de cambriole en papier découpé, vermillon, noir et crème, police Londrina Solid. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/casse.js`. Trois nuits de `brief`, `night` et `report`, puis `end`. Les gardes et les caméras n'avancent que dans `pas`, appelé quand un cambrioleur agit.
+- **Bâtiments** : `server/src/jeux/casse-batiments.js` tire au hasard murs, décor, gardes, caméras, objets et coffre. Deux salles ne sont jamais identiques, et `route` vérifie qu'un trajet sans alarme existe. Le numéro d'un décor (`d`) renvoie à la même place dans `DECOR` (`games/casse/casse.js`) : modifier les deux ensemble. De même pour les gravures (`ANIMAL`) et les poignées (`HANDLE`).
+- **Rôles** : `cast` donne un joueur par rôle ; `owner` dit qui le tient en ce moment. Un absent met la nuit en pause 30 secondes, puis son rôle passe à un autre (`COVER`) jusqu'à son retour. La partie continue à deux si quelqu'un quitte.
+- **Secrets** : `view` n'envoie que ce que voient les rôles du joueur. Le numéro de la salle du cambrioleur n'est envoyé à personne avant le bilan de la nuit, et le code du coffre jamais.
+- **À cinq** : pas multipliés par 1,5, temps par 1,25, quatre alarmes. Le cambrioleur dont ce n'est pas le tour est caché.
+- **Équilibrage** : `node test/casse.sim.mjs [parties] [niveau]` fait jouer des bandes simulées qui se trompent plus ou moins.
+- **Essai complet** : `npm run test:casse` (quatre téléphones simulés, environ une minute) ; `node test/casse.mjs "" 3` ou `5` pour les autres nombres de joueurs.

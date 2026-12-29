@@ -4,11 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787",
-    "test": "node --test test/menteurs.test.js test/equipage.test.js test/simultanes.test.js test/enquete.test.js",
+    "test": "node --test test/menteurs.test.js test/equipage.test.js test/simultanes.test.js test/enquete.test.js test/casse.test.js",
     "test:salon": "node test/salon.mjs",
     "test:equipage": "node test/equipage.mjs",
     "test:simultanes": "node test/simultanes.mjs",
     "test:enquete": "node test/enquete.mjs",
+    "test:casse": "node test/casse.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -340,3 +340,15 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : un incident dû au saboteur est identique à un incident dû au hasard. `view` ne donne jamais sa cause, ni le rôle des autres, avant la phase `end`.
 - **Équilibrage** : `node test/equipage.sim.mjs [parties] [difficulté]` fait voler des équipages simulés. À relancer si on change une constante en tête de `equipage.js`.
 - **Essai complet** : `npm run test:equipage` (cinq téléphones simulés, environ deux minutes).
+
+
+## L'Enquête (29 décembre 2026)
+
+`enquete.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : velours prune, clés dorées et saphir, police Yeseva One. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/enquete.js`. Phases `dossier`, puis trois manches de `search`, `talk`, `vote` et `ask`, puis `accuse` et `end`. Chaque phase a une limite de temps, donc un absent ne bloque jamais la partie.
+- **Contenus** : `server/src/jeux/enquete-affaires.js`, trois affaires (hôtel, paquebot, théâtre). Pour en ajouter une : même structure, puis un dessin par lieu dans `PIC` (`games/enquete/enquete.js`), une ligne dans `CASES`, et `npm test`, qui vérifie que chaque tirage a une seule solution.
+- **Tirage** : voleur, heure, méthode, cachette, signes et emplois du temps sont mélangés à chaque partie. Quatre indices par joueur, dont deux pour chaque élément de la solution. Un faux indice contredit toujours la solution.
+- **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
+- **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
+- **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).

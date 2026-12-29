@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, La Guerre des nuages. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -352,3 +352,15 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Secrets** : `view` ne donne jamais le voleur, les indices gardés par les autres, ni si un indice montré est faux, avant la phase `end`. Le faux emploi du temps du voleur s'affiche comme un vrai.
 - **Équilibrage** : `node test/enquete.sim.mjs [parties]` mesure ce que les innocents peuvent déduire.
 - **Essai complet** : `npm run test:enquete` (cinq téléphones simulés, moins d'une minute).
+
+## La Guerre des nuages (29 décembre 2026)
+
+`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : carte météo d'aviateur, police Saira Stencil One. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/nuages.js`. Phases `brief`, puis à chaque tour `talk`, `orders`, `reveal` et, un tour sur deux, `build`, enfin `end`. Chaque phase a une limite de temps ; une flotte sans ordre tient sa place.
+- **Combats** : `resolve(voisins, flottes, propriétaires, ordres, orage)` est une fonction pure, sans hasard. Un soutien va à une flotte, quoi qu'elle fasse. Il est annulé dès qu'un autre joueur attaque celle qui soutient. Un autre mode (tours et dés, par exemple) peut la remplacer en gardant la carte et les renforts.
+- **Carte** : `server/src/jeux/nuages-carte.js` donne les nuages et leurs voisins, identiques vus de chaque capitale ; `games/nuages/carte.js` donne leur place à l'écran, en trois proportions (la page prend celle où les nuages sont les plus grands). Changer les voisins oblige à refaire les positions (`npm test` vérifie qu'aucun chemin n'en croise un autre).
+- **Secrets** : `view` ne donne que ses propres ordres, renforts et messages. Les ordres de tous arrivent ensemble, avec la phase `reveal`.
+- **Départ d'un joueur** : ses flottes disparaissent et ses nuages redeviennent libres.
+- **Équilibrage** : `node test/nuages.sim.mjs [parties] [joueurs]` fait jouer des parties entières à des joueurs simulés.
+- **Essai complet** : `npm run test:nuages` (six téléphones simulés).

@@ -1,117 +1,95 @@
-/* Règles de Coupe-circuit : distribution, annonces, pince, fins de partie, secrets, absents. */
+/* Règles de Pare-feu : distribution, scans, rapports, infections, votes, fins de partie, secrets, absents. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as cc from "../src/jeux/coupecircuit.js";
+import * as pf from "../src/jeux/coupecircuit.js";
 import { GRACE } from "../src/jeux/commun.js";
 import { play } from "./coupecircuit.sim.mjs";
-const T = 1_000_000, seats = g => [...Array(g.n).keys()], { ROLE, LOOK, SHOW } = cc;
-const open = (n = 5) => cc.start(n, cc.options(), T);
-const ready = (g, now = T) => seats(g).forEach(i => cc.act(g, i, { t: "ready" }, now));
-const say = (g, i, live, trap, now = T) => cc.act(g, i, { t: "say", r: g.round, c: g.cuts, live, trap }, now);
-const honest = (g, now = T) => seats(g).forEach(i => say(g, i, g.deal[i][1], !!g.deal[i][2], now));
-const go = (n = 5) => { const g = open(n); ready(g); honest(g); assert.equal(g.phase, "cut"); return g; };
-const cut = (g, to, k, now = T, t = "cut", i = g.who) => cc.act(g, i, { t, r: g.round, c: g.cuts, to, k }, now);
-/** Cherche un câble d'une sorte chez quelqu'un d'autre que la personne qui tient la pince. */
-const find = (g, v) => { for (const i of seats(g)) if (i !== g.who) { const k = g.boxes[i].findIndex(c => !c.cut && c.k === v); if (k >= 0) return [i, k]; } return null; };
-const kinds = g => [0, 1, 2].map(v => g.boxes.flat().filter(c => c.k === v && !c.cut).length);
+const T = 1_000_000, { ROLE, SCAN, SHOW, FILES } = pf, seats = g => [...Array(g.n).keys()];
+const open = (n = 5) => pf.start(n, pf.options(), T);
+const act = (g, i, t, o = {}, now = T) => pf.act(g, i, { t, c: g.cycle, ...o }, now);
+const scanning = (n = 5) => { const g = open(n); seats(g).forEach(i => act(g, i, "ready")); assert.equal(g.phase, "scan"); return g; };
+/** Un fichier fermé d'une sorte donnée, ailleurs que chez i. */
+const find = (g, v, i = -1) => { for (const to of seats(g)) if (to !== i) { const k = g.files[to].findIndex(f => !f.open && f.k === v); if (k >= 0) return { to, k }; } return null; };
+const shut = (g, i) => find(g, 0, i) || find(g, 1, i) || find(g, 2, i);
+/** Tout le monde scanne et dit la vérité. */
+const report = (g, now = T) => seats(g).filter(i => !g.gone[i]).forEach(i => { const x = shut(g, i), v = g.files[x.to][x.k].k; assert.equal(act(g, i, "scan", x, now), "moi"); assert.equal(act(g, i, "say", { v }, now), true); });
+const voteAll = (g, x, now = T) => seats(g).filter(i => !g.gone[i]).forEach(i => act(g, i, "vote", x, now));
 
-test("distribution : cinq câbles chacun, un actif par joueur, un seul piégé, saboteurs dans les limites annoncées", () => {
-  for (let n = cc.min; n <= cc.max; n++) for (let k = 0; k < 200; k++) {
-    const g = open(n), s = g.sab.filter(Boolean).length, [a, b] = cc.range(n); assert.ok(s >= a && s <= b && s >= 1 && n - s >= 2, `${n} joueurs, ${s} saboteurs`);
-    ready(g); assert.equal(g.phase, "look"); assert.ok(g.boxes.every(x => x.length === 5)); assert.deepEqual(kinds(g), [4 * n - 1, n, 1]);
-  }
-  assert.deepEqual([4, 5, 6, 7, 8].map(cc.range), [[1, 2], [2, 2], [2, 2], [2, 3], [3, 3]]);
-});
-
-test("annonces : impossibles refusées, mensonges permis et comptés, affichées ensemble", () => {
-  const g = open(); ready(g);
-  assert.equal(say(g, 0, 6, false), false); assert.equal(say(g, 0, 5, true), false); assert.equal(say(g, 0, -1, false), false); assert.equal(say(g, 0, 1, 1), false);
-  const v = g.deal[0][1] ? 0 : 1; assert.equal(say(g, 0, v, false), true); assert.equal(say(g, 0, 2, false), false);
-  const other = cc.view(g, 1, T); assert.ok(!("claim" in other) && !JSON.stringify(other).includes('"trap"')); assert.deepEqual(other.done, [true, false, false, false, false]);
-  for (let i = 1; i < 5; i++) say(g, i, g.deal[i][1], !!g.deal[i][2]);
-  assert.equal(g.phase, "cut"); assert.deepEqual(cc.view(g, 1, T).claim[0], { live: v, trap: false }); assert.deepEqual(g.st.map(s => s.lies), [1, 0, 0, 0, 0]);
-});
-
-test("pince : jamais chez soi, jamais deux fois le même câble, puis elle passe au joueur visé", () => {
-  const g = go(), w = g.who, [to, k] = find(g, 0);
-  assert.equal(cut(g, w, 0), false); assert.equal(cut(g, to, 9), false); assert.equal(cut(g, to, k, T, "cut", to), false);
-  assert.equal(cut(g, to, k, T, "aim"), true); assert.deepEqual(cc.view(g, w, T).aim, { to, k });
-  assert.equal(cut(g, to, k), true); assert.equal(g.phase, "show"); assert.equal(cut(g, to, k), false);
-  cc.tick(g, T + SHOW); assert.equal(g.phase, "cut"); assert.equal(g.who, to);
-  const x = seats(g).find(i => i !== to); assert.equal(cc.act(g, to, { t: "cut", r: 0, c: 0, to: x, k: 0 }, T + SHOW), false, "geste arrivé trop tard");
-});
-
-test("tours : autant de coupes que de joueurs, puis quatre, trois et deux câbles ; quatre tours au plus", () => {
-  for (let n = 4; n <= 8; n++) {
-    const g = go(n); let now = T, seen = [5];
-    while (g.phase !== "end") {
-      if (g.phase === "look") { assert.ok(g.boxes.every(b => b.length === 5 - g.round)); assert.equal(g.cuts, 0); seen.push(5 - g.round); honest(g, now); continue; }
-      const f = find(g, 0) || find(g, 1); if (!f) break;     /* il ne reste que le piège à couper */
-      cut(g, ...f, now); now += SHOW; cc.tick(g, now);
-    }
-    assert.deepEqual(seen, [5, 4, 3, 2]); assert.equal(g.result, "temps"); assert.equal(g.log.length, 4 * n); assert.equal(g.past.length, 4);
+test("distribution : quatre fichiers par poste, stock annoncé, assez de fragments même si toutes les taupes infectent", () => {
+  for (let n = pf.min; n <= pf.max; n++) for (let k = 0; k < 50; k++) {
+    const g = open(n), l = g.files.flat(); assert.ok(g.files.every(p => p.length === FILES)); assert.equal(g.mole.filter(Boolean).length, pf.MOLES[n]);
+    assert.deepEqual([1, 2].map(v => l.filter(f => f.k === v).length), pf.STOCK[n]); assert.ok(pf.STOCK[n][0] - pf.MOLES[n] >= pf.CODE[n]); assert.ok(pf.MOLES[n] < n / 2);
   }
 });
 
-test("fins : tous les actifs coupés, ou le câble piégé", () => {
-  for (const [v, want] of [[1, "stop"], [2, "piege"]]) for (let k = 0; k < 50; k++) {
-    const g = go(6); let now = T;
-    while (g.phase !== "end") { if (g.phase === "look") honest(g, now); cut(g, ...(find(g, v) || find(g, 0) || find(g, 1)), now); now += SHOW; cc.tick(g, now); }
-    assert.equal(g.result, want); assert.equal(cc.view(g, 0, now).roles.length, 6);
+test("scan : jamais chez soi, un seul par cycle, le rapport peut mentir et n'apparaît qu'à la fin", () => {
+  const g = scanning(), x = find(g, 1, 0);
+  assert.equal(act(g, 0, "scan", { to: 0, k: 0 }), false); assert.equal(act(g, 0, "scan", { to: x.to, k: 9 }), false); assert.equal(act(g, 0, "say", { v: 1 }), false);
+  assert.equal(act(g, 0, "scan", x), "moi"); assert.equal(act(g, 0, "scan", { to: x.to, k: (x.k + 1) % 4 }), false);
+  assert.deepEqual(pf.view(g, 0, T).scan, { ...x, v: 1 }); assert.equal(pf.view(g, 1, T).scan, null);
+  assert.equal(act(g, 0, "say", { v: 3 }), false); assert.equal(act(g, 0, "say", { v: 2 }), true); assert.equal(act(g, 0, "say", { v: 1 }), false);
+  assert.ok(pf.view(g, 1, T).files.flat().every(f => !f.notes.length)); assert.equal(pf.view(g, 1, T).done[0], true);
+  pf.tick(g, T + SCAN); assert.equal(g.phase, "vote"); assert.deepEqual(pf.view(g, 1, T).files[x.to][x.k].notes, [{ by: 0, v: 2, c: 0 }]); assert.equal(g.st[0].lies, 1);
+});
+
+test("infection : réservée aux taupes, une seule fois, après les rapports du cycle, jamais annoncée", () => {
+  const g = scanning(6), m = g.mole.indexOf(true), h = g.mole.indexOf(false), x = find(g, 1, m);
+  const y = x.to === h ? find(g, 0, h) : x; act(g, h, "scan", y); assert.equal(act(g, h, "taint", { on: true }), false);
+  assert.equal(act(g, m, "taint", { on: true }), false, "il faut avoir scanné"); act(g, m, "scan", x); assert.equal(act(g, m, "taint", { on: true }), "moi");
+  assert.equal(g.files[x.to][x.k].k, 1); act(g, m, "say", { v: 1 }); assert.equal(g.st[m].lies, 0); pf.tick(g, T + SCAN);
+  assert.equal(g.files[x.to][x.k].k, 2); assert.equal(g.st[m].lies, 0, "le rapport décrivait le fichier d'avant");
+  seats(g).forEach(i => assert.ok(!JSON.stringify(pf.view(g, i, T).log).includes("taint"))); assert.equal(pf.view(g, m, T).canTaint, false);
+  voteAll(g, find(g, 0)); pf.tick(g, g.until); const z = find(g, 1, m); act(g, m, "scan", z, g.until - 1); assert.equal(act(g, m, "taint", { on: true }, g.until - 1), false);
+});
+
+test("vote : secret, le plus demandé s'ouvre, égalité au hasard parmi les premiers, sans vote rien ne s'ouvre", () => {
+  const g = scanning(); report(g); const a = find(g, 1), b = find(g, 2); act(g, 0, "vote", a); assert.equal(act(g, 0, "vote", b), false);
+  assert.ok(!("vote" in pf.view(g, 1, T))); assert.deepEqual(pf.view(g, 0, T).mine, a); [1, 2].forEach(i => act(g, i, "vote", a)); [3, 4].forEach(i => act(g, i, "vote", b));
+  assert.equal(g.phase, "open"); assert.deepEqual([g.last.to, g.last.k, g.last.n, g.last.v, g.code], [a.to, a.k, 3, 1, 1]); assert.equal(g.st[0].good, 1); assert.equal(pf.view(g, 1, T).votes[0].length, 5);
+  pf.tick(g, T + SHOW); assert.equal(g.cycle, 1); assert.equal(act(g, 1, "scan", a, T + SHOW), false, "fichier déjà ouvert"); assert.equal(pf.act(g, 1, { t: "scan", c: 0, ...b }, T + SHOW), false, "geste arrivé trop tard");
+  const seen = new Set(); for (let k = 0; k < 60; k++) { const h = scanning(4); report(h); const p = find(h, 1), q = find(h, 2); [p, p, q, q].forEach((x, i) => act(h, i, "vote", x)); assert.ok(h.last.tie); seen.add(h.last.v); } assert.deepEqual([...seen].sort(), [1, 2]);
+  const e = scanning(); report(e); pf.tick(e, e.until); assert.equal(e.last.v, null); assert.equal(e.phase, "open");
+});
+
+test("fins : code complet, pare-feu détruit, sept cycles passés", () => {
+  for (let n = 4; n <= 8; n++) for (const [v, want] of [[1, "code"], [2, "virus"], [0, "temps"]]) {
+    const g = scanning(n); let now = T; while (g.phase !== "end") { if (g.phase === "scan") { pf.tick(g, now = g.until); continue; } if (g.phase === "vote") voteAll(g, find(g, v) || find(g, 1), now); pf.tick(g, now = g.until); }
+    if (v || n > 4) assert.equal(g.result, want); assert.ok(g.cycle < pf.CYCLES); assert.equal(pf.view(g, 0, now).roles.length, n);
   }
 });
 
-test("temps écoulé : annonces sautées, pince au hasard ou sur le câble visé", () => {
-  const g = open(); cc.tick(g, T + ROLE); assert.equal(g.phase, "look"); say(g, 0, 1, false, T + ROLE); cc.tick(g, T + ROLE + LOOK);
-  assert.equal(g.phase, "cut"); assert.equal(g.claim[1], null);
-  const now = g.until; cc.tick(g, now); assert.equal(g.phase, "show"); assert.ok(g.last.auto && g.last.to !== g.last.by);
-  const h = go(), [to, k] = find(h, 0); cut(h, to, k, T, "aim"); cc.tick(h, h.until); assert.deepEqual([h.last.to, h.last.k], [to, k]);
-});
-
-test("absents : la pince passe à quelqu'un d'autre, tout le monde absent met en pause", () => {
-  const g = go(), w = g.who; cc.presence(g, w, false, T); assert.equal(cc.tick(g, T + GRACE - 1), false); assert.equal(cc.tick(g, T + GRACE), true);
-  assert.notEqual(g.who, w); assert.equal(g.phase, "cut"); assert.equal(g.cuts, 0);
-  cc.presence(g, w, true, T + GRACE); assert.ok(cut(g, w, 0, T + GRACE), "ses câbles se coupent comme les autres");
-  const h = open(); ready(h); seats(h).slice(1).forEach(i => say(h, i, 0, false)); cc.presence(h, 0, false, T); cc.tick(h, T + GRACE); assert.equal(h.phase, "cut");
-  seats(h).forEach(i => cc.presence(h, i, false, T + GRACE)); assert.equal(cc.due(h), 0); assert.equal(cc.tick(h, T + 9e6), false);
-});
-
-test("la pince ne reste pas chez une personne partie quand quelqu'un revient", () => {
-  const g = go(5), w = g.who, others = seats(g).filter(i => i !== w); others.forEach(i => cc.presence(g, i, false, T)); cc.tick(g, T + GRACE); cc.drop(g, w, T + GRACE);
-  cc.presence(g, others[0], true, T + 2 * GRACE); assert.equal(g.who, others[0]); assert.equal(g.phase, "cut"); assert.ok(cut(g, others[1], 0, T + 2 * GRACE));
-});
-
-test("départs : la partie continue tant qu'il reste trois joueurs et les deux camps", () => {
-  const g = go(6), tech = seats(g).filter(i => !g.sab[i]); cc.drop(g, tech[0], T); assert.equal(g.phase, "cut"); assert.notEqual(g.who, tech[0]);
-  seats(g).filter(i => g.sab[i]).forEach(i => cc.drop(g, i, T)); assert.equal(g.result, "arret");
-  const h = open(4); cc.drop(h, 0, T); cc.drop(h, 1, T); assert.equal(h.result, "arret"); assert.equal(cc.view(h, 2, T).phase, "end");
-});
-
-test("secrets : ni camp, ni câbles des autres, ni place des siens avant la fin", () => {
+test("secrets : ni camp, ni fichier fermé, ni infection avant la fin ; les taupes se connaissent", () => {
   for (let k = 0; k < 30; k++) {
-    const g = go(7); for (const i of seats(g)) {
-      const v = cc.view(g, i, T), t = JSON.stringify(v); assert.equal(v.sab, g.sab[i]); assert.deepEqual(v.mine, g.deal[i]); assert.ok(v.boxes.flat().every(x => x === null));
-      for (const f of ["roles", "deal", "pile", "st", "result", "trap\":3"]) assert.ok(!t.includes('"' + f + '"'), f);
+    const g = scanning(7); report(g); for (const i of seats(g)) {
+      const v = pf.view(g, i, T), t = JSON.stringify(v); assert.ok(v.files.flat().every(f => f.v === null)); assert.equal(v.mole, g.mole[i]); assert.equal(v.mates.length, g.mole[i] ? 1 : 0); assert.ok(v.mates.every(m => g.mole[m] && m !== i));
+      for (const f of ["roles", "st", "used", "taint", "result"]) assert.ok(!t.includes(`"${f}"`), f);
     }
   }
-  const g = open(); assert.ok(!("roles" in cc.view(g, 0, T)) && !("mine" in cc.view(g, 0, T)));
 });
 
-test("parties entières simulées", () => { for (let n = 4; n <= 8; n++) for (let k = 0; k < 60; k++) assert.ok(["stop", "piege", "temps"].includes(play(n).result)); });
+test("absents et départs : la partie continue sans eux, s'arrête s'il manque un camp", () => {
+  const g = scanning(6); pf.presence(g, 0, false, T); seats(g).slice(1).forEach(i => { const x = shut(g, i); act(g, i, "scan", x); act(g, i, "say", { v: 0 }); });
+  assert.equal(g.phase, "scan"); pf.tick(g, T + GRACE); assert.equal(g.phase, "vote"); seats(g).forEach(i => pf.presence(g, i, false, T + GRACE)); assert.equal(pf.due(g), 0); assert.equal(pf.tick(g, T + 9e6), false);
+  const h = scanning(6); seats(h).filter(i => h.mole[i]).forEach(i => pf.drop(h, i, T)); assert.equal(h.result, "arret"); assert.equal(pf.view(h, 0, T).phase, "end");
+  const e = open(4); pf.drop(e, 0, T); pf.drop(e, 1, T); assert.equal(e.result, "arret"); assert.equal(pf.view(e, 2, T).phase, "end");
+});
+
+test("salon ouvert avec les anciennes règles : ni erreur ni boucle", () => {
+  const o = { phase: "cut", n: 5, until: 5, off: [0], gone: [], boxes: [] }; assert.equal(pf.view(o, 0), null); assert.equal(pf.due(o), 0); assert.equal(pf.tick(o), false); assert.equal(pf.act(o, 0, { t: "cut" }), false); pf.presence(o, 0, false); pf.drop(o, 0);
+});
 
 test("coupures et départs au hasard : la partie avance toujours et se termine", () => {
-  for (let k = 0; k < 400; k++) {
+  for (let k = 0; k < 300; k++) {
     const n = 4 + k % 5, g = open(n); let now = T, turns = 0;
     while (g.phase !== "end") {
-      assert.ok(++turns < 2000, "partie bloquée"); const i = Math.random() * n | 0, z = Math.random();
-      if (z < .25) cc.presence(g, i, false, now); else if (z < .55) cc.presence(g, i, true, now); else if (z < .56) cc.drop(g, i, now);
-      if (g.phase === "end") break;
-      if (g.paused) { const back = seats(g).find(x => !g.gone[x]); cc.presence(g, back, true, now += 5000); }
-      if (g.phase === "role" && !g.off[i]) cc.act(g, i, { t: "ready" }, now);
-      if (g.phase === "look" && !g.off[i]) say(g, i, 0, false, now);
-      if (g.phase === "cut") { assert.ok(!g.gone[g.who] || seats(g).every(x => g.gone[x] || g.off[x]), "pince chez quelqu'un de parti"); if (!g.off[g.who] && Math.random() < .5) cut(g, ...(find(g, 0) || find(g, 1) || find(g, 2)), now); }
-      if (Math.random() < .4 && g.phase !== "end") { const d = cc.due(g); assert.ok(d > 0, "aucune échéance"); now = Math.max(now, d); assert.equal(cc.tick(g, now), true, "réveil sans effet"); }
-      seats(g).forEach(x => cc.view(g, x, now));
+      assert.ok(++turns < 3000, "partie bloquée"); const i = Math.random() * n | 0, z = Math.random();
+      if (z < .2) pf.presence(g, i, false, now); else if (z < .5) pf.presence(g, i, true, now); else if (z < .505) pf.drop(g, i, now);
+      if (g.phase === "end") break; if (g.paused) pf.presence(g, seats(g).find(x => !g.gone[x]), true, now += 5000);
+      if (!g.off[i] && !g.gone[i]) { const x = shut(g, i); if (g.phase === "role") act(g, i, "ready", {}, now); else if (g.phase === "scan") { act(g, i, "scan", x, now); act(g, i, "say", { v: 0 }, now); } else if (g.phase === "vote") act(g, i, "vote", x, now); }
+      if (Math.random() < .3 && g.phase !== "end") { const d = pf.due(g); assert.ok(d > 0, "aucune échéance"); now = Math.max(now, d); assert.equal(pf.tick(g, now), true, "réveil sans effet"); }
+      seats(g).forEach(x => pf.view(g, x, now));
     }
   }
 });
+
+test("parties entières simulées", () => { for (let n = 4; n <= 8; n++) for (let k = 0; k < 15; k++) assert.ok(["code", "virus", "temps"].includes(play(n).result)); });

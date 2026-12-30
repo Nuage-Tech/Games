@@ -35,7 +35,7 @@ SIL Open Font License 1.1 :
 - finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
 - boogaloo.woff2 : Copyright (c) 2011, John Vargas Beltrán (www.johnvargasbeltran.com), with Reserved Font Name Boogaloo
 - bangers.woff2 : Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
-- michroma.woff2 : Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+- vt323.woff2 : Copyright 2011 The VT323 Project Authors (peter.hull@oikoi.com)
 - ruslan-display.woff2 : Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu, with Reserved Font Name "Ruslan", "Ruslan Display"
 - new-rocker.woff2 : Copyright (c) 2011, Pablo Impallari, Brenda Gallo
 - amarante.woff2 : Copyright (c) 2012 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Name "Amarante"

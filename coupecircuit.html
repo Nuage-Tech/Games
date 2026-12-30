@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#9ed3b9">
-<title>Coupe-circuit</title>
+<meta name="theme-color" content="#06120c">
+<title>Pare-feu</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="shared/css/salon.css">
 <link rel="stylesheet" href="games/coupecircuit/coupecircuit.css">
 </head>
 <body>
-<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Coupe-circuit</div><small id="info"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Pare-feu</div><small id="info"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>La machine s’emballe, et l’un de vous ment <small>4 à 8 joueurs, un téléphone chacun</small></h2>
+    <h2>Un virus est entré, et une taupe l’aide <small>4 à 8 joueurs, un téléphone chacun</small></h2>
   </section>
 
   <section id="role" class="card hide">
@@ -25,46 +25,45 @@
     <div class="actions"><button type="button" class="big-btn" id="rready"></button></div>
   </section>
 
-  <section id="look" class="card hide">
-    <h2 id="ltitle"></h2>
-    <button type="button" class="secret" id="lhold"></button>
-    <h3 id="lask">Ton annonce aux autres</h3>
-    <div class="say" id="lform">
-      <div class="step"><button type="button" class="alt" id="less" aria-label="Un câble actif de moins">−</button><p role="status"><b id="lnum">0</b><span id="lword"></span></p><button type="button" class="alt" id="more" aria-label="Un câble actif de plus">+</button></div>
-      <button type="button" class="trapsw" id="ltrap" role="switch" aria-checked="false"></button>
-    </div>
-    <p class="note" id="lnote" role="status"></p>
-    <div class="actions duo"><button type="button" class="big-btn" id="lgo"></button><button type="button" class="alt book">Journal</button></div>
+  <section id="board" class="card hide">
+    <div class="core"></div>
+    <h2 id="btitle"></h2>
+    <p class="note" id="bnote" role="status"></p>
+    <div class="desk" id="desk"></div>
+    <div class="actions"><button type="button" class="alt book">Journal</button></div>
   </section>
 
-  <section id="cut" class="card hide">
-    <div class="machine"></div>
-    <h2 id="ctitle"></h2>
-    <p class="note" id="cnote" role="status"></p>
-    <div class="desk" id="desk"></div>
-    <div class="actions duo"><button type="button" class="alt" id="cmine">Mes câbles</button><button type="button" class="alt book">Journal</button></div>
+  <section id="rep" class="card hide">
+    <h2 id="ptitle"></h2>
+    <button type="button" class="secret" id="phold"></button>
+    <h3>Ton rapport, visible par tous</h3>
+    <div class="kinds" id="pkind" role="radiogroup" aria-label="Ton rapport"></div>
+    <p class="note" id="pnote"></p>
+    <div class="actions duo"><button type="button" class="big-btn" id="pgo"></button><button type="button" class="alt" id="pcon">Console</button></div>
   </section>
 
   <section id="end" class="card hide">
-    <div class="machine"></div>
+    <div class="core"></div>
     <h2 id="etitle"></h2>
     <p class="note" id="etext"></p>
     <div class="rows" id="erank"></div>
+    <h3>Tous les fichiers</h3>
+    <div class="desk" id="edesk"></div>
     <div class="actions duo"><button type="button" class="big-btn" id="again"></button><button type="button" class="alt" id="menu">Quitter</button></div>
   </section>
 </main>
 
-<div class="sheet hide" id="box"><div role="dialog" aria-modal="true" aria-labelledby="btitle">
-  <h2 id="btitle"></h2>
-  <p class="note" id="bsaid"></p>
-  <div class="wires" id="bwires"></div>
-  <div id="bpast"></div>
-  <div class="actions duo"><button type="button" class="big-btn" id="bcut">Couper</button><button type="button" class="alt" id="bclose">Fermer</button></div>
+<div class="sheet hide" id="box"><div role="dialog" aria-modal="true" aria-labelledby="ftitle">
+  <h2 id="ftitle"></h2>
+  <div class="big-file" id="ffile"></div>
+  <div id="fnotes"></div>
+  <div class="actions duo"><button type="button" class="big-btn" id="fgo"></button><button type="button" class="alt" id="fclose">Fermer</button></div>
 </div></div>
-<div class="sheet hide" id="own"><div role="dialog" aria-modal="true" aria-labelledby="otitle">
-  <h2 id="otitle">Mes câbles</h2>
-  <button type="button" class="secret" id="ohold"></button>
-  <div class="actions"><button type="button" class="alt" id="oclose">Fermer</button></div>
+<div class="sheet hide" id="con"><div role="dialog" aria-modal="true" aria-labelledby="ctitle">
+  <h2 id="ctitle">Console</h2>
+  <p class="note">Tout le monde a ce bouton. Regarde seul.</p>
+  <button type="button" class="secret" id="chold"></button>
+  <div class="actions duo"><button type="button" class="big-btn" id="cgo">Exécuter</button><button type="button" class="alt" id="cclose">Fermer</button></div>
 </div></div>
 <div class="sheet hide" id="book"><div role="dialog" aria-modal="true" aria-labelledby="ktitle">
   <h2 id="ktitle">Journal</h2>
@@ -72,8 +71,8 @@
   <div id="kbody"></div>
   <div class="actions duo"><button type="button" class="big-btn" id="kclose">Fermer</button><button type="button" class="alt" id="kquit"><span class="q1">Quitter</span><span class="q2">Toucher encore</span></button></div>
 </div></div>
-<div class="snip hide" id="snip" role="status" aria-live="assertive"></div>
-<div class="snip hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
+<div class="crack hide" id="crack" role="status" aria-live="assertive"></div>
+<div class="crack hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
 
 <script src="shared/js/common.js"></script>
 <script src="shared/js/avis.js"></script>

@@ -47,11 +47,11 @@ for (const [n, d] of [["Alice", "iPhone SE"], ["Bruno", "Pixel 7"], ["Chloé", "
 const [a, b, c, d] = all;
 const until = async (phase, no) => { for (let i = 0; i < 600 && !all.every(p => g(p)?.phase === phase && (no === undefined || g(p).no === no)); i++) await sleep(50); assert.ok(all.every(p => g(p).phase === phase), `${phase} attendu, ${all.map(p => p.who + " " + g(p).phase).join(", ")} reçu`); };
 await a.goto(`${SITE}/motsenlair.html`); await shot(a, "01-entree-petit"); await c.goto(`${SITE}/motsenlair.html`); await shot(c, "01-entree");
-await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
+await a.click("text=Chacun son téléphone"); await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
 const code = (await a.textContent(".salon .code")).trim();
 for (const p of [b, c, d]) { await p.goto(`${SITE}/motsenlair.html?salon=${code}`); await p.fill("#sname", p.who); await p.click(".door .big-btn"); await p.waitForSelector(".salon:not(.hide)"); }
 await a.waitForSelector('.salon .count:has-text("4 joueurs")'); ["Emma", "Farid", "Gaëlle", "Jean-Christophe"].forEach((n, k) => bot(n, k, code));
-await a.waitForSelector('.salon .count:has-text("8 joueurs")'); await shot(a, "02-salle", true); await a.click("text=Commencer"); await until("write", 0); step(`salon ${code}, huit joueurs`);
+await a.waitForSelector('.salon .count:has-text("8 joueurs")'); await shot(a, "02-salle", true); await a.click(".salon >> text=Commencer"); await until("write", 0); step(`salon ${code}, huit joueurs`);
 
 const kinds = new Set();
 for (let k = 0; k < 5; k++) {

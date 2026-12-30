@@ -250,7 +250,7 @@ $("dhold").onpointerdown=e=>{if(e.button)return;try{$("dhold").setPointerCapture
 $("dhold").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)peek(true)}};$("dhold").onkeyup=()=>peek(false);
 $("dhold").onclick=e=>{if(e.detail===0&&!e.pointerType)peek(!$("dhold").classList.contains("held"))};$("day").oncontextmenu=e=>e.preventDefault();
 room=NG.salon({
-  game:"nuit",min:4,setup:$("setup"),show,players:P,onState,
+  game:"nuit",best:"salon",min:4,setup:$("setup"),show,players:P,onState,
   options:()=>({min:NG.opt("nuit.min",5)}),
   describe:o=>`Chacun joue sa nuit en secret, tous en même temps. Puis ${o.min} minutes de débat. 4 à 10 joueurs.`,
   onLeave(){net=null;key="";$("role").classList.remove("net");clearInterval(iv);peek(false);hold(false);NG.keepAwake(false);acting=false;$("dhold").classList.add("hide");$("tarot").parentNode.classList.remove("hide");$("again").disabled=$("tovote").disabled=false;$("again").textContent="Rejouer";$("menu").textContent="Changer les joueurs";$("tovote").textContent="Passer au vote"}

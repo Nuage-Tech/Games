@@ -41,10 +41,10 @@ for (const [n, d] of [["Alice", "iPhone SE"], ["Bruno", "Pixel 7"], ["Chloé", "
 const [a, b, c, d] = all;
 const until = async (f, what) => { for (let i = 0; i < 300 && !all.every(p => g(p) && f(g(p))); i++) await sleep(50); assert.ok(all.every(p => f(g(p))), `${what} attendu, ${g(a).phase} reçu`); await sleep(60); };
 await a.goto(`${SITE}/quatrequarts.html`); await shot(a, "01-entree");
-await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
+await a.click("text=Chacun son téléphone"); await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
 const code = (await a.textContent(".salon .code")).trim(); assert.ok(await a.isDisabled(".salon .big-btn"));
 for (const p of [b, c, d]) { await p.goto(`${SITE}/quatrequarts.html?salon=${code}`); await p.fill("#sname", p.who); await p.click(".door .big-btn"); await p.waitForSelector(".salon:not(.hide)"); }
-await a.waitForSelector(".salon .count:has-text(\"4 joueurs\")"); await shot(a, "02-salle", true); await a.click("text=Commencer"); await until(x => x.phase === "write", "écriture"); step(`salon ${code}, quatre joueurs`);
+await a.waitForSelector(".salon .count:has-text(\"4 joueurs\")"); await shot(a, "02-salle", true); await a.click(".salon >> text=Commencer"); await until(x => x.phase === "write", "écriture"); step(`salon ${code}, quatre joueurs`);
 
 /* Écriture : mot interdit refusé, puis quatre étiquettes chacun */
 await shot(c, "10-ecrire"); await shot(a, "10-ecrire-petit", true); await shot(d, "10-ecrire-paysage", true);

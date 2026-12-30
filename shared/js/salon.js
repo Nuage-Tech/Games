@@ -29,7 +29,10 @@
 
   /**
    * o.game, o.min     nom du jeu côté serveur, nombre de joueurs pour commencer
-   * o.setup           section de départ : le choix du mode y est ajouté, le reste est caché en mode salon
+   * o.setup           section de départ : le choix du mode y est ajouté, le reste est caché en mode salon, sauf les éléments data-both
+   * o.best            mode le plus adapté au jeu, « un » ou « salon » : la page s'ouvre dessus, avec la mention « Conseillé »
+   * o.first           mode ouvert à la place du mode conseillé (facultatif)
+   * o.one             phrase affichée sous « Un seul téléphone » (facultatif)
    * o.only            vrai si le jeu ne se joue qu'à plusieurs téléphones : pas de choix du mode
    * o.options()       réglages choisis sur ce téléphone ; o.describe(réglages) : la phrase affichée dans la salle d'attente
    * o.show(section)   affiche une section du jeu, ou la salle d'attente
@@ -54,7 +57,7 @@
   NG.salon = function (o) {
     if (!NG.salonURL) return null;
     const esc = NG.esc, el = function (tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-    const solo = o.only ? [] : Array.from(o.setup.children).filter(function (e) { return e.tagName !== 'H2'; });
+    const solo = o.only ? [] : Array.from(o.setup.children).filter(function (e) { return e.tagName !== 'H2' && !e.hasAttribute('data-both'); });
 
     /* ---------- Entrée ---------- */
     const modeBox = el('div'), door = el('div', 'door hide',
@@ -72,13 +75,15 @@
 
     let joining = false, busy = false;
     const invited = (new URLSearchParams(location.search).get('salon') || '').toUpperCase();
+    const best = o.best || 'un', first = o.first || best;
+    const tag = function (v) { return v === best ? 'Conseillé' : ''; };
     const mode = o.only ? null : NG.modes(modeBox, {
-      def: 'un', choices: [['un', 'Un seul téléphone', ''], ['salon', 'Chacun son téléphone', 'Chaque joueur a besoin d’Internet.']],
+      def: first, choices: [['un', 'Un seul téléphone', o.one || '', tag('un')], ['salon', 'Chacun son téléphone', 'Chacun a besoin d’Internet.', tag('salon')]],
       onChange: function (v) { setMode(v === 'salon'); }
     });
     function setMode(on) { solo.forEach(function (e) { e.classList.toggle('hide', on); }); door.classList.toggle('hide', !on); err.textContent = ''; if (!on) cancel(); draw(); }
     /** Choisit le mode comme si on touchait son bouton. */
-    function pick(on) { if (o.only) setMode(true); else modeBox.querySelectorAll('button')[on ? 1 : 0].click(); }
+    function pick(on) { if (!o.only) modeBox.querySelectorAll('button')[on ? 1 : 0].click(); setMode(on || !!o.only); }
     /** Abandonne une connexion qui n'a pas encore abouti. */
     function cancel() { if (me && !state) { drop(); me = null; busy = false; bar.classList.add('hide'); } }
     function draw() {
@@ -169,7 +174,7 @@
       seat(null);
       if (o.onLeave) o.onLeave();
       /* la partie d'hier n'existe plus : on revient simplement au choix de départ */
-      if (quiet && FINAL.includes(why)) { pick(false); return; }
+      if (quiet && FINAL.includes(why)) { pick(first === 'salon'); return; }
       joining = !!why && !!code; if (code) codeIn.value = why ? code : '';
       setMode(true); err.textContent = why ? WHY[why] || WHY.reseau : ''; o.show(o.setup);
     }
@@ -217,7 +222,7 @@
       me = { code: old.code, token: old.token, name: old.name, in: true }; busy = auto = true; draw(); open();
     } else if (/^[A-Z]{4}$/.test(invited)) {
       joining = true; codeIn.value = invited; pick(true); go.textContent = 'Rejoindre la partie ' + invited;
-    } else if (o.only) setMode(true);
+    } else if (o.only || first === 'salon') setMode(true);
     return { send: send, leave: leave, state: function () { return state; }, sync: function () { if (state && !state.g && state.me === state.host) send({ t: 'opts', opts: o.options() }); }, mode: mode, once: once };
   };
 })(window);

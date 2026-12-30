@@ -2,7 +2,7 @@
 const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id);
 const show=id=>{const el=typeof id==="string"?$(id):id,same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!same)scrollTo(0,0)};
 let s=null,g=null,P=[],room=null,seen="",endAt=0,clock=0,beeped=0,auto=false,timers=[];
-const face=i=>NG.avatar(P[i],i),pl=(n,a)=>`${n} ${a}${Math.abs(n)>1?"s":""}`,later=(f,ms)=>timers.push(setTimeout(f,ms));
+const face=i=>NG.avatar(P[i],s.solo?undefined:i),pl=(n,a)=>`${n} ${a}${Math.abs(n)>1?"s":""}`,later=(f,ms)=>timers.push(setTimeout(f,ms));
 const send=m=>{NG.tap(10);room.send(Object.assign({r:g.r},m))};
 const nb=t=>t.replace(/ ([:;!?»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 /* N'écrit que ce qui change : un bouton remplacé pendant l'appui perdrait le toucher */
@@ -16,7 +16,7 @@ document.querySelector(".ringbox").innerHTML=HAND;
 
 /* ---------- Réception de l'état ---------- */
 function onState(st){
-  const id=[st.gid,st.g.phase,st.g.r].join(),fresh=id!==seen;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
+  const id=[st.gid,st.g.phase,st.g.r,st.me].join(),fresh=id!==seen;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
   if(fresh){timers.forEach(clearTimeout);timers=[];beeped=0;auto=false}
   endAt=Date.now()+g.left;clearInterval(clock);$("pause").classList.toggle("hide",!g.paused);
   document.querySelectorAll(".step").forEach(e=>put(e,`<span>Salle ${g.no+1} sur ${g.n}</span><span aria-label="${pl(g.sum,"cristal").replace("cristals","cristaux")}">${GEM}${g.sum}</span>`));
@@ -29,6 +29,7 @@ function tick(){
   const i=$("info");if(!g||g.phase==="end"){i.textContent="";return}
   const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),late=n<=10,me=s.me===g.who;
   if(g.phase==="show"){i.textContent="";nextLabel(n);return}
+  if(g.left===null){i.textContent="";return}
   i.textContent=n;i.classList.toggle("late",late);
   if(late&&n&&n<=5&&beeped!==n&&((g.phase==="guess"&&me)||(g.phase==="write"&&!me&&!g.mine))){beeped=n;NG.beep(420,.07)}
   /* temps presque écoulé : l'indice déjà tapé part tout seul */
@@ -46,7 +47,7 @@ function waiting(fresh,me){
 /* ---------- La galerie ---------- */
 function pick(fresh,me){
   const who=esc(P[g.who]);
-  put($("ptitle"),me?"C’est toi l’explorateur. Où vas-tu ?":`${who} choisit une galerie`);
+  put($("ptitle"),s.solo?`${who} est l’explorateur. Où vas-tu ?`:me?"C’est toi l’explorateur. Où vas-tu ?":`${who} choisit une galerie`);
   $("pskip").classList.toggle("hide",g.skip===null);if(g.skip!==null)put($("pskip"),`${esc(P[g.skip])} n’est plus là : on recommence cette salle.`);
   put($("caves"),[1,2,3].map(l=>`<button type="button" data-l="${l}" ${me?"":"disabled"}>${CAVE(l)}<span><b>${LEVEL[l][0]}</b><small>${LEVEL[l][1]}</small><em>${GEM}${LEVEL[l][2]} cristaux</em></span></button>`).join(""));
   put($("pnote"),me?"Une mauvaise réponse fait perdre 1 cristal.":`Tu vas aider ${who} à trouver un mot.`);
@@ -73,7 +74,7 @@ $("other").onclick=()=>send({t:"other"});
 /* ---------- La comparaison ---------- */
 const stone=(c,k,tag)=>`<${tag} class="clue ${c.cut?"cut":""} ${c.t.length>9?"long":""} ${c.t.length>12?"xlong":""}"${tag==="button"?` type="button" data-k="${k}" aria-pressed="${c.cut}" ${c.fix?"disabled":""}`:""}><span>${esc(c.t)}</span><small>${face(c.by)}${esc(P[c.by])}</small></${tag}>`;
 function check(fresh){
-  put($("knote"),"Même mot, ou même famille ? Touche un indice pour l’effacer.");
+  put($("knote"),(s.solo?`${esc(P[g.who])} ne regarde pas ! `:"")+"Même mot, ou même famille ? Touche un indice pour l’effacer.");
   put($("klist"),g.list.map((c,k)=>stone(c,k,"button")).join(""));
   const b=$("kok"),on=g.done[s.me],p=P.map((_,i)=>i).filter(i=>i!==g.who&&!awayOf(i));
   b.disabled=on;b.textContent=on?`On attend (${p.filter(i=>g.done[i]).length} sur ${p.length})`:"C’est bon";
@@ -98,14 +99,14 @@ $("gpass").onclick=()=>send({t:"pass"});
 
 /* ---------- Le résultat ---------- */
 const count=()=>{const on=P.map((_,i)=>i).filter(i=>!awayOf(i));return `${on.filter(i=>g.done[i]).length} sur ${on.length}`};
-function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.no===g.n-1?"Voir le résultat":"Salle suivante"} (${n})`}
+function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.no===g.n-1?"Voir le résultat":"Salle suivante"}${s.solo?"":` (${n})`}`}
 let told="";
 function reveal(fresh,me){
   const who=me?"Tu as":esc(P[g.who])+" a",key=seen+g.win,news=told!==key;told=key;
   put($("sverd"),g.win==="oui"?`${who} trouvé !`:g.win==="non"?"Raté…":`${who} passé`);
   $("sbox").classList.toggle("no",g.win==="non");
   put($("sgain"),g.gain>0?`${GEM}+${g.gain} cristaux`:g.gain<0?"1 cristal perdu":g.win==="non"?"Aucun cristal à perdre":"Aucun cristal gagné");
-  put($("snote"),g.said&&g.win==="non"?`Réponse donnée : « ${esc(g.said)} »`:g.by!==null?`« ${esc(g.said)} », accepté par ${esc(P[g.by])}`:"");
+  put($("snote"),g.said&&g.win==="non"?`Réponse donnée : « ${esc(g.said)} »`:g.by!==null?`« ${esc(g.said)} », ${s.solo?"accepté":`accepté par ${esc(P[g.by])}`}`:"");
   put($("slist"),g.list.map((c,k)=>stone(c,k,"div")).join(""));
   $("syes").classList.toggle("hide",me||g.win!=="non");
   show("show");
@@ -135,15 +136,24 @@ $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave()
 
 /* ---------- Salon ---------- */
 const TIME={6:9,10:15,14:21};
-room=NG.salon({
-  game:"echo",min:3,only:true,setup:$("setup"),show,options:()=>({n:NG.opt("echo.n",10),x:NG.opt("echo.x",1)}),
+room=NG.solo({
+  min:3,max:8,hush:()=>{clearInterval(clock);$("info").textContent=""},
+  /* le téléphone passe à chacun pour son indice, puis à tous sauf l'explorateur, puis à l'explorateur */
+  turn(j,{names}){
+    const who=names[j.who],rest=names.map((_,i)=>i).filter(i=>i!==j.who);
+    if(j.phase==="pick")return {i:j.who};
+    if(j.phase==="write"){const i=rest.map((_,k)=>(j.who+1+k)%j.n).find(i=>!j.clues[i]);return {i,key:`e${j.no}-${i}`,say:`Prends le téléphone. Tu vas aider ${who} à deviner un mot.`}}
+    if(j.phase==="check")return {all:rest,key:`c${j.no}`,who:`Tous, sauf ${who}`,say:"Regardez ensemble si des indices se ressemblent.",go:"On compare"};
+    return j.phase==="guess"?{i:j.who,key:`g${j.no}`,say:"Les indices sont prêts. À toi de deviner !"}:{};
+  },
+  salon:{best:"salon",one:"On se passe le téléphone pour écrire les indices.",
+  game:"echo",min:3,setup:$("setup"),show,options:()=>({n:NG.opt("echo.n",10),x:NG.opt("echo.x",1)}),
   describe:o=>`${o.n} salles, environ ${TIME[o.n]} minutes${o.x>1?", temps doublé":""}. 3 à 8 joueurs. Réglages : bouton « ? ».`,
   onState,onReply:m=>{if(m.t==="dit"&&g&&m.r===g.r){$("werr").textContent=NO[m.why];if(m.why!=="deux"&&!$("c0").value.trim())$("c0").focus()}},
-  onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen=told="";$("info").textContent="";$("pause").classList.add("hide")}
+  onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen=told="";$("info").textContent="";$("pause").classList.add("hide")}}
 });
-if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Vous jouez tous ensemble. À chaque salle, un explorateur doit deviner un mot que les autres voient.\nL’explorateur choisit sa galerie : un mot facile rapporte 2 cristaux, un moyen 3, un difficile 4.\nLes autres écrivent en secret un indice d’un seul mot, sans rien se dire. À trois joueurs, chacun en écrit deux.\nAttention à l’écho : si deux indices sont identiques, ils s’effacent tous les deux. Le jeu repère les mêmes mots, et vous effacez vous-mêmes ceux de la même famille (roi et reine), les mots inventés et les traductions.\nL’explorateur lit ce qui reste et donne une seule réponse. Une erreur coûte 1 cristal. Passer ne coûte rien.\nLe but : rapporter le plus de cristaux possible.",
+  rules:"Vous jouez tous ensemble. À chaque salle, un explorateur doit deviner un mot que les autres voient.\nL’explorateur choisit sa galerie : un mot facile rapporte 2 cristaux, un moyen 3, un difficile 4.\nLes autres écrivent en secret un indice d’un seul mot, sans rien se dire. À trois joueurs, chacun en écrit deux.\nAttention à l’écho : si deux indices sont identiques, ils s’effacent tous les deux. Le jeu repère les mêmes mots, et vous effacez vous-mêmes ceux de la même famille (roi et reine), les mots inventés et les traductions.\nL’explorateur lit ce qui reste et donne une seule réponse. Une erreur coûte 1 cristal. Passer ne coûte rien.\nAvec un seul téléphone, il passe de main en main pour les indices, puis revient à l’explorateur. Il n’y a pas de limite de temps.\nLe but : rapporter le plus de cristaux possible.",
   options:[{id:"echo.n",label:"Salles",def:10,choices:[[6,"6, partie courte"],[10,"10, normale"],[14,"14, longue"]]},{id:"echo.x",label:"Temps",def:1,choices:[[1,"Normal"],[2,"Doublé"]]}],
   onChange:()=>{if(room)room.sync()}
 });

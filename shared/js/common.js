@@ -296,6 +296,7 @@
         '.ng-modes button{flex:1;font:inherit!important;min-height:48px;margin:0!important;padding:6px 8px!important;border:0;border-radius:14px!important;cursor:pointer;' +
         'background:transparent!important;color:inherit!important;box-shadow:none!important}' +
         '.ng-modes button[aria-checked=true]{background:var(--hot,#ffc400)!important;color:var(--hot-ink,#1b1b3a)!important}' +
+        '.ng-modes small{display:block;width:max-content;margin:3px auto 1px;padding:1px 9px;border:1.5px solid;border-radius:99px;font-size:.74rem;line-height:1.35}' +
         '.ng-modes p{margin:10px 0 0;font-weight:500;font-size:1rem;opacity:.86}.ng-modes p:empty{display:none}';
       document.head.appendChild(modesCss);
     }
@@ -305,7 +306,9 @@
     el.appendChild(box); el.appendChild(note);
     const btns = o.choices.map(function (c) {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = c[1]; b.setAttribute('role', 'radio');
+      b.type = 'button'; b.textContent = c[1] + ' ';
+      if (c[3]) { const tag = document.createElement('small'); tag.textContent = c[3]; b.appendChild(tag); }
+      b.setAttribute('role', 'radio');
       b.onclick = function () { pick(c[0]); };
       box.appendChild(b); return b;
     });

@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Les Mousses de l'espace. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -462,6 +462,19 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Récit** : `g.log` est public et lu par tous. Ce qu'un seul joueur sait va dans `g.know[i]`. Le carnet de soupçons reste sur le téléphone (`ng.bal.carnet`).
 - **Équilibrage** : `node test/bal.sim.mjs [parties] [joueurs] [tour de minuit]` donne la durée, les victoires par clan et par personnage. À relancer si on change un nombre.
 - **Essai complet** : `npm run test:bal` (six téléphones simulés, environ quatre minutes) ; `node test/bal.mjs "" 8` pour huit.
+
+## Les Mousses de l'espace (30 décembre 2026)
+
+`mousses.html`, 2 à 5 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : ciel de chocolat, étoiles en vermicelles, planètes à croquer et créatures d'écume, police Sniglet. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/mousses.js`. Phases `brief` (métiers), puis chaque jour `day` et `night`, enfin `end`. Le jour, tout le monde agit en même temps ; chaque geste porte le numéro `k` du vaisseau, donc un double appui ne compte pas. Chaque phase a une limite de temps ; les absents sont gérés par `commun.js`.
+- **Écarts voulus avec Pandemic** (ne pas les réduire) : pas de tour de jeu, pas de cartes à collectionner ni de remède, pas de seuil de propagation en chaîne. On transporte les créatures chez elles. Les planètes ont des réserves qui s'épuisent, la reproduction se fait par paires et se prévoit, et les orbites tournent.
+- **Carte** : douze planètes sur trois orbites de quatre. `turn` donne la rotation de chaque orbite ; `near` et `dist` existent aussi dans la page : modifier les deux ensemble.
+- **Nuit** : `dusk` applique repas, fuite, petits, comètes et rotation, et garde chaque étape dans `g.film`, que les téléphones rejouent (`play`). Aucun hasard à ce moment-là : les comètes sont tirées le matin.
+- **Secrets** : `view` n'envoie à chacun que les comètes de son radar (`sig`), et seulement qui voit les autres (`eyes`).
+- **Contenus** : métiers, cadeaux et météos ont leurs règles dans `mousses.js`, leurs textes et dessins dans `games/mousses/dessins.js`, sous le même identifiant et dans le même ordre (vérifié par `npm test`).
+- **Équilibrage** : `node test/mousses.sim.mjs [parties] [attention]`. À relancer si on change un nombre en tête de `mousses.js`.
+- **Essai complet** : `npm run test:mousses` (quatre téléphones simulés, environ deux minutes) ; `node test/mousses.mjs "" 2` ou `5` pour les autres nombres de joueurs.
 
 ## « Une idée, un bug ? » (30 décembre 2026)
 

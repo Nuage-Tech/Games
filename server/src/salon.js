@@ -15,13 +15,14 @@ import * as quatrequarts from "./jeux/quatrequarts.js";
 import * as echo from "./jeux/echo.js";
 import * as coupecircuit from "./jeux/coupecircuit.js";
 import * as bal from "./jeux/bal.js";
+import * as mousses from "./jeux/mousses.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, mousses };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */

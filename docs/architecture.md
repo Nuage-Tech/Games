@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -436,3 +436,15 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Secrets** : `view` n'envoie pas le mot à l'explorateur avant `show`, ni les indices avant `guess`, ni les indices barrés. Pendant `write`, les autres ne voient que qui a fini.
 - **Mots** : `data/echo.json` (`words@1`), 300 mots, 100 par `level` (1 facile, 2 moyen, 3 difficile). La pioche continue d'une partie à l'autre dans un même salon.
 - **Essai complet** : `npm run test:echo` (quatre téléphones simulés et quatre joueurs automatiques, environ deux minutes).
+
+
+## Coupe-circuit (30 décembre 2026)
+
+`coupecircuit.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : salle de contrôle d'un laboratoire des années 60, carrelage menthe, bakélite et voyants ambre, police Michroma. Aucun fichier dans `data/`. Sans rapport avec La Bombe (`bombe`).
+
+- **Règles** : `server/src/jeux/coupecircuit.js`. Phases `role`, puis à chaque tour `look` (ses câbles et son annonce), et pour chaque coupe `cut` puis `show`, enfin `end`. Autant de coupes par tour que de joueurs, quatre tours au plus. Chaque phase a une limite de temps ; pince immobile : elle coupe le câble visé, ou un câble au hasard.
+- **Camps** : `CAST` donne les cartes distribuées. À 4 et à 7 joueurs, une carte reste cachée, donc le nombre de saboteurs varie (`range`).
+- **Absents** : leurs câbles restent en jeu et se coupent comme les autres. La pince passe à quelqu'un d'autre après 20 secondes (`commun.js`). La partie s'arrête à moins de trois joueurs, ou si un camp entier est parti.
+- **Secrets** : `view` ne donne à un joueur que le nombre de câbles de chaque sorte chez lui, jamais leur place. Les annonces partent toutes ensemble, avec la phase `cut`. Le camp des autres n'arrive qu'à la phase `end`.
+- **Équilibrage** : `node test/coupecircuit.sim.mjs [parties] [attention]`. Avec des joueurs simulés, les techniciens gagnent dans 35 à 55 % des parties.
+- **Essai complet** : `npm run test:coupecircuit` (cinq téléphones simulés, environ une minute) ; `node test/coupecircuit.mjs "" 8` ajoute trois joueurs automatiques.

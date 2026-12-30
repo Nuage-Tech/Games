@@ -469,6 +469,7 @@
       '.ng-row input[type=checkbox]{width:28px;height:28px;accent-color:#2b2bd6}' +
       '.ng-box a{color:#2b2bd6;font-weight:700;display:inline-block;padding:12px 0}' +
       '.ng-box :focus-visible{outline:3px solid #1b1b3a;outline-offset:2px}' +
+      '.ng-say{display:block;width:100%;margin:0;padding:10px;min-height:52px;border:3px solid #2b2bd6;border-radius:18px;background:#fff;color:#2b2bd6;font:800 1.05rem Rubik,sans-serif;cursor:pointer;box-shadow:none}' +
       '.ng-close{display:block;width:100%;margin:10px 0 0;padding:12px;min-height:60px;border:0;border-radius:18px;background:#2b2bd6;color:#fff;font:800 1.1rem Rubik,sans-serif;cursor:pointer;box-shadow:0 6px 0 #17178a}' +
       '.ng-close:active{transform:translateY(5px);box-shadow:0 1px 0 #17178a}' +
       'html.ng-big{font-size:125%}';
@@ -508,6 +509,11 @@
     row('Grands caractères', big);
     const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = 'Voir les statistiques';
     box.appendChild(st);
+    if (NG.avis) {
+      const av = document.createElement('button'); av.type = 'button'; av.className = 'ng-say'; av.textContent = 'Une idée, un bug ?';
+      av.onclick = function () { closeP(); NG.avis(); };
+      box.appendChild(av);
+    }
     const close = document.createElement('button'); close.type = 'button'; close.className = 'ng-close'; close.textContent = 'Fermer';
     box.appendChild(close);
 

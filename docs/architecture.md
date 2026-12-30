@@ -462,3 +462,15 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Récit** : `g.log` est public et lu par tous. Ce qu'un seul joueur sait va dans `g.know[i]`. Le carnet de soupçons reste sur le téléphone (`ng.bal.carnet`).
 - **Équilibrage** : `node test/bal.sim.mjs [parties] [joueurs] [tour de minuit]` donne la durée, les victoires par clan et par personnage. À relancer si on change un nombre.
 - **Essai complet** : `npm run test:bal` (six téléphones simulés, environ quatre minutes) ; `node test/bal.mjs "" 8` pour huit.
+
+## « Une idée, un bug ? » (30 décembre 2026)
+
+Les joueurs signalent un bug, proposent une amélioration ou un nouveau jeu. Chaque message devient un ticket dans un dépôt GitHub **privé** ; rien n'est visible sur le site.
+
+- **`shared/js/avis.js`** : le formulaire, dans un Shadow DOM pour que le style des jeux ne l'atteigne pas. Il s'ouvre depuis l'accueil (`[data-avis]`), par un lien en bas des écrans de départ et de fin, et par le panneau « ? » pendant une partie. Il est chargé juste après `common.js` ; l'accueil le charge seul.
+- **`server/src/avis.js`** : `POST /avis`. Vérifie le message, neutralise la mise en forme, compose le titre et les étiquettes (`bug`, `amélioration`, `nouveau jeu` ; `bloquant`, `majeur`, `mineur` ; `jeu : …` ou `site`), puis crée le ticket.
+- **Nouveau jeu** : l'ajouter à `JEUX` dans `server/src/avis.js` et charger `avis.js` dans sa page ; `npm test` échoue sinon.
+- **Réglages Cloudflare** : `AVIS_DEPOT` est dans `wrangler.jsonc`. `AVIS_CLE` est un secret à renseigner dans Cloudflare, jamais dans ce dépôt public : une clé GitHub limitée à ce seul dépôt et au droit « Issues ». Sans elle, ou si elle a expiré, le joueur voit que son message n'est pas parti et garde son texte.
+- **Abus** : 8 messages par heure et par connexion, 150 par jour en tout, comptés dans un Durable Object `Salon` nommé « avis » (une classe de plus demanderait une migration). L'adresse Internet n'est gardée que sous forme d'empreinte. Un champ invisible piège les robots.
+- **Données jointes, pour un bug seulement** : écran en cours, appareil, navigateur, taille de l'écran, dernières erreurs. Le joueur peut les lire avant d'envoyer.
+- **Essai complet** : `npm run test:avis` (voir l'en-tête de `test/avis.mjs`).

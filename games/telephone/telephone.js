@@ -224,7 +224,7 @@ function unfold(g,fresh){
   show("reveal");
 }
 room=NG.salon({
-  game:"telephone",min:4,setup:$("setup"),show,players:P,onState,onReply,
+  game:"telephone",best:"salon",min:4,setup:$("setup"),show,players:P,onState,onReply,
   options:()=>({sec:SEC()}),
   describe:o=>`Une chaîne par joueur, ${o.sec} secondes par dessin. 4 à 8 joueurs.`,
   onLeave(){

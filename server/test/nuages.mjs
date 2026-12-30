@@ -41,10 +41,10 @@ for (const [n, d] of [["Alice", "iPhone SE"], ["Bruno", "Pixel 7"], ["Chloé", "
 const [a, b, c] = all, d = all[3] || c, phase = async (...x) => { for (let i = 0; i < 300 && !all.every(p => x.includes(g(p)?.phase)); i++) await sleep(50); assert.ok(all.every(p => x.includes(g(p).phase)), `${x} attendu, ${g(a).phase} reçu`); return g(a).phase; };
 const cell = (p, x) => p.click(`#sky [data-c="${x}"] rect`, { force: true }), key = (p, k) => p.click(`#keys [data-k=${k}]`), me = p => st(p).me;
 await a.goto(`${SITE}/nuages.html`); await shot(a, "01-entree");
-await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
+await a.click("text=Chacun son téléphone"); await a.fill("#sname", "Alice"); await a.click("text=Créer une partie"); await a.waitForSelector(".qr svg");
 const code = (await a.textContent(".salon .code")).trim(); assert.ok(await a.isDisabled(".salon .big-btn"));
 await Promise.all(all.slice(1).map(async p => { await p.goto(`${SITE}/nuages.html?salon=${code}`); await p.fill("#sname", p.who); await p.click(".door .big-btn"); }));
-await a.waitForSelector(`.salon .count:has-text("${COUNT} joueurs")`); await shot(a, "02-salle"); await a.click("text=Commencer"); await phase("brief"); step(`salon ${code}, ${COUNT} téléphones`);
+await a.waitForSelector(`.salon .count:has-text("${COUNT} joueurs")`); await shot(a, "02-salle"); await a.click(".salon >> text=Commencer"); await phase("brief"); step(`salon ${code}, ${COUNT} téléphones`);
 await shot(a, "03-consignes", true); await shot(d, "03-consignes-paysage", true); await Promise.all(all.map(p => p.click("#bready"))); await phase("talk");
 
 /* messages secrets */

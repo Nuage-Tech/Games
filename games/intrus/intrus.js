@@ -105,7 +105,7 @@ $("vok").onclick=()=>{NG.tap(12);room.send({t:"vote",r:net.g.r,i:pick})};
 $("pagain").onclick=()=>room.send({t:"again"});$("pquit").onclick=()=>room.leave();
 const solo=["hidebtn","again","menu","pnote"].map(i=>[$(i),$(i).textContent]);
 room=NG.salon({
-  game:"intrus",min:3,setup:$("setup"),show,players:P,onState,options:()=>({}),
+  game:"intrus",best:"un",min:3,setup:$("setup"),show,players:P,onState,options:()=>({}),
   describe:()=>"Chacun garde son mot sous les yeux, et le vote est secret. Les manches s’enchaînent, points à la clé. 3 à 12 joueurs.",
   onLeave(){net=null;$("pass").classList.remove("net");key="";clearInterval(timer);closeFile();solo.forEach(([e,t])=>{e.textContent=t});$("again").disabled=false;$("tally").classList.add("hide");$("saved").textContent=$("step").textContent=""}
 });

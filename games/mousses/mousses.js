@@ -2,11 +2,12 @@
 const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id);
 const show=id=>{const el=typeof id==="string"?$(id):id,same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!same)scrollTo(0,0)};
 const HOME=12,CAKE=12,STEP=2300;   /* STEP : durée d'une étape de la nuit */
-let s=null,g=null,P=[],room=null,seen="",endAt=0,clock=0,beeped=false,toastT=0,lastEv=0,sel=HOME,timers=[],shown=null,ang=[],film=-1;
-const face=i=>NG.avatar(P[i],i),nb=t=>t.replace(/ ([:;!?»€])/g,"\u00a0$1"),sum=m=>m[0]+m[1]+m[2],later=(f,ms)=>timers.push(setTimeout(f,ms));
+let s=null,g=null,P=[],room=null,seen="",endAt=0,clock=0,beeped=false,toastT=0,lastEv=0,sel=HOME,timers=[],lastMe=-1,ang=[],film=-1;
+const face=i=>NG.avatar(P[i],s.solo?undefined:i),nb=t=>t.replace(/ ([:;!?»€])/g,"\u00a0$1"),sum=m=>m[0]+m[1]+m[2],later=(f,ms)=>timers.push(setTimeout(f,ms));
 /* N'écrit que ce qui change : un bouton remplacé pendant l'appui perdrait le toucher */
 const put=(el,html)=>{html=nb(html);if(el.src_!==html){el.src_=html;el.innerHTML=html}};
 const send=m=>{NG.tap(10);room.send(Object.assign({p:g.phase,d:g.day,k:s.me<0?0:g.ships[s.me].k},m))};
+const range=n=>Array.from({length:n},(_,i)=>i);
 const SP=[["Goulue","Goulues"],["Bondissante","Bondissantes"],["Collante","Collantes"]],many=(n,k)=>`${n} ${SP[k][n>1?1:0]}`,plural=(n,a)=>`${n} ${n>1?a+"s":a}`,list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" et "+a[a.length-1];
 const pname=p=>p===HOME?"Douillette":PLANET[p][0],cost=n=>n?`<span class="cost">${n}${BOLT}</span>`:"<small>gratuit</small>";
 $("trio").innerHTML=[0,1,2].map(k=>mousse(k)).join("");
@@ -73,7 +74,7 @@ function onState(st){
 }
 function tick(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="night"){i.textContent="";i.classList.remove("late");return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),late=g.phase==="day"&&n<=30;i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",late);
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),none=g.left===null,late=!none&&g.phase==="day"&&n<=30;i.textContent=none?"":`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",late);
   if(late&&!beeped&&!g.ready[s.me]){beeped=true;NG.beep(520,.15);NG.tap(60)}if(!late)beeped=false;
 }
 const present=()=>s.players.flatMap((p,i)=>p.off||g.gone[i]?[]:[i]);
@@ -82,12 +83,18 @@ document.querySelectorAll(".leave").forEach(b=>NG.quit(b,()=>room.leave()));
 
 /* ---------- Métiers ---------- */
 function brief(){
-  const mine=g.jobs[s.me],ok=g.ready[s.me];
-  put($("jobs"),Object.keys(JOB).map(j=>{const [n,t,d]=JOB[j],who=g.jobs.indexOf(j);return `<button type="button" data-j="${j}" aria-pressed="${who===s.me}" class="${who>=0&&who!==s.me?"taken":""}" ${ok||(who>=0&&who!==s.me)?"disabled":""}>${d}<span><b>${n}</b>${t}</span>${who>=0?face(who):"<span></span>"}</button>`}).join(""));
-  const b=$("brief").querySelector(".ready");b.disabled=!mine||ok;b.textContent=ok?waiting():mine?"Décoller":"Choisis un métier";b.onclick=()=>send({t:"ready"});
+  const mine=s.solo?g.jobs.every(Boolean):g.jobs[s.me],ok=g.ready[s.me],lock=who=>who>=0&&who!==s.me;
+  if(s.solo)put($("brief").querySelector("h2"),`${esc(P[s.me])}, choisis ton métier <small>Touche un métier déjà pris pour en changer</small>`);
+  put($("jobs"),Object.keys(JOB).map(j=>{const [n,t,d]=JOB[j],who=g.jobs.indexOf(j);return `<button type="button" data-j="${j}" aria-pressed="${who===s.me}" class="${who>=0&&who!==s.me?"taken":""}" ${ok||lock(who)&&!s.solo?"disabled":""}>${d}<span><b>${n}</b>${t}</span>${who>=0?face(who):"<span></span>"}</button>`}).join(""));
+  const b=$("brief").querySelector(".ready");b.disabled=!mine||ok;b.textContent=ok?waiting():mine?"Décoller":"Choisis un métier";b.onclick=()=>{send({t:"ready"});if(s.solo)room.seat(0)};
   show("brief");
 }
-$("jobs").onclick=e=>{const b=e.target.closest("[data-j]");if(b&&!b.disabled)send({t:"job",j:b.dataset.j})};
+$("jobs").onclick=e=>{
+  const b=e.target.closest("[data-j]");if(!b||b.disabled)return;
+  const j=b.dataset.j,who=g.jobs.indexOf(j);
+  if(s.solo&&who>=0&&who!==s.me)return room.seat(who);
+  send({t:"job",j});if(s.solo){const k=g.jobs.findIndex((x,i)=>!x&&i!==s.me);if(k>=0)room.seat(k)}
+};
 
 /* ---------- Le jour ---------- */
 const lostN=pl=>(pl||raw()).filter(p=>!p[0]).length;
@@ -97,15 +104,23 @@ function hud(lost){
 $("hud").onclick=e=>{if(e.target.closest(".day")&&g.phase==="day")morning()};
 function day(fresh,first){
   const x=g.ships[s.me];
-  if(fresh)sel=x.at;
+  if(fresh||s.me!==lastMe)sel=x.at;lastMe=s.me;
   hud(lostN());draw(raw(),g.turn,true);
-  put($("crew"),P.map((p,i)=>g.gone[i]?"":`<button type="button" class="${g.ready[i]?"ok":""} ${s.players[i].off?"away":""}" aria-label="${esc(p)}, ${plural(g.ships[i].e,"énergie")}${g.ready[i]?", a fini":""}">${face(i)}${g.ready[i]?"✓":g.ships[i].e+BOLT}</button>`).join(""));
+  put($("crew"),P.map((p,i)=>g.gone[i]?"":`<button type="button" data-i="${i}" ${s.solo?`aria-pressed="${i===s.me}"`:""} class="${g.ready[i]?"ok":""} ${s.players[i].off?"away":""}" aria-label="${esc(p)}, ${plural(g.ships[i].e,"énergie")}${g.ready[i]?", a fini":""}">${face(i)}${g.ready[i]?"✓":g.ships[i].e+BOLT}</button>`).join(""));
   const ok=g.ready[s.me],cap=g.jobs[s.me]==="demenageur"?6:3,cells=x.hold.flatMap((n,k)=>Array(n).fill(k));
   put($("me"),`<span class="en">${BOLT}${x.e}${x.free?`<small>+ ${plural(x.free,"saut")}<br>gratuit${x.free>1?"s":""}</small>`:""}</span><span class="hold ${cap>3?"big":""}" role="img" aria-label="Ta soute : ${cells.length?list(x.hold.flatMap((n,k)=>n?[many(n,k)]:[])):"vide"}">${Array.from({length:cap},(_,i)=>cells[i]===undefined?"<i></i>":`<i class="on">${mousse(cells[i])}</i>`).join("")}</span>`);
   panel();
-  const b=$("done");b.className=ok?"alt":"";b.disabled=false;b.textContent=ok?"Reprendre":"J’ai fini";b.onclick=()=>send({t:"ready",v:!ok});
+  const b=$("done");b.className=ok?"alt":"";b.disabled=false;b.textContent=ok?"Reprendre":"J’ai fini";b.onclick=()=>send({t:"ready",v:!ok});if(s.solo)finish(b);
   show("play");
   if(fresh){if(!first)NG.beep(700,.12);morning()}else news();
+}
+/* Un seul téléphone : la journée finit pour tout l'équipage. Un second appui est demandé s'il reste de l'énergie. */
+function finish(b){
+  b.textContent="Finir";
+  b.onclick=()=>{
+    const left=g.ships.reduce((a,x)=>a+x.e,0);if(!left||b.classList.contains("sure"))return send({t:"ready"});
+    b.classList.add("sure");b.textContent="Sûr ?";toast(`Il reste ${plural(left,"énergie")} dans l’équipage`);later(()=>{if(b.classList.contains("sure")){b.classList.remove("sure");b.textContent="Finir"}},3000);
+  };
 }
 /* Ce que devient une planète cette nuit, d'après ce qu'on voit maintenant */
 function forecast(p){
@@ -133,7 +148,7 @@ function panel(){
     if(ok)add("gift wide",{t:"gift",g:k,...(k==="gateau"||k==="bulle"||k==="ver"?{to:p}:{})},`${GPIC}<span><b>${GIFT[k][0]}${n>1?` ×${n}`:""}</b> : ${GIFT[k][1]}</span>`);
   });
   const idle=x.gifts.length&&!btn.some(b=>b.includes("gift"))?` Cadeau en réserve : ${list([...new Set(x.gifts)].map(k=>GIFT[k][0]))}.`:"";
-  put($("panel"),`<div class="where"><h3>${pname(p)}<small>${home?"la maison des Mousses":o.food?plural(o.food,"part"):"dévorée"}${here?", tu es ici":""}</small></h3><p>${home?here?"Touche une planète pour partir.":"Les Mousses de ta soute descendent dès ton arrivée.":forecast(p)+radar().filter(c=>c.p===p).map(c=>` Ton radar : ${many(c.n,c.s)} en approche.`).join("")}${idle}</p></div><div class="acts">${btn.join("")}</div>`);
+  put($("panel"),`<div class="where"><h3>${pname(p)}<small>${home?"la maison des Mousses":o.food?plural(o.food,"part"):"dévorée"}${here?", tu es ici":""}</small></h3><p>${home?here?"Touche une planète pour partir.":"Les Mousses de ta soute descendent dès ton arrivée.":forecast(p)+radar().filter(c=>c.p===p).map(c=>`${s.solo?"":" Ton radar :"} ${many(c.n,c.s)} en approche.`).join("")}${idle}</p></div><div class="acts">${btn.join("")}</div>`);
 }
 $("panel").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||b.disabled)return;const m=JSON.parse(b.dataset.m);send(m);if(m.t==="go"||m.g==="ver")sel=m.to};
 
@@ -141,27 +156,27 @@ $("panel").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||b.disabled)re
 function morning(){
   const [n,t,c,d]=MOOD[g.mood],others=g.eyes.filter(i=>i!==s.me).length;
   $("mtitle").textContent=`Jour ${g.day}`;
-  put($("mbody"),`<div class="msg">${pic(c,d)}<span><b>${n}</b>${t}</span></div>`+g.sig.map(x=>`<div class="msg eye">${mousse(x.s)}<span><b>Ton radar</b>Une comète apportera ${many(x.n,x.s)} sur ${pname(x.p)} cette nuit. Préviens les autres !</span></div>`).join("")+
-    (others?`<p class="note">${others>1?`${others} autres comètes sont visibles`:"Une autre comète est visible"} sur d’autres radars. Demande à l’équipage.</p>`:g.eyes.length||g.mood==="calme"?"":`<p class="note">Aucune comète en vue.</p>`)+(g.day===g.days?"<p><b>Dernier jour : Douillette se referme ce soir !</b></p>":""));
+  put($("mbody"),`<div class="msg">${pic(c,d)}<span><b>${n}</b>${t}</span></div>`+g.sig.map(x=>`<div class="msg eye">${mousse(x.s)}<span><b>${s.solo?"Comète":"Ton radar"}</b>Une comète apportera ${many(x.n,x.s)} sur ${pname(x.p)} cette nuit.${s.solo?"":" Préviens les autres !"}</span></div>`).join("")+
+    (others?`<p class="note">${others>1?`${others} autres comètes sont visibles`:"Une autre comète est visible"} sur d’autres radars. Demande à l’équipage.</p>`:g.eyes.length||g.sig.length||g.mood==="calme"?"":`<p class="note">Aucune comète en vue.</p>`)+(g.day===g.days?"<p><b>Dernier jour : Douillette se referme ce soir !</b></p>":""));
   $("morning").classList.remove("hide");
 }
 $("mgo").onclick=()=>$("morning").classList.add("hide");
 function team(){
   $("tbody").innerHTML=nb(P.map((p,i)=>{const j=JOB[g.jobs[i]],x=g.ships[i],l=x.hold.flatMap((n,k)=>n?[many(n,k)]:[]);return `<div class="rw">${face(i)}<span class="n">${esc(p)}, ${j?j[0].toLowerCase():""}<small>${g.gone[i]?"a quitté la partie":`${j?j[1]:""}${g.phase==="day"?` ${plural(x.e,"énergie")}, sur ${pname(x.at)}, soute : ${l.length?list(l):"vide"}${x.gifts.length?`. Cadeaux : ${list(x.gifts.map(k=>GIFT[k][0].toLowerCase()))}`:""}.`:""}`}</small></span>${j?j[2]:""}</div>`}).join(""));
 }
-$("crew").onclick=()=>{team();$("team").classList.remove("hide");$("team").firstElementChild.scrollTop=0};
+$("crew").onclick=e=>{const b=e.target.closest("[data-i]");if(s.solo&&b&&+b.dataset.i!==s.me)return NG.tap(8),room.seat(+b.dataset.i);team();$("team").classList.remove("hide");$("team").firstElementChild.scrollTop=0};
 $("tclose").onclick=()=>$("team").classList.add("hide");
 ["morning","team"].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).classList.add("hide")}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")["morning","team"].forEach(i=>$(i).classList.add("hide"))});
 
 /* Ce que fait l'équipage, annoncé à tous */
 function news(){
-  const e=g.ev;if(!e||e.id===lastEv)return;lastEv=e.id;const me=e.i===s.me,who=me?"Tu":esc(P[e.i]),v=(a,b)=>`${who} ${me?a:b}`;
+  const e=g.ev;if(!e||e.id===lastEv)return;lastEv=e.id;const me=e.i===s.me&&!s.solo,who=me?"Tu":esc(P[e.i]),v=(a,b)=>`${who} ${me?a:b}`;
   if(e.k==="maison"){
     const T=e.full.length?`${list(e.full.map(k=>SP[k][1]))} : famille au complet !`:v(`ramènes ${plural(e.n,"Mousse")}`,`ramène ${plural(e.n,"Mousse")}`)+(e.won.length?` et ${me?"reçois":"reçoit"} : ${list(e.won.map(k=>GIFT[k][0].toLowerCase()))}`:"");
     toast(T,e.full.length||(me&&e.won.length));NG.beep(880,.1);later(()=>NG.beep(1180,.14),110);if(e.full.length)NG.confetti(COLOR.concat("#fff3e2","#7fe0c3"),50);else if(me)NG.confetti(e.won.length?["#ffd84a","#ff7aa8"]:COLOR,14);return;
   }
-  if(me)return;
+  if(e.i===s.me)return;
   toast({vole:()=>`${who} vole vers ${pname(e.p)}`,attrape:()=>`${who} attrape ${many(e.n,e.s)}`,cuisine:()=>`${who} cuisine : +${e.n} sur ${pname(e.p)}`,donne:()=>e.to===s.me?`${who} te donne ${plural(e.n,"Mousse")}`:`${who} donne ${plural(e.n,"Mousse")} à ${esc(P[e.to])}`,berce:()=>`${who} endort ${pname(e.p)}`,tourne:()=>`${who} tourne une orbite`,flute:()=>`${who} attire ${many(e.n,e.s)} sur ${pname(e.p)}`,cadeau:()=>`${who} utilise : ${GIFT[e.g][0].toLowerCase()}`}[e.k]());
 }
 function toast(t,big){clearTimeout(toastT);const x=$("toast");x.innerHTML=nb(t);x.classList.toggle("big",!!big);if(t)toastT=setTimeout(()=>{x.textContent=""},big?3200:1900)}
@@ -217,14 +232,18 @@ $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave()
 
 /* ---------- Salon ---------- */
 const LEVEL=["Tranquille","Normal","Corsé"],DAYS=[[180,"3 minutes"],[240,"4 minutes"],[420,"7 minutes"]];
-room=NG.salon({
-  game:"mousses",min:2,only:true,setup:$("setup"),show,options:()=>({level:NG.opt("mousses.level",1),time:NG.opt("mousses.time",240)}),
+room=NG.solo({
+  min:2,max:5,hush:()=>{timers.forEach(clearTimeout);timers=[];clearInterval(clock);$("info").textContent=""},
+  /* tout le monde autour du même écran : on choisit quel vaisseau agit, et le jour finit pour tous */
+  turn:(j,{chosen})=>j.phase==="night"?{}:{i:chosen,all:range(j.n)},
+  open(v,j){if(j.phase==="day"){v.sig=j.comets.map(({p,s,n})=>({p,s,n}));v.eyes=[]}},
+  salon:{best:"salon",one:"Tout l’équipage autour du même écran. Une tablette, c’est encore mieux.",
+  game:"mousses",min:2,setup:$("setup"),show,options:()=>({level:NG.opt("mousses.level",1),time:NG.opt("mousses.time",240)}),
   describe:o=>`Niveau ${LEVEL[o.level].toLowerCase()}, ${DAYS.find(d=>d[0]===o.time)[1]} au plus par jour. Environ 30 minutes, 2 à 5 joueurs. Réglages : bouton « ? ».`,
-  onState,onLeave:()=>{timers.forEach(clearTimeout);timers=[];clearInterval(clock);s=g=null;seen="";toast("");$("info").textContent="";$("info").classList.remove("late");["morning","team","pause"].forEach(i=>$(i).classList.add("hide"))}
+  onState,onLeave:()=>{timers.forEach(clearTimeout);timers=[];clearInterval(clock);s=g=null;seen="";toast("");$("info").textContent="";$("info").classList.remove("late");["morning","team","pause"].forEach(i=>$(i).classList.add("hide"))}}
 });
-if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Les Mousses se sont échappées de Douillette, et elles mangent les planètes. Ramenez les trois familles au complet. Vous gagnez ou perdez ensemble.\nChaque jour, tout l’équipage joue en même temps. Un saut vers une planète voisine, une prise ou une part de cuisine coûte une énergie. Touche une planète pour voir ce que tu peux y faire.\nLa soute contient trois Mousses. Elles descendent dès que tu arrives à Douillette. Deux vaisseaux au même endroit peuvent s’échanger leur soute gratuitement.\nLa nuit, chaque Mousse mange une part, et une planète sans parts est dévorée. Puis chaque paire de la même espèce fait un petit : ne laissez qu’une Mousse, et elle n’en fera pas.\nLes Goulues mangent deux parts. Les petits des Bondissantes naissent sur la planète suivante de l’orbite, dans le sens des aiguilles d’une montre. Les Collantes s’attrapent une par une.\nDes comètes amènent d’autres Mousses. Chacun ne voit que celles de son radar : parlez-vous !\nEnfin, l’orbite du centre et celle du bord tournent d’un quart de tour, en sens contraires. Les routes entre orbites changent donc chaque jour.\nToutes les cinq Mousses ramenées, un cadeau. Quand une famille est au complet, ses dernières Mousses rentrent toutes seules.\nC’est perdu si trop de planètes sont dévorées, ou si Douillette se referme après le dernier jour.",
+  rules:"Les Mousses se sont échappées de Douillette, et elles mangent les planètes. Ramenez les trois familles au complet. Vous gagnez ou perdez ensemble.\nChaque jour, tout l’équipage joue en même temps. Un saut vers une planète voisine, une prise ou une part de cuisine coûte une énergie. Touche une planète pour voir ce que tu peux y faire.\nLa soute contient trois Mousses. Elles descendent dès que tu arrives à Douillette. Deux vaisseaux au même endroit peuvent s’échanger leur soute gratuitement.\nLa nuit, chaque Mousse mange une part, et une planète sans parts est dévorée. Puis chaque paire de la même espèce fait un petit : ne laissez qu’une Mousse, et elle n’en fera pas.\nLes Goulues mangent deux parts. Les petits des Bondissantes naissent sur la planète suivante de l’orbite, dans le sens des aiguilles d’une montre. Les Collantes s’attrapent une par une.\nDes comètes amènent d’autres Mousses. Chacun ne voit que celles de son radar : parlez-vous !\nAvec un seul téléphone, tout l’équipage joue autour du même écran : touche un visage pour prendre son vaisseau. Les comètes sont visibles par tous, et il n’y a pas de limite de temps.\nEnfin, l’orbite du centre et celle du bord tournent d’un quart de tour, en sens contraires. Les routes entre orbites changent donc chaque jour.\nToutes les cinq Mousses ramenées, un cadeau. Quand une famille est au complet, ses dernières Mousses rentrent toutes seules.\nC’est perdu si trop de planètes sont dévorées, ou si Douillette se referme après le dernier jour.",
   options:[{id:"mousses.level",label:"Niveau",def:1,choices:LEVEL.map((l,i)=>[i,l])},{id:"mousses.time",label:"Temps par jour",def:240,choices:DAYS}],
   onChange:()=>{if(room)room.sync()}
 });

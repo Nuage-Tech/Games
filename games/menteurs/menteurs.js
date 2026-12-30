@@ -146,7 +146,7 @@ function onState(s){
 /* réglages et joueurs de ce téléphone, remis en place en quittant le salon */
 let table=null;
 room=NG.salon({
-  game:"menteurs",min:2,setup:$("setup"),show,
+  game:"menteurs",best:"salon",min:2,setup:$("setup"),show,
   options:()=>({n:NG.opt("menteurs.n",5),joker:NG.opt("menteurs.joker",1)}),
   describe:o=>`${o.n} dés par joueur, ${o.joker?"les têtes de mort sont des jokers":"un 1 vaut 1"}. 2 à 6 joueurs.`,
   onState:s=>{if(!table)table=P.slice();onState(s)},

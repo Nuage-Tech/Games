@@ -128,7 +128,7 @@ function onState(s){
 }
 $("known").onclick=()=>room.send({t:"other",w:net.g.w});
 room=NG.salon({
-  game:"baratin",min:3,setup:$("setup"),show,players:P,onState,
+  game:"baratin",best:"salon",min:3,setup:$("setup"),show,players:P,onState,
   onReply:m=>{if(m.t==="dit"){$("err").textContent=NO[m.why];$("def").focus()}},
   options:()=>({n:NG.opt("baratin.n",3)}),
   describe:o=>`${o.n} mots. Tout le monde écrit, puis vote, en même temps. 3 à 8 joueurs.`,

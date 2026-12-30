@@ -20,6 +20,7 @@
     "test:motsenlair": "node test/motsenlair.mjs",
     "test:allumeciel": "node test/allumeciel.mjs",
     "test:mousses": "node test/mousses.mjs",
+    "test:solo": "node test/solo.mjs",
     "test:sorciers": "node test/sorciers.mjs",
     "test:avis": "node test/avis.mjs",
     "deploy": "wrangler deploy"

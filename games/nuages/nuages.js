@@ -61,7 +61,7 @@ function draw(o){
 /* ---------- Réception de l'état ---------- */
 const PHASE={brief:"Rassemblement",talk:"Négociation",orders:"Ordres secrets",reveal:"Révélation",build:"Renforts"};
 function onState(st){
-  const id=[st.gid,st.g.phase,st.g.turn].join(),fresh=id!==seen,first=st.fresh,old=s&&s.gid===st.gid?g:null;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
+  const id=[st.gid,st.g.phase,st.g.turn,st.me].join(),fresh=id!==seen,first=st.fresh,old=s&&s.gid===st.gid?g:null;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
   if(fresh){timers.forEach(clearTimeout);timers=[];if(!(old&&old.phase==="talk"&&g.phase==="orders"))sel=null;ask=null;note="";picks=[];film=false;if(g.phase==="orders"||g.phase==="reveal")$("mail").classList.add("hide")}
   if(first||!old)read={};
   if(sel!==null&&!isMine(sel))sel=ask=null;
@@ -78,7 +78,7 @@ function onState(st){
 }
 let beeped=false;
 function tickClock(){
-  const i=$("info");if(!g||g.phase==="end"){i.textContent="";return}
+  const i=$("info");if(!g||g.phase==="end"||g.left===null){i.textContent="";return}
   const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",n<=15);
   if(n<=15&&!beeped&&g.phase!=="reveal"&&g.phase!=="brief"&&!g.ready[s.me]){beeped=true;NG.beep(520,.12);NG.tap(40)}if(n>15)beeped=false;
 }
@@ -88,26 +88,26 @@ const waiting=()=>{const on=present();return `On attend les autres (${on.filter(
 /* ---------- Rassemblement ---------- */
 const mini=d=>`<svg viewBox="0 0 84 58" aria-hidden="true">${d}</svg>`,small=(x,y,f)=>`<g transform="translate(${x} ${y+6}) scale(.850)">${roof(f||"#eef0f7",NIGHT,2)}</g>`,sm=(i,x,y)=>`<g transform="translate(${x} ${y}) scale(.900)">${cat(i)}</g>`;
 function brief(){
-  const i=s.me,other=(i+1)%P.length,arrow='<path d="M30 30h16" stroke="#161a24" stroke-width="5" stroke-linecap="round"/><path d="M54 30l-10-7v14z" fill="#161a24"/>',plus='<circle cx="42" cy="30" r="8" fill="#ffd21f" stroke="#161a24" stroke-width="2"/><path d="M42 26v8M38 30h8" stroke="#161a24" stroke-width="2.500"/>';
+  const i=Math.max(0,s.me),other=(i+1)%P.length,arrow='<path d="M30 30h16" stroke="#161a24" stroke-width="5" stroke-linecap="round"/><path d="M54 30l-10-7v14z" fill="#161a24"/>',plus='<circle cx="42" cy="30" r="8" fill="#ffd21f" stroke="#161a24" stroke-width="2"/><path d="M42 26v8M38 30h8" stroke="#161a24" stroke-width="2.500"/>';
   $("brief").style.setProperty("--c-l",PALE[i]);
-  put($("bme"),`${pav(i)}<div><b>${esc(P[i])}, voici ton blason</b>Ton repaire est à ${N(g.cap[i])}.</div>`);
+  put($("bme"),s.solo?`<ul class="clans">${P.map((p,k)=>g.gone[k]?"":`<li>${who(k)}, repaire à ${N(g.cap[k])}</li>`).join("")}</ul>`:`${pav(i)}<div><b>${esc(P[i])}, voici ton blason</b>Ton repaire est à ${N(g.cap[i])}.</div>`);
   put($("bhow"),[
     [small(24,28)+`<g transform="translate(24 38) scale(1.150)">${FISH}</g>`+small(60,30,PALE[i])+sm(i,60,29),`<b>Tiens ${g.goal} sardines</b> à la fin d’un tour et tu gagnes. Sinon, après ${g.turns} tours, le plus de sardines l’emporte.`],
     [small(20,30,PALE[i])+sm(i,20,29)+small(66,30)+arrow,"<b>Avancer</b> vers un toit voisin. Il reste à toi, même quand ton chat repart."],
     [small(20,30,PALE[i])+sm(i,20,29)+small(65,30,PALE[other])+sm(other,65,29)+plus,"<b>Soutenir</b> un chat voisin, le tien ou celui d’un autre : il gagne 1 de force."],
     [small(42,30,PALE[other])+sm(other,42,29)+'<circle cx="66" cy="13" r="9.500" fill="#ffd21f" stroke="#161a24" stroke-width="2"/><path d="M64 10l3-2v11" fill="none" stroke="#161a24" stroke-width="2.500"/>',"<b>Le plus fort prend le toit.</b> À égalité, personne n’entre. Seul, on ne passe pas : trouve des alliés… et méfie-toi."]
   ].map(([d,t])=>`<li>${mini(d)}<span>${t}</span></li>`).join(""));
-  const b=$("bready"),me=g.ready[i];b.disabled=me;b.textContent=me?waiting():"Prêt à grimper";show("brief");
+  const b=$("bready"),me=g.ready[s.me];b.disabled=me;b.textContent=me?waiting():s.solo?"Prêts à grimper":"Prêt à grimper";show("brief");
 }
 $("bready").onclick=()=>send({t:"ready",v:true});
 
 /* ---------- Tour de jeu ---------- */
-const planning=()=>g.phase==="talk"||g.phase==="orders"&&!g.ready[s.me];
+const planning=()=>s.me<0?false:g.phase==="talk"||g.phase==="orders"&&!g.ready[s.me];
 const mineAt=()=>g.fleet.flatMap((x,c)=>x===s.me?[c]:[]);
 const orderText=(c,p)=>!p||p.k==="h"?`${N(c)} tient`:p.k==="s"?`${N(c)} soutient ${N(p.to)}`:`${N(c)} va à ${N(p.to)}`;
 function play(){
-  const n=P.length;$("score").style.setProperty("--k",n);
-  put($("score"),P.map((p,i)=>`<span class="j ${i===s.me?"me":""} ${g.gone[i]?"gone":""} ${g.ready[i]&&g.phase!=="reveal"?"ok":""}">${pav(i)}<em>${esc(p)}</em><strong aria-label="${plural(score(i),"sardine")} sur ${g.goal}">${score(i)}${FISHES}</strong></span>`).join(""));
+  const n=s.solo?g.gone.filter(x=>!x).length:P.length;$("score").style.setProperty("--k",n);
+  put($("score"),P.map((p,i)=>s.solo&&g.gone[i]?"":`<span class="j ${i===s.me?"me":""} ${g.gone[i]?"gone":""} ${g.ready[i]&&g.phase!=="reveal"?"ok":""}">${pav(i)}<em>${esc(p)}</em><strong aria-label="${plural(score(i),"sardine")} sur ${g.goal}">${score(i)}${FISHES}</strong></span>`).join(""));
   show("play");sky();desk();
 }
 /* Pendant le film, on ne dévoile pas encore le nouveau score */
@@ -166,19 +166,22 @@ function desk(){
   }else if(planning()&&sel!==null){
     t=`<b class="t">Chat ${NG.de(esc(g.names[sel]))}</b>${note||"Où va-t-il ? Touche un toit voisin, ou un chat à soutenir."}`;
     k=btn("hold","Tenir sa place")+`<button type="button" data-k="back" class="alt small" aria-label="Annuler">✕</button>`;
+  }else if(g.phase==="talk"&&s.solo){
+    t=`<b class="t">${turn}, négociez !</b>${note||`Averse sur ${N(g.storm)}. Pour un secret, éloignez-vous à deux. ${g.turn===g.turns?"Dernier tour !":g.renfort?"":"Renforts à la fin de ce tour."}`}`;
+    k=btn("ready","Passer aux ordres");
   }else if(g.phase==="talk"){
     const st=`Averse sur ${N(g.storm)} : personne n’y entre.`;
     t=`<b class="t">${turn}</b>${note||(!l.length?`${st} Tu n’as plus de chat, mais tu peux encore négocier.`:g.turn===1?coach():`${st} ${g.turn===g.turns?"Dernier tour !":g.renfort?"Renforts au prochain tour.":"Renforts à la fin de ce tour."}`)}`;
     k=mailB+btn("ready",g.ready[me]?waiting():"J’ai fini",g.ready[me]?"alt":"");
   }else if(g.phase==="orders"){
-    t=`<b class="t">${turn}, plus un mot !</b>${note||(!l.length?"Tu n’as pas de chat : pas d’ordre à donner.":orders(l))}`;
-    k=!l.length?mailB:g.ready[me]?btn("undo","Modifier","alt")+`<button type="button" disabled>${waiting()}</button>`:mailB+btn("ready","Valider");
+    t=`<b class="t">${s.solo?`${esc(P[me])}, tes ordres`:`${turn}, plus un mot !`}</b>${note||(s.solo?`${turn}. Averse sur ${N(g.storm)}. `:"")+(!l.length?"Tu n’as pas de chat : pas d’ordre à donner.":orders(l))}`;
+    k=!l.length?mailB:g.ready[me]?btn("undo","Modifier","alt")+`<button type="button" disabled>${waiting()}</button>`:(s.solo?"":mailB)+btn("ready","Valider");
   }else if(g.phase==="reveal"){
     t=film?`<b class="t">Tour ${g.turn}</b><ul>${story().map(x=>`<li>${x}</li>`).join("")}</ul>`:`<b class="t">Les ordres sont dévoilés</b>Flèche : avance. Pointillés : soutien. Chiffre jaune : force.`;
     k=btn("replay","Revoir","alt small")+(g.ready[me]?`<button type="button" disabled>${waiting()}</button>`:btn("ready","Continuer"));
   }else if(g.phase==="build"){
     const need=g.need[me],names=P.flatMap((p,i)=>g.need[i]&&!g.ready[i]&&!g.gone[i]?[who(i)]:[]);
-    t=need&&!g.ready[me]?`<b class="t">${g.pirate?"Retour en chat de gouttière":`Place ${plural(need,"chat")}`}</b>${g.pirate?"Tu n’as plus de chat. Choisis un toit libre au bord de la carte : il devient à toi.":"Touche "+(need>1?"tes toits":"un de tes toits")+` à sardine ${FISHES} sans chat.`}`:
+    t=need&&!g.ready[me]?`<b class="t">${g.pirate?"Retour en chat de gouttière":`${s.solo?`${esc(P[me])}, place`:"Place"} ${plural(need,"chat")}`}</b>${g.pirate?"Tu n’as plus de chat. Choisis un toit libre au bord de la carte : il devient à toi.":"Touche "+(need>1?"tes toits":"un de tes toits")+` à sardine ${FISHES} sans chat.`}`:
       `<b class="t">Renforts</b>${need?"C’est noté. ":g.gone[me]?"":"Rien à placer pour toi. "}${names.length?`On attend ${names.join(", ")}.`:""}`;
     k=need&&!g.ready[me]?`<button type="button" data-k="place" ${picks.length<need?"disabled":""}>${picks.length<need?`Encore ${need-picks.length} à placer`:"Placer ici"}</button>`:mailB;
   }
@@ -276,7 +279,7 @@ function end(fresh){
   $("etitle").textContent=nb(!w.length?"La guerre s’arrête là":w.length>1?`${l} règnent sur les toits !`:w[0]===s.me?"Tu règnes sur les toits !":`${l} règne sur les toits !`);
   $("etext").textContent=nb(!w.length?"Il ne reste plus assez de joueurs.":g.result==="eclairs"?`${plural(g.rank[w[0]].e,"sardine")} au tour ${g.turn} : la partie s’arrête.`:`${g.turns} tours sont passés. ${w.length>1?"Même nombre de sardines et de toits : victoire partagée.":"Le plus de sardines l’emporte, puis le plus de toits."}`);
   const o=P.map((_,i)=>i).sort((a,b)=>g.gone[a]-g.gone[b]||g.rank[b].e-g.rank[a].e||g.rank[b].c-g.rank[a].c);
-  $("rank").innerHTML=o.map(i=>`<div class="rw ${w.includes(i)?"top":""}">${pav(i)}<span class="n">${esc(P[i])}<small>${g.gone[i]?"a quitté la partie":`${plural(g.rank[i].c,"toit")}, ${plural(g.rank[i].f,"chat")}`}</small></span><span class="v">${g.rank[i].e} ${FISHES}</span></div>`).join("");
+  $("rank").innerHTML=o.filter(i=>!s.solo||!g.gone[i]).map(i=>`<div class="rw ${w.includes(i)?"top":""}">${pav(i)}<span class="n">${esc(P[i])}<small>${g.gone[i]?"a quitté la partie":`${plural(g.rank[i].c,"toit")}, ${plural(g.rank[i].f,"chat")}`}</small></span><span class="v">${g.rank[i].e} ${FISHES}</span></div>`).join("");
   const best=k=>{const m=Math.max(...g.stats.map(x=>x[k])),b=P.flatMap((_,i)=>g.stats[i][k]===m?[i]:[]);return m&&b.length===1?[b[0],m]:null},f=[];
   const a=best("taken"),h=best("help"),d=best("lost");
   if(a)f.push(`${who(a[0])} a pris le plus de toits : ${a[1]}.`);if(h)f.push(`${who(h[0])} a le plus aidé les autres : ${plural(h[1],"soutien")}.`);if(d)f.push(`${who(d[0])} a perdu le plus de chats : ${d[1]}.`);
@@ -286,21 +289,35 @@ function end(fresh){
   if(!s.fresh&&w.length)NG.confetti(w.includes(s.me)?["#ffd21f",COL[s.me],"#fff"]:[COL[w[0]],"#fff"]);
   if(w.length&&room.once(s.gid)){
     const x=NG.session("nuages");
-    P.forEach((p,i)=>x.add(p,{d:1,v:w.includes(i)?1:0,eclairs:g.rank[i].e,pris:g.stats[i].taken,aide:g.stats[i].help}));x.end();
+    P.forEach((p,i)=>p&&x.add(p,{d:1,v:w.includes(i)?1:0,eclairs:g.rank[i].e,pris:g.stats[i].taken,aide:g.stats[i].help}));x.end();
   }
 }
 $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave();
 
 /* ---------- Salon ---------- */
 const TIME={90:3,150:4.2,240:5.7},opts=()=>({talk:NG.opt("nuages.talk",150),turns:NG.opt("nuages.turns",8)});
-room=NG.salon({
-  game:"nuages",min:3,only:true,setup:$("setup"),show,options:opts,
+/* Un seul téléphone : prochain joueur qui doit donner ses ordres */
+const pending=j=>j.gone.findIndex((x,i)=>!x&&!j.ready[i]&&j.fleet.includes(i));
+room=NG.solo({
+  min:2,max:3,hush:()=>{$("title").textContent="La Guerre des toits";timers.forEach(clearTimeout);timers=[];clearInterval(clock);$("info").textContent=""},
+  /* à deux, la carte de trois joueurs sans le troisième clan : ses toits sont libres */
+  begin(rules,n,o){const j=rules.start(3,o);if(n<3)rules.drop(j,2);return j},
+  /* à deux, rien à négocier ; et si plus personne n'a de chat, pas d'ordre à attendre */
+  prep(j,rules){if(j.phase==="talk"&&j.gone[2])rules.tick(j,j.until);if(j.phase==="orders"&&pending(j)<0)rules.tick(j,j.until)},
+  turn(j){
+    if(j.phase==="talk")return {timed:true};
+    if(j.phase==="orders"){const i=pending(j);return {i,key:`o${j.turn}-${i}`,say:"Prends le téléphone et donne tes ordres en secret."}}
+    if(j.phase==="reveal")return {key:`v${j.turn}`,say:"Posez le téléphone au milieu : les ordres vont être dévoilés.",go:"Dévoiler les ordres"};
+    return j.phase==="build"?{i:j.need.findIndex((x,i)=>x.n&&!j.ready[i])}:{};
+  },
+  open(v,j){v.cap=v.cap.map((c,i)=>j.gone[i]?-1:c)},
+  salon:{best:"salon",one:"2 ou 3 joueurs. On se passe le téléphone pour les ordres secrets.",
+  game:"nuages",min:3,setup:$("setup"),show,options:opts,
   describe:o=>`${o.turns} tours, négociations de ${{90:"1 min 30",150:"2 min 30",240:"4 min"}[o.talk]}, au plus ${Math.round(TIME[o.talk]*o.turns/5)*5+5} minutes environ. 3 à 6 joueurs. Réglages : bouton « ? ».`,
-  onState,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";sel=ask=null;picks=[];peer=-1;$("info").textContent="";$("title").textContent="La Guerre des toits";["mail","pause","toast"].forEach(i=>$(i).classList.add("hide"))}
+  onState,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";sel=ask=null;picks=[];peer=-1;$("info").textContent="";$("title").textContent="La Guerre des toits";["mail","pause","toast"].forEach(i=>$(i).classList.add("hide"))}}
 });
-if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Tiens six sardines à la fin d’un tour pour gagner. Sinon, au dernier tour, le plus de sardines l’emporte, puis le plus de toits.\nÀ chaque tour, on négocie à voix haute ou par messages secrets, puis chacun donne ses ordres en secret. Tout s’exécute en même temps, sans hasard. Rien n’oblige à tenir ses promesses.\nAvancer : aller sur un toit voisin. Tenir : garder sa place. Soutenir : donner 1 de force à un chat voisin, le tien ou celui d’un autre.\nUn chat vaut 1, plus 1 par soutien. Le plus fort prend le toit. À égalité, personne n’entre et le défenseur reste. Deux chats qui s’attaquent l’un l’autre se battent de face.\nAttaquer un chat qui soutient annule son soutien, même si l’attaque échoue.\nUn chat battu recule sur un toit voisin libre qui t’appartient. S’il n’y en a pas, il est perdu.\nPersonne n’entre sous l’averse. Un tour sur deux, tu reçois des chats, jusqu’à en avoir autant que de sardines. Sans chat ni sardine libre, tu reviens en chat de gouttière au bord de la carte.",
+  rules:"Tiens six sardines à la fin d’un tour pour gagner. Sinon, au dernier tour, le plus de sardines l’emporte, puis le plus de toits.\nÀ chaque tour, on négocie à voix haute ou par messages secrets, puis chacun donne ses ordres en secret. Tout s’exécute en même temps, sans hasard. Rien n’oblige à tenir ses promesses.\nAvancer : aller sur un toit voisin. Tenir : garder sa place. Soutenir : donner 1 de force à un chat voisin, le tien ou celui d’un autre.\nUn chat vaut 1, plus 1 par soutien. Le plus fort prend le toit. À égalité, personne n’entre et le défenseur reste. Deux chats qui s’attaquent l’un l’autre se battent de face.\nAttaquer un chat qui soutient annule son soutien, même si l’attaque échoue.\nUn chat battu recule sur un toit voisin libre qui t’appartient. S’il n’y en a pas, il est perdu.\nPersonne n’entre sous l’averse. Un tour sur deux, tu reçois des chats, jusqu’à en avoir autant que de sardines. Sans chat ni sardine libre, tu reviens en chat de gouttière au bord de la carte.\nAvec un seul téléphone, vous jouez à deux ou à trois. On négocie à voix haute, puis chacun prend le téléphone pour donner ses ordres en secret, sans limite de temps. À deux, un clan manque et on passe directement aux ordres.",
   options:[{id:"nuages.turns",label:"Durée",def:8,choices:[[8,"8 tours"],[6,"6 tours, plus court"]]},{id:"nuages.talk",label:"Négociation",def:150,choices:[[90,"Courte, 1 min 30"],[150,"Normale, 2 min 30"],[240,"Longue, 4 min"]]}],
   onChange:()=>{if(room)room.sync()}
 });

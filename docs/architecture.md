@@ -260,7 +260,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 | Duel éclair | `duel.html` | 2 | aucune | deux moitiés orange et bleue, Russo One |
 | Le Bonbon piégé | `bonbon.html` | 2 | aucune | confiserie lilas, Titan One |
 | Doigts emmêlés | `doigts.html` | 2 | aucune | tapis à pastilles, Baloo 2 |
-| Gobe-nuages | `gobenuages.html` | 2 | aucune | ciel au couchant, Bagel Fat One |
+| Matriochka (ancien Gobe-nuages) | `gobenuages.html` | 2 | aucune | laque russe et poupées peintes, Ruslan Display |
 | Bras de fer | `brasdefer.html` | 2 | aucune | affiche de cirque, Alfa Slab One |
 | Même longueur d'onde | `longueur.html` | 2 à 12 | `data/longueur.json` (`scale@1`) | radio des années 70, Righteous |
 | Baratin | `baratin.html` | 3 à 8 | `data/baratin.json` (`lexicon@1`) | dictionnaire surligné, Abril Fatface |
@@ -284,7 +284,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 | Jeu | Page | Joueurs | Données | Univers et police |
 |---|---|---|---|---|
 | Palet givré | `palet.html` | 2 | aucune | patinoire, Racing Sans One |
-| Jusqu'à l'orage | `orage.html` | 2 à 8 | aucune | ciel qui s'assombrit, Bowlby One |
+| Ne réveille pas le dragon (ancien Jusqu'à l'orage) | `orage.html` | 2 à 8 | aucune | grotte au trésor, New Rocker |
 | La Grande Galopade | `galopade.html` | 2 à 8 | aucune | hippodrome de village, Chango |
 | Téléphone dessiné | `telephone.html` | 4 à 8 | `data/telephone.json` (`words@1`) | cahier et crayons, Caveat Brush |
 | Pareil ! | `pareil.html` | 3 à 8 | `data/pareil.json` (`words@1`) | corde à linge, Shrikhand |
@@ -292,7 +292,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 | La Nuit la plus courte | `nuit.html` | 4 à 10 | aucune | conte en papier découpé, Berkshire Swash |
 
 - **Palet givré** : table de 400 unités de large, physique à pas fixe (au moins 300 pas par seconde), dessin sur `canvas`. En paysage, les axes sont échangés (`axes`) et le joueur 0 est à droite.
-- **Jusqu'à l'orage** : chaque attente passe par une promesse, et `run` change à chaque manche pour abandonner la précédente. Le fond lit `--k`, le risque de doublon calculé sur les cartes restantes.
+- **Ne réveille pas le dragon** : chaque attente passe par une promesse, et `run` change à chaque manche pour abandonner la précédente. Le fond et les paupières du dragon lisent `--k`, le risque de doublon calculé sur les cartes restantes.
 - **La Grande Galopade** : `simulate` calcule toute la course avant l'animation. Les caractères des animaux (`A`) ont été équilibrés par simulation : sans carte ciblée, chacun gagne entre 7 et 23 % des courses. À refaire si on change une vitesse.
 - **Téléphone dessiné** : les dessins sont gardés en traits (720 × 720), en mémoire seulement. `souvenir` fabrique l'image de la chaîne sur l'appareil, partagée ou téléchargée ; rien n'est envoyé.
 - **Pareil !** : `key` ignore accents, articles, majuscules et pluriels ; le groupe corrige le reste à la main.
@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair, Bal masqué. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -379,9 +379,11 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Essai complet** : `npm run test:casse` (quatre téléphones simulés, environ une minute) ; `node test/casse.mjs "" 3` ou `5` pour les autres nombres de joueurs.
 
 
-## La Guerre des nuages (29 décembre 2026)
+## La Guerre des toits (29 décembre 2026)
 
-`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : carte météo d'aviateur, police Saira Stencil One. Aucun fichier dans `data/`.
+> Appelée La Guerre des nuages jusqu'au 30 décembre 2026. Le code garde les anciens mots : nuage = toit, flotte = chat, éclair = sardine, orage = averse, pirate = chat de gouttière.
+
+`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : clans de chats sur les toits de Paris la nuit, police Amarante. Aucun fichier dans `data/`.
 
 - **Règles** : `server/src/jeux/nuages.js`. Phases `brief`, puis à chaque tour `talk`, `orders`, `reveal` et, un tour sur deux, `build`, enfin `end`. Chaque phase a une limite de temps ; une flotte sans ordre tient sa place.
 - **Combats** : `resolve(voisins, flottes, propriétaires, ordres, orage)` est une fonction pure, sans hasard. Un soutien va à une flotte, quoi qu'elle fasse. Il est annulé dès qu'un autre joueur attaque celle qui soutient. Un autre mode (tours et dés, par exemple) peut la remplacer en gardant la carte et les renforts.
@@ -403,6 +405,49 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Mélange** : les boutons changent de place par la propriété CSS `order`, sans être recréés, pour ne pas perdre un appui en cours.
 - **Questions** : `data/quizeclair.json` (`choice@1`), 13 thèmes de 20 questions, avec une source par question. La pioche se vide thème par thème et continue d'une partie à l'autre dans un même salon.
 - **Essai complet** : `npm run test:quizeclair` (quatre téléphones simulés et six joueurs automatiques, environ une minute).
+
+## Trois jeux changent d'univers (30 décembre 2026)
+
+Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dragon, La Guerre des nuages devient La Guerre des toits. Seuls le nom, le visuel et les mots changent. Les adresses, les dossiers, les clés `localStorage` (`orage.*`, `nuages.*`), les noms de mesures dans `ng.log` et l'identifiant du salon (`nuages`) restent les anciens : ne pas les renommer, sinon les statistiques et les liens déjà partagés sont perdus. Les noms des toits viennent du serveur (`nuages-carte.js`) : publier le site et le serveur ensemble.
+
+## Quatre-quarts (30 décembre 2026)
+
+`quatrequarts.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones, coopératif. Univers : pâtisserie, nappe vichy pistache, police Sansita Swashed.
+
+- **Règles** : `server/src/jeux/quatrequarts.js`. Phases `write` (quatre étiquettes chacun), puis pour chaque gâteau `guess` et `show`, enfin `end`. Chaque phase a une limite de temps ; un gâteau sans aucune étiquette est sauté.
+- **Géométrie** : côtés 0 haut, 1 droite, 2 bas, 3 gauche ; places 0 à 3 en tournant depuis le haut à gauche, 4 pour la part en trop. L'étiquette du côté s relie les places s et s + 1. `part` (page) et `side` (serveur) lisent les mots de la même façon : modifier les deux.
+- **Gestes** : ils nomment les parts, pas les places, donc plusieurs joueurs peuvent toucher au gâteau en même temps. Le gâteau est jugé quand plus de la moitié des joueurs présents (sans l'auteur) est d'accord ; tout changement annule les accords (`ver`).
+- **Points** : 6 du premier coup, sinon 1 par part juste après le second essai (`BEST`, `PART`).
+- **Secrets** : `view` n'envoie la solution (`good`, `parts`) qu'à l'auteur avant la phase `show`.
+- **Mots** : `data/quatrequarts.json` (`words@1`), 821 mots d'au plus 11 lettres, sans espace. Une étiquette est refusée si elle reprend un mot du gâteau ou son début (`refusal`).
+- **Essai complet** : `npm run test:quatrequarts` (quatre téléphones simulés, moins d'une minute).
+
+
+## Un seul écho (30 décembre 2026)
+
+`echo.html`, 3 à 8 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : grotte ornée (calcaire, ocre rouge, charbon), police Finger Paint. Images : `assets/echo/`, `paroi.webp` (dessins originaux) et `roche.webp` (texture répétée).
+
+- **Règles** : `server/src/jeux/echo.js`. À chaque salle, phases `pick` (galerie), `write`, `check`, `guess`, `show`, puis `end`. Chaque phase a une limite de temps, doublée si `x` vaut 2. Absents gérés par `commun.js`.
+- **Indices** : `key` compare sans accent, majuscule ni pluriel. Deux indices de même `key` sont barrés (`cut`) ; seuls ceux écrits à l'identique ne peuvent pas être rétablis (`fix`). `near` refuse un indice trop proche du mot. Le reste (même famille, traduction) est jugé par les joueurs ; tout changement efface les validations.
+- **Deux indices chacun** (`per`) quand il n'y a que deux joueurs pour aider.
+- **Réponse** : `matches` accepte un article, un pluriel ou une faute. Si elle est refusée à tort, un autre joueur peut l'accepter (`yes`).
+- **Cristaux** : `GAIN` par niveau, `FALL` pour une erreur, jamais sous zéro. Records par nombre de salles dans `ng.echo.record`.
+- **Explorateur absent** : après 20 secondes, la salle est rejouée avec un autre, sans compter.
+- **Secrets** : `view` n'envoie pas le mot à l'explorateur avant `show`, ni les indices avant `guess`, ni les indices barrés. Pendant `write`, les autres ne voient que qui a fini.
+- **Mots** : `data/echo.json` (`words@1`), 300 mots, 100 par `level` (1 facile, 2 moyen, 3 difficile). La pioche continue d'une partie à l'autre dans un même salon.
+- **Essai complet** : `npm run test:echo` (quatre téléphones simulés et quatre joueurs automatiques, environ deux minutes).
+
+
+## Coupe-circuit (30 décembre 2026)
+
+`coupecircuit.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : salle de contrôle d'un laboratoire des années 60, carrelage menthe, bakélite et voyants ambre, police Michroma. Aucun fichier dans `data/`. Sans rapport avec La Bombe (`bombe`).
+
+- **Règles** : `server/src/jeux/coupecircuit.js`. Phases `role`, puis à chaque tour `look` (ses câbles et son annonce), et pour chaque coupe `cut` puis `show`, enfin `end`. Autant de coupes par tour que de joueurs, quatre tours au plus. Chaque phase a une limite de temps ; pince immobile : elle coupe le câble visé, ou un câble au hasard.
+- **Camps** : `CAST` donne les cartes distribuées. À 4 et à 7 joueurs, une carte reste cachée, donc le nombre de saboteurs varie (`range`).
+- **Absents** : leurs câbles restent en jeu et se coupent comme les autres. La pince passe à quelqu'un d'autre après 20 secondes (`commun.js`). La partie s'arrête à moins de trois joueurs, ou si un camp entier est parti.
+- **Secrets** : `view` ne donne à un joueur que le nombre de câbles de chaque sorte chez lui, jamais leur place. Les annonces partent toutes ensemble, avec la phase `cut`. Le camp des autres n'arrive qu'à la phase `end`.
+- **Équilibrage** : `node test/coupecircuit.sim.mjs [parties] [attention]`. Avec des joueurs simulés, les techniciens gagnent dans 35 à 55 % des parties.
+- **Essai complet** : `npm run test:coupecircuit` (cinq téléphones simulés, environ une minute) ; `node test/coupecircuit.mjs "" 8` ajoute trois joueurs automatiques.
 
 
 ## Bal masqué (30 décembre 2026)

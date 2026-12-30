@@ -1,0 +1,101 @@
+/* Coupe-circuit : la salle de contrôle d'un laboratoire des années 60, carrelage menthe, bakélite noire, voyants ambre */
+:root{--bg:#9ed3b9;--ink:#12211c;--display:Michroma,Rubik,sans-serif;--paper:#f6f1e1;--paper-ink:#12211c;--paper-lip:#4c8a6e;
+  --btn:#f0a400;--btn-ink:#12211c;--btn-lip:#9a6500;--alt:#24382f;--alt-ink:#f6f1e1;--alt-lip:#0a1410;--chip:rgba(36,56,47,.1);--hot:#f0a400;--hot-ink:#12211c;--live:#f0a400;--trap:#d3261a;--dead:#7f928a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.42) 2px,transparent 2px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.42) 2px,transparent 2px) 0 0/46px 46px}
+.back,.ng-fab{background:#24382f;color:#f6f1e1;border-radius:50%}
+header>div{font-size:clamp(.86rem,4.7vw,1.3rem)}
+header small{font:400 1.2rem/1 var(--display)}header .late{color:#a01408}
+h2{font-size:1.28rem;line-height:1.3}h2 small{line-height:1.35}
+h3{font:400 1rem/1.35 var(--display);margin:14px 0 8px}
+.card{border-radius:18px}button{border-radius:12px}
+.invite .code{letter-spacing:.02em;font-size:clamp(1.6rem,8.4vw,2.4rem)}#scode{font-size:1.6rem}
+ul{list-style:none;padding:0}
+.mute{opacity:.75;font-weight:500}
+
+/* Câbles et étiquettes */
+.wire{display:block;width:100%;height:auto;overflow:visible}
+.disc{fill:var(--dead);stroke:#12211c;stroke-width:3}.live .disc,.disc.live{fill:var(--live)}.trap .disc,.disc.trap{fill:var(--trap)}
+.sg{color:#12211c}.trap .sg,.trap.tag{color:#fff}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:8px;border:2px solid #12211c;font:700 .9rem/1.2 Rubik,sans-serif;background:#c3cec9;color:#12211c;white-space:nowrap}
+.tag.live{background:var(--live)}.tag.trap{background:var(--trap)}.tag svg{width:18px;height:18px;flex:none}
+
+/* Secrets, visibles pendant l'appui */
+.secret{width:100%;min-height:168px;margin:8px 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#12211c;color:#f6f1e1;box-shadow:0 6px 0 #000;font-size:1rem;font-weight:500;line-height:1.35;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.secret b{font:400 1.15rem/1.25 var(--display);color:#ffc23d}.secret small{opacity:.85}.eye{width:48px}.badge{width:64px}
+.secret .wire rect{fill:#3b5149}
+.secret :is(.eye,.badge,.wires){pointer-events:none}
+.key{display:grid;gap:10px;text-align:left;margin-top:8px}.key li{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px;line-height:1.3}.key .tag{justify-self:start}
+.wires{display:flex;justify-content:center;gap:4px;width:100%}.wires>*{flex:0 1 54px;min-width:0}
+.wires.own .wire{max-width:42px}
+
+/* Annonce */
+.say{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:8px;border-radius:14px;background:var(--chip)}
+.step button{margin:0 0 5px;padding:0;min-height:56px;font-size:1.7rem}.step b{display:block;font:400 2rem/1.1 var(--display)}.step span{font-weight:700}
+.trapsw{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:6px 14px 6px 10px;margin:0;background:var(--chip);color:inherit;box-shadow:none;border:2.5px solid transparent;font-size:1rem}
+.trapsw:active:not(:disabled){transform:none;box-shadow:none}.trapsw i{font:400 1rem/1 var(--display)}.trapsw[aria-checked=true]{border-color:var(--trap);background:#fbd9d2}
+#lnote{margin-top:10px}
+
+/* La machine */
+.machine svg{display:block;width:100%;height:auto;max-width:460px;margin:0 auto 10px}
+.machine text{font:400 10.5px Michroma,Rubik,sans-serif;fill:#f6f1e1}
+.lamp{fill:#2c4038;stroke:#5d776c;stroke-width:2.5}.lamp.on{fill:#ffc23d;stroke:#fff3cf;filter:drop-shadow(0 0 5px #ffb300)}
+.machine .dark{filter:brightness(.55) saturate(.4)}
+
+/* Le pupitre : un boîtier par joueur */
+#cut h2{margin-bottom:4px}
+.desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;margin-top:10px}
+.desk button{position:relative;margin:0;padding:7px 7px 6px;min-height:0;display:flex;flex-direction:column;gap:5px;border-radius:12px;background:#fffdf5;color:inherit;border:3px solid #24382f;box-shadow:0 4px 0 #24382f;text-align:left}
+.desk button:active:not(:disabled){box-shadow:0 1px 0 #24382f;transform:translateY(3px)}
+.desk .who{display:flex;align-items:center;gap:7px;width:100%;min-height:40px}.desk .ng-av{width:34px;height:34px}
+.nm{flex:1;min-width:0;font:800 .98rem/1.15 Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis}.nm small{display:block;font-size:.86rem;font-weight:600;line-height:1.2;margin-top:2px}
+.says{font-weight:800;white-space:nowrap;display:inline-block}.says.bad{color:#b01a0f;white-space:nowrap}
+.desk .wires>i{flex:0 1 27px}.desk .wire{height:58px}
+.desk .me{background:#dcebdf}.desk .away{opacity:.62}
+.desk .has{border-color:#b87400;box-shadow:0 4px 0 #b87400;background:#ffe9b8}
+.desk .aimed{border-color:var(--trap);box-shadow:0 4px 0 var(--trap)}
+.desk .can::after{content:"";position:absolute;inset:-6px;border-radius:15px;border:3px solid var(--live);animation:call 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes call{50%{opacity:.15}}
+.aim .wire{animation:shiver .16s linear infinite}@keyframes shiver{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+#cut .actions button{min-height:52px;padding:6px 10px;font-size:1rem}
+
+/* Feuilles */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,24,18,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:var(--w);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--paper);color:var(--paper-ink);border-radius:20px 20px 0 0;border-top:6px solid #24382f;padding:16px 14px 10px;text-align:center;animation:enter .2s ease-out}
+.sheet .actions{background:linear-gradient(transparent,var(--paper) 16px)}.sheet .big-btn{min-height:60px;font-size:1.15rem}.sheet h2{margin-bottom:6px}
+#bwires{margin:14px 0 8px;gap:6px}#bwires button{flex:0 1 66px;margin:0;padding:6px 4px;min-height:0;background:transparent;box-shadow:none;border:3px solid transparent;opacity:1}
+#bwires button:not(:disabled){background:var(--chip);border-color:#24382f}#bwires .aim{border-color:var(--trap)!important;background:#fbd9d2!important}
+#bwires button:active{transform:none;box-shadow:none}
+.line{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;background:var(--chip);margin-top:6px;text-align:left}.line .ng-av{width:32px;height:32px}
+.line>span{flex:1;min-width:0}.line .fd{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.ln b{display:block;overflow-wrap:anywhere}.sum{margin:-4px 0 4px}
+.sure{background:#b01a0f!important}.q2,.sure .q1{display:none}.sure .q2{display:inline}
+
+/* La coupe, en plein écran */
+.snip{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;background:#24382f;color:#f6f1e1;text-align:center}
+.snip h2{font-size:clamp(1.35rem,7vw,2rem);margin:10px 0 0;overflow-wrap:anywhere}.snip p{font-weight:600;max-width:24em}
+.stage{position:relative;width:min(38vw,24vh,170px)}
+.stage>.wire{position:relative;z-index:1}.snip.trap .wire g path:first-child{stroke:#000}
+.snip .wire rect{stroke:#f6f1e1;stroke-width:1.5}
+.pliers{position:absolute;z-index:2;left:36%;top:41%;width:118%;animation:reach 1.3s ease-in both}@keyframes reach{0%{transform:translate(70%,55%)}45%,80%{transform:none}90%{transform:translate(-4%,-4%)}}
+.j1,.j2{transform-origin:59px 59px}.j1{animation:j1 1.3s both}.j2{animation:j2 1.3s both}
+@keyframes j1{0%,78%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}@keyframes j2{0%,78%{transform:rotate(9deg)}100%{transform:rotate(-9deg)}}
+.burst{position:absolute;z-index:0;left:50%;top:51%;width:230%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:burst .5s cubic-bezier(.2,1.6,.4,1)}@keyframes burst{from{transform:translate(-50%,-50%) scale(.1) rotate(-40deg)}}
+.snip.live{background:#f0a400;color:#12211c}.snip.live .burst{fill:#fff3cf}
+.snip.dead{background:#5f736a;color:#fff}
+.snip.trap{background:#0b0f0d;color:#fff}.snip.trap .burst{fill:#d3261a}.snip.trap h2{color:#ff6a55}
+.stage .t{animation:pop1 .35s ease-out}.stage .b{animation:pop2 .35s ease-out}@keyframes pop1{from{transform:translateY(12px)}}@keyframes pop2{from{transform:translateY(-12px)}}
+
+/* Fin */
+.role{flex:none;font:800 .88rem/1 Rubik,sans-serif;padding:7px 9px;border-radius:8px;background:#24382f;color:#f6f1e1}.role.sab{background:#b01a0f;color:#fff}
+#etext{margin-bottom:12px}
+
+@media (min-width:600px){.desk{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media (max-height:700px) and (orientation:portrait){.secret{min-height:150px;gap:5px}.secret .wires .wire{max-width:34px}#look h2{margin-bottom:0}.step button{min-height:48px}.machine svg{max-width:320px;margin-bottom:6px}h3{margin:8px 0 6px}}
+@media (max-width:350px){.desk .ng-av{width:28px;height:28px}.nm{font-size:.92rem}}
+@media (orientation:landscape) and (max-height:520px){
+  .desk{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #cut:not(.hide){display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:16px}#cut>*{grid-column:1}#cut>.desk{grid-column:2;grid-row:1/5;margin:0;align-content:start}#cut>.actions{align-self:end;grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:8px}#cut h2{font-size:1.05rem}.desk .ng-av{width:24px;height:24px}.desk .who{gap:5px}.nm{font-size:.9rem}.nm small{font-size:.8rem}#cut .machine svg{margin-bottom:6px}
+  .secret{min-height:120px;margin:6px 0}.secret .wires .wire{max-width:28px}
+  #look:not(.hide){display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}#look>*{grid-column:2}#look>h2,#look>.secret{grid-column:1}#look>.secret{grid-row:2/6;min-height:180px;align-self:start}#look>h3{grid-row:1;align-self:end;margin:0 0 6px}#look>.actions{grid-column:2}
+  .snip{padding:10px}.stage{width:20vh}
+}

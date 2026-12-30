@@ -1,5 +1,5 @@
 /*
- * La carte de La Guerre des nuages : cinq nuages par joueur, plus un au centre. Elle est la même vue de chaque capitale.
+ * La carte de La Guerre des toits (dans le code, nuage = toit, éclair = sardine) : cinq nuages par joueur, plus un au centre. Elle est la même vue de chaque capitale.
  * Pour le joueur p, les nuages portent les numéros 1 + 5p à 5 + 5p :
  *   +0 capitale (éclair, bord)   +1 deuxième base (éclair)   +2 nuage intérieur   +3 nuage du bord   +4 éclair libre
  * Le nuage 0 est au centre et porte un éclair. Les positions à l'écran sont dans games/nuages/carte.js.
@@ -23,7 +23,7 @@ export function neighbours(n) {
   return adj.map(s => [...s].sort((a, b) => a - b));
 }
 
-/* Noms originaux ou de météo, courts pour tenir sur la carte et faciles à distinguer à voix haute */
-export const CENTRE = "Zénith";
-export const NOMS = ["Ouate", "Givre", "Plume", "Coton", "Zéphyr", "Mistral", "Écume", "Nimbus", "Cirrus", "Cumulus", "Duvet", "Flocon", "Averse", "Rosée", "Vapeur", "Grêlon",
-  "Sirocco", "Alizé", "Rafale", "Satin", "Édredon", "Soufflé", "Halo", "Mirage", "Aurore", "Perle", "Toupet", "Nougat", "Crépon", "Moufle", "Tulle", "Pompon", "Brioche", "Mélasse", "Volute"];
+/* Lieux de Paris, courts pour tenir sur la carte et faciles à distinguer à voix haute */
+export const CENTRE = "Châtelet";
+export const NOMS = ["Pigalle", "Bastille", "Opéra", "Nation", "Barbès", "Anvers", "Blanche", "Passy", "Auteuil", "Bercy", "Odéon", "Monceau", "Étoile", "Concorde", "Abbesses", "Jourdain",
+  "Gambetta", "Alésia", "Pernety", "Vavin", "Raspail", "Denfert", "Tolbiac", "Jussieu", "Monge", "Bourse", "Cadet", "Ternes", "Wagram", "Clichy", "Jaurès", "Crimée", "Ourcq", "Picpus", "Louvre"];

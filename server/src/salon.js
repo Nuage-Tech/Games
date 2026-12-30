@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { compter } from "./avis.js";
 import * as menteurs from "./jeux/menteurs.js";
 import * as equipage from "./jeux/equipage.js";
 import * as telephone from "./jeux/telephone.js";
@@ -49,6 +50,13 @@ export class Salon extends DurableObject {
     this.s = { game, opts: GAMES[game].options(), owner: null, last: Date.now(), gid: null, g: null, players: [] };
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + EMPTY);
     return true;
+  }
+
+  /** Limite des messages de joueurs : un seul objet, nommé « avis », les compte tous. Ce n'est jamais un salon (code à 4 lettres). */
+  async compter(qui) {
+    const q = await this.ctx.storage.get("avis") || {}, ok = compter(q, qui, Date.now());
+    await this.ctx.storage.put("avis", q);
+    return ok;
   }
 
   async fetch() {

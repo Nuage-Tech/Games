@@ -581,7 +581,7 @@ const VIEWS={
       '<div class="opt"><div><b>Grands caractères</b><small>Texte plus lisible partout</small></div><button class="sw '+(S.big?'on':'')+'" data-act="big" aria-label="Grands caractères"></button></div>'+
       '<div class="opt"><div><b>Questions déjà vues</b><small>'+seen+' mémorisées (les nouvelles sont privilégiées)</small></div><span class="seg"><button data-act="resetSeen">Effacer</button></span></div>'+
       '<div class="opt"><div><b>Sauvegarde</b><small>'+(store.ok?'Enregistrée sur cet appareil':'Stockage indisponible : mémoire temporaire')+'</small></div><span class="seg"><button data-act="delSave">Supprimer</button></span></div>'+
-      '</div><button class="btn" data-act="back">Retour</button></div>';
+      '</div><button class="btn alt" data-act="avis">Une idée, un bug ?</button><button class="btn" data-act="back">Retour</button></div>';
   },
   car(){return '<div class="car"></div>'}
 };
@@ -628,6 +628,7 @@ function act(a,d){
       break;
     }
     case 'settings':if(st.screen!=='settings')go('settings');break;
+    case 'avis':NuageGames.avis();break;
     case 'sound':st.settings.sound=!st.settings.sound;saveSettings();render();break;
     case 'voice':st.settings.voice=!st.settings.voice;saveSettings();render();break;
     case 'big':st.settings.big=!st.settings.big;saveSettings();render();break;

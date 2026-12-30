@@ -3,8 +3,10 @@
  *   GET  /                    le serveur répond (pour vérifier l'adresse)
  *   POST /salons?jeu=<jeu>    ouvre un salon et renvoie { code }
  *   GET  /salons/<CODE>       connexion WebSocket d'un téléphone
+ *   POST /avis                bug ou idée d'un joueur, voir avis.js
  */
 import { GAMES } from "./salon.js";
+import { recevoir } from "./avis.js";
 export { Salon } from "./salon.js";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ";   /* sans voyelles : le hasard n'écrit pas de mot */
@@ -26,6 +28,10 @@ export default {
         if (await env.SALON.get(env.SALON.idFromName(code)).create(game)) return Response.json({ code }, { headers: head });
       }
       return Response.json({ error: "complet" }, { status: 503, headers: head });
+    }
+    if (url.pathname === "/avis" && req.method === "POST") {
+      const [status, body] = await recevoir(req, env);
+      return Response.json(body, { status, headers: head });
     }
     const m = /^\/salons\/([A-Z]{4})$/.exec(url.pathname);
     if (m && req.headers.get("Upgrade")?.toLowerCase() === "websocket") return env.SALON.get(env.SALON.idFromName(m[1])).fetch(req);

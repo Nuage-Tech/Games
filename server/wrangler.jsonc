@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
+  // Dépôt privé qui reçoit les bugs et les idées des joueurs. La clé (AVIS_CLE) est un secret à renseigner dans Cloudflare, jamais ici.
+  "vars": { "AVIS_DEPOT": "Nuage-Tech/Games-suivi" },
   // Offre gratuite : seuls les Durable Objects avec stockage SQLite sont acceptés.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }],
   // Aperçu construit par Cloudflare pour chaque pull request : ses salons sont séparés de ceux du vrai serveur.

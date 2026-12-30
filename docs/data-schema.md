@@ -40,7 +40,7 @@ Obligatoires : `id`, `category` (thème, parmi `categories`), `a`, `b` (non vide
 Obligatoires : `id`, `subjectId`, `category` (parmi `categories`), `subject`, `level` (entier 1..`levels`), `question`, `answer` ; `explanation` facultative.
 `subjectId` regroupe les 10 niveaux d'un sujet (1 à 10, sans doublon) et reprend l'identifiant interne historique (`<catégorie>-NN`) pour ne pas invalider les sauvegardes. Chaque catégorie a une définition dans `categoryDefs`.
 
-## `words@1` — listes de mots/catégories/cartes (implémenté : quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere)
+## `words@1` — listes de mots/catégories/cartes (implémenté : quidenous, intrus, bombe, 10secondes, motinterdit, lelien, personnagemystere, echo)
 
 ```json
 { "schema": "nuage-games/words@1", "game": "intrus", "items": [ { "id": "intrus-001", "text": "Pizza", "near": "Burger" } ] }
@@ -49,6 +49,7 @@ Obligatoires : `id`, `text` (`title` à la place de `text` pour lelien). Champs 
 - `intrus` : `near` (mot proche donné à l'intrus, différent de `text`) ;
 - `10secondes` : `target` (entier >= 1) ;
 - `motinterdit` : `forbidden` (exactement 5 mots) ;
+- `echo` : `level` (1 facile, 2 moyen, 3 difficile), un seul mot sans espace ;
 - `lelien` : `title`, `clues` (exactement 4 indices), `answer`.
 
 ## `values@1` — valeurs numériques à comparer (implémenté : plusoumoins)

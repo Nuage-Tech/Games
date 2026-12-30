@@ -29,8 +29,13 @@ SIL Open Font License 1.1 :
 - rakkas.woff2 : Copyright 2016 Zeynep Akay
 - londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
+- finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
 - bangers.woff2 : Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
 - michroma.woff2 : Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+- ruslan-display.woff2 : Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu, with Reserved Font Name "Ruslan", "Ruslan Display"
+- new-rocker.woff2 : Copyright (c) 2011, Pablo Impallari, Brenda Gallo
+- amarante.woff2 : Copyright (c) 2012 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Name "Amarante"
+- sansita-swashed.woff2 : Copyright 2020 The Sansita Swashed Project Authors (https://github.com/Omnibus-Type/Sansita-Swashed)
 
 Apache License 2.0 (texte complet dans special-elite-LICENSE.txt) :
 - special-elite.woff2 : Special Elite, Astigmatic (Brian J. Bonislawsky)

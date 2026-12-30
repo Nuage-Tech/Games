@@ -1,0 +1,94 @@
+/* Un seul écho : une grotte ornée. Paroi de calcaire éclairée à la torche, ocre rouge et charbon, cristaux turquoise. */
+:root{--bg:#21130c;--ink:#f8e6c8;--display:"Finger Paint",Rubik,sans-serif;--paper:#e2ad6c;--paper-ink:#25110a;--paper-lip:#6b3a1b;
+  --btn:#8a2a12;--btn-ink:#fff1da;--btn-lip:#4a1205;--alt:#f6e2bf;--alt-ink:#25110a;--alt-lip:#a8743c;--chip:rgba(255,240,212,.5);--hot:#0d5a60;--hot-ink:#e9fffb;--ok:#0d5a60;--ko:#8a1408;--gem:#0d5a60}
+body{background:radial-gradient(120% 60% at 50% 0,rgba(255,170,80,.28),transparent 70%),linear-gradient(rgba(33,19,12,.82),rgba(20,10,6,.93)),url(../../assets/echo/roche.webp);background-attachment:fixed}
+header>div{font-size:clamp(1.15rem,5.9vw,1.65rem)}
+header small{font:400 1.7rem/1 var(--display)}header .late{color:#ffb08a}
+.back,.ng-fab{background:rgba(248,230,200,.16)}
+.card{background:linear-gradient(rgba(238,190,128,.5),rgba(226,173,108,.62)),url(../../assets/echo/roche.webp);border-radius:34px 22px 38px 26px/26px 38px 24px 36px;box-shadow:0 7px 0 var(--paper-lip),inset 0 0 44px rgba(107,58,27,.42)}
+.card>.actions,.card>form>.actions,.card>div>.actions,.door form>.actions{background:linear-gradient(transparent,#d9a463 18px,#d9a463 80%,transparent)}
+.salon .code{font-size:clamp(1.8rem,9.5vw,2.7rem)!important;letter-spacing:.03em!important}
+#setup::before,.wall{content:"";display:block;flex:none;height:clamp(120px,27vh,230px);margin:-20px -18px 14px;background:url(../../assets/echo/paroi.webp) 30% 44%/cover;border-radius:34px 22px 0 0/26px 38px 0 0;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.qr{border-radius:12px}
+input[type=text]{background:rgba(255,243,220,.72)}input::placeholder{opacity:.72}
+.step{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin-bottom:8px}
+.gem{width:1.15em;height:1.3em;vertical-align:-.28em;margin-right:3px}
+.step span:last-child{color:var(--gem);font:400 1.35rem/1 var(--display)}
+.warn{font-weight:700;margin-bottom:8px}
+.err{min-height:1.4em;margin-top:8px;font-weight:700;color:var(--ko)}
+
+/* Le choix de la galerie : trois entrées de plus en plus sombres */
+.caves{display:grid;gap:12px;flex:1;align-content:center}
+.caves button{position:relative;display:grid;grid-template-columns:minmax(76px,104px) 1fr;align-items:center;gap:14px;min-height:104px;margin:0;padding:8px 14px 8px 8px;text-align:left;background:var(--alt);color:var(--alt-ink);box-shadow:0 6px 0 var(--alt-lip)}
+.caves button:active:not(:disabled){box-shadow:0 1px 0 var(--alt-lip)}
+.caves button:disabled{opacity:1}
+.caves svg.cave{width:100%;height:auto;display:block}
+.caves b{display:block;font:400 1.35rem/1.1 var(--display)}
+.caves small{display:block;font-weight:600;margin:3px 0 4px}
+.caves em{font-style:normal;font-weight:800;color:var(--gem)}
+#pnote{margin-top:12px}
+
+/* Le mot peint sur la paroi, avec ses ondes */
+.paint{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:clamp(130px,25vh,210px);margin:0 -6px 12px;overflow:hidden}
+.paint::before,.paint::after,.ringbox::before,.ringbox::after{content:"";position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px;border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,transparent 0 30px,rgba(138,42,18,.32) 31px 35px,transparent 37px 47px);-webkit-mask:radial-gradient(circle,transparent 60px,#000 90px,transparent 225px);mask:radial-gradient(circle,transparent 60px,#000 90px,transparent 225px)}
+.paint::after,.ringbox::after{animation:ring 3.4s ease-out infinite;opacity:.6}
+@keyframes ring{from{transform:scale(.45);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.paint>*{position:relative;z-index:1}
+.paint small{font-weight:700}
+.word{font:400 clamp(2.2rem,12.5vw,3.7rem)/1.05 var(--display);overflow-wrap:anywhere}
+.word.long{font-size:clamp(1.75rem,9.2vw,2.9rem)}
+.paint.slim{min-height:96px;margin-bottom:6px}.slim .word{font-size:clamp(1.8rem,9.5vw,2.6rem)}
+#wform,#gform{display:flex;flex-direction:column;flex:1;text-align:left}
+#wform label{font-weight:700;margin-bottom:8px}
+.ins{display:grid;gap:10px}
+#wform input,#gin{flex:none;font:400 1.5rem/1.2 var(--display);min-height:62px;text-align:center}
+#gform{margin-top:12px}#gform .actions,#wform .actions{text-align:center}
+
+/* Attente */
+.ringbox{position:relative;height:clamp(110px,20vh,170px);overflow:hidden;margin:0 -6px 8px}
+.ringbox svg{position:absolute;left:50%;top:50%;height:76%;transform:translate(-50%,-50%);z-index:1}
+
+/* Les indices : des galets peints. Barré : effacé d'un coup de main. */
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.clue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:84px;margin:0;padding:10px 8px;background:#f6e2bf;color:#25110a;border-radius:26px 18px 28px 20px/20px 28px 18px 26px;box-shadow:0 5px 0 var(--alt-lip);font:400 1.35rem/1.1 var(--display);overflow-wrap:anywhere;text-align:center}
+.clue.long{font-size:1.08rem}
+.clue.xlong{font-size:.98rem!important}
+.clue small{display:flex;align-items:center;gap:6px;font:600 .9rem/1.2 Rubik,sans-serif}.clue .ng-av{width:24px;height:24px}
+button.clue:active:not(:disabled){box-shadow:0 1px 0 var(--alt-lip)}
+button.clue:disabled{opacity:1}
+.clue.cut{background:rgba(107,58,27,.34);box-shadow:none;color:#3a1c10}
+.clue.cut span{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#8a1408}
+.clue.cut small{color:#25110a}
+.said .clue{min-height:92px;font-size:1.6rem}.said .clue.long{font-size:1.15rem}
+.clues:has(>:only-child){grid-template-columns:1fr}
+
+/* Résultat et fin */
+#sbox small{font:400 1.3rem/1.15 var(--display)}
+#sgain{font-weight:800;color:var(--gem);font-size:1.15rem}#sbox.no #sgain{color:var(--ko)}
+#syes{width:100%;margin:8px 0 4px;min-height:50px;padding:8px 12px;font-size:1rem}
+.haul{font:400 clamp(3rem,17vw,4.6rem)/1 var(--display);color:var(--gem);margin:4px 0 6px}
+.found{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.found span{padding:5px 12px;border-radius:14px 10px 16px 11px;background:#f6e2bf;font:400 1.08rem/1.25 var(--display)}
+.found .ko{background:rgba(107,58,27,.32)}
+.rw.out{opacity:.6}
+.flash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:rgba(20,10,6,.95);color:var(--ink);text-align:center}
+
+@media (max-height:700px) and (orientation:portrait){
+  #setup::before,.wall{margin:-14px -14px 10px;height:112px}#setup::before{height:74px}
+  .caves{gap:10px}.caves button{min-height:88px;grid-template-columns:78px 1fr}.caves b{font-size:1.2rem}
+  .paint{min-height:104px;margin-bottom:6px}.paint.slim{min-height:66px}
+  .clue{min-height:70px;font-size:1.2rem;padding:7px 6px}.said .clue{min-height:74px;font-size:1.35rem}.clues{gap:8px;margin:7px 0}
+  #wform input,#gin{min-height:54px;font-size:1.3rem}.ringbox{height:78px}.await{gap:8px 2px;margin:8px 0}.await span{width:66px}.await .ng-av{width:38px;height:38px}.await small{margin-top:2px}.await i:not(.ng-av){font-size:.82rem}
+  .caves{gap:9px}.caves button{min-height:74px;padding:5px 12px 5px 6px;grid-template-columns:70px 1fr}#pnote{margin-top:6px}.step{margin-bottom:4px}#pick h2{margin-bottom:8px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #setup::before{display:none}.wall{height:84px;margin:-12px -16px 8px}
+  .step{margin-bottom:3px}
+  .caves{grid-template-columns:repeat(3,1fr);align-content:start}.caves button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px;padding:8px}
+  .caves svg.cave{width:74px}.caves b{font-size:1.15rem}.caves small{margin:0}#pick h2,.card{margin-bottom:4px}#pnote{margin-top:6px}#wform label{margin-bottom:3px}
+  .paint{min-height:62px;margin-bottom:2px}.paint.slim{min-height:46px;grid-auto-flow:column;gap:12px;align-items:center}.word,.slim .word{font-size:1.9rem}
+  .ins{grid-auto-flow:column;grid-auto-columns:1fr}#wform input,#gin{min-height:46px}.err{margin-top:0;min-height:1.2em}#wform .actions{padding-top:2px}#wform .big-btn{min-height:48px;margin-bottom:0}.await{margin:2px 0}
+  .clues{grid-template-columns:repeat(4,1fr);margin:5px 0;gap:8px}.clue,.said .clue{min-height:58px;font-size:1.12rem;padding:5px}.ringbox{height:74px}
+  .paint.slim{justify-content:center}#gform{margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}#gform .actions{margin:0;padding:0}#gform .actions button{min-height:46px;margin:0}#gcut{line-height:1.2}
+  .clue{gap:2px}.clue .ng-av{width:20px;height:20px}#check h2,#knote{line-height:1.2}.rows{grid-template-columns:1fr 1fr}
+}

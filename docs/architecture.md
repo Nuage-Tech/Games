@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair, Un seul écho. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -403,3 +403,18 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Mélange** : les boutons changent de place par la propriété CSS `order`, sans être recréés, pour ne pas perdre un appui en cours.
 - **Questions** : `data/quizeclair.json` (`choice@1`), 13 thèmes de 20 questions, avec une source par question. La pioche se vide thème par thème et continue d'une partie à l'autre dans un même salon.
 - **Essai complet** : `npm run test:quizeclair` (quatre téléphones simulés et six joueurs automatiques, environ une minute).
+
+
+## Un seul écho (30 décembre 2026)
+
+`echo.html`, 3 à 8 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : grotte ornée (calcaire, ocre rouge, charbon), police Finger Paint. Images : `assets/echo/`, `paroi.webp` (dessins originaux) et `roche.webp` (texture répétée).
+
+- **Règles** : `server/src/jeux/echo.js`. À chaque salle, phases `pick` (galerie), `write`, `check`, `guess`, `show`, puis `end`. Chaque phase a une limite de temps, doublée si `x` vaut 2. Absents gérés par `commun.js`.
+- **Indices** : `key` compare sans accent, majuscule ni pluriel. Deux indices de même `key` sont barrés (`cut`) ; seuls ceux écrits à l'identique ne peuvent pas être rétablis (`fix`). `near` refuse un indice trop proche du mot. Le reste (même famille, traduction) est jugé par les joueurs ; tout changement efface les validations.
+- **Deux indices chacun** (`per`) quand il n'y a que deux joueurs pour aider.
+- **Réponse** : `matches` accepte un article, un pluriel ou une faute. Si elle est refusée à tort, un autre joueur peut l'accepter (`yes`).
+- **Cristaux** : `GAIN` par niveau, `FALL` pour une erreur, jamais sous zéro. Records par nombre de salles dans `ng.echo.record`.
+- **Explorateur absent** : après 20 secondes, la salle est rejouée avec un autre, sans compter.
+- **Secrets** : `view` n'envoie pas le mot à l'explorateur avant `show`, ni les indices avant `guess`, ni les indices barrés. Pendant `write`, les autres ne voient que qui a fini.
+- **Mots** : `data/echo.json` (`words@1`), 300 mots, 100 par `level` (1 facile, 2 moyen, 3 difficile). La pioche continue d'une partie à l'autre dans un même salon.
+- **Essai complet** : `npm run test:echo` (quatre téléphones simulés et quatre joueurs automatiques, environ deux minutes).

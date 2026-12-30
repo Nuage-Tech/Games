@@ -128,6 +128,16 @@ Obligatoires : `id`, `word` (unique), `grammar`, `definition`. La définition es
 ```
 Obligatoires : `id`, `theme` (une `key` de `themes`), `question` (90 caractères au plus), `answers` (quatre réponses différentes, 28 caractères au plus, **la bonne en premier** : le jeu les mélange), `source` (page où la bonne réponse a été vérifiée). Éviter les faits qui changent, comme les records. L'ordre de `themes` donne aussi l'icône (`ICON` dans `quizeclair.js`). Contrôle : `npm test` dans `server/`.
 
+## `prompts@1` : phrases à compléter (implémenté : motsenlair, « Mots en l'air »)
+
+```json
+{ "schema": "nuage-games/prompts@1", "game": "motsenlair", "words": ["moustache"], "items": [
+  { "id": "motsenlair-001", "kind": "phrase", "text": "Les chats dominent le monde grâce à ___." },
+  { "id": "motsenlair-061", "kind": "replique", "who": "Le serveur", "line": "Vous prendrez quoi ?", "by": "Le client", "text": "___" },
+  { "id": "motsenlair-106", "kind": "annonce", "title": "À louer", "text": "Studio 9 m², vue sur ___." } ] }
+```
+Obligatoires : `id`, `kind` (`phrase`, `replique` ou `annonce`), `text` avec un seul trou `___` (75 caractères au plus). `replique` demande aussi `who`, `line` et `by` ; `annonce` demande `title`. `words` : mots à placer, un seul mot chacun, sans espace ni trait d'union, tous différents. Contrôle : `npm test` dans `server/`.
+
 ## Contrôle
 
 ```powershell

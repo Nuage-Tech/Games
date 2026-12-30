@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#efb0a4">
+<title>Bal masqué</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/bal/bal.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div id="title">Bal masqué</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui se cache sous le masque ? <small>4 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="brief" class="card hide">
+    <button type="button" class="flip" id="flip"></button>
+    <ol class="how" id="how"></ol>
+    <div class="actions"><button type="button" class="big-btn" id="ready"></button></div>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="house" id="house"></div>
+    <div class="guests" id="guests"></div>
+    <div class="desk card">
+      <div class="top"><b id="head"></b><button type="button" id="mine">Ma carte</button></div>
+      <div class="say" id="say" role="status"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <p class="note" id="etext"></p>
+    <div id="rank" class="rows"></div>
+    <div class="facts" id="facts"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="sheet"><div role="dialog" aria-modal="true" aria-labelledby="stitle"><h2 id="stitle"></h2><div id="sbody"></div><div class="actions" id="skeys"></div></div></div>
+<div class="stage hide" id="duel" role="dialog" aria-modal="true" aria-label="Duel"></div>
+<div class="stage hide" id="show" role="status"></div>
+<div class="stage hide" id="pause"><h2>Le bal est suspendu</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/bal/invites.js"></script>
+<script src="games/bal/dessins.js"></script>
+<script src="games/bal/bal.js"></script>
+</body>
+</html>

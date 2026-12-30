@@ -28,6 +28,7 @@ SIL Open Font License 1.1 :
 - yeseva-one.woff2 : Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), Reserved Font Name "Yeseva"
 - rakkas.woff2 : Copyright 2016 Zeynep Akay
 - londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
+- elsie-swash-caps.woff2 : Copyright (c) 2010-2012, Alejandro Inler (alejandroinler@gmail.com), Reserved Font Name "Elsie"
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 - finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
 - bangers.woff2 : Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)

@@ -34,6 +34,7 @@ button.part,.part[role=button]{cursor:pointer}
 .part .h{grid-column:1/-1;text-align:center}.p0 .h,.p1 .h{grid-row:1}.p2 .h,.p3 .h{grid-row:3}
 .part .v{grid-column:1/-1}.p0 .v,.p1 .v{grid-row:3}.p2 .v,.p3 .v{grid-row:1}.p0 .v,.p3 .v{text-align:left}.p1 .v,.p2 .v{text-align:right}
 .p0 .h{padding-left:34px}.p1 .h{padding-right:34px}.p2 .h{padding-right:34px}.p3 .h{padding-left:34px}
+.part .h.wide{padding:0;font-size:1.06rem}.p0 .wide,.p3 .wide{text-align:right}.p1 .wide,.p2 .wide{text-align:left}
 .p0 .in,.p3 .in{grid-area:2/1;text-align:left;padding-left:2px}.p1 .in,.p2 .in{grid-area:2/2;text-align:right;padding-right:2px}
 .p0 .in{padding-left:14px}.p1 .in{padding-right:14px}.p3 .in{padding-left:14px}.p2 .in{padding-right:14px}
 .c0{color:var(--s0)}.c1{color:var(--s1)}.c2{color:var(--s2)}.c3{color:var(--s3)}

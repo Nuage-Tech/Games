@@ -22,7 +22,7 @@ function part(o,k){
     by=o.by&&o.by.p.includes(p)?`<span class="by">${face(o.by.by)}</span>`:"",attr=`data-p="${p}" ${tap?`role="button" tabindex="0" aria-pressed="${sel===p}"`:""}`;
   if(k===4)return `<div class="${cls}" ${attr}><small>Part en trop</small>${[0,1,3,2].map(d=>`<b>${t(d)}</b>`).join("")}${by}</div>`;
   const h=k<2?0:2,v=k===0||k===3?3:1;
-  return `<div class="${cls}" ${attr}><b class="h c${h}">${t(h)}</b><b class="v c${v}">${t(v)}</b><span class="in"><span>${t((h+2)%4)}</span><span>${t((v+2)%4)}</span></span>${o.mark?o.mark(k,p):""}${by}</div>`;
+  return `<div class="${cls}" ${attr}><b class="h c${h} ${w[(h-r+4)%4].length>9?"wide":""}">${t(h)}</b><b class="v c${v}">${t(v)}</b><span class="in"><span>${t((h+2)%4)}</span><span>${t((v+2)%4)}</span></span>${o.mark?o.mark(k,p):""}${by}</div>`;
 }
 /* Étiquette vide, ou trop longue pour la taille normale */
 const fit=c=>!c?"none":c.length>14?"xl":c.length>11?"long":"";

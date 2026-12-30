@@ -1,5 +1,5 @@
 /*
- * La Guerre des nuages : règles côté serveur. Aucun accès au réseau ni au stockage.
+ * La Guerre des toits : règles côté serveur. Dans le code : nuage = toit, flotte = chat, éclair = sardine, orage = averse, pirate = chat de gouttière. Aucun accès au réseau ni au stockage.
  * Phases : "brief", puis à chaque tour "talk" (négociation), "orders" (ordres secrets), "reveal" (révélation), un tour sur deux "build" (renforts), enfin "end".
  * Tout avance avec tick(g, heure) : chaque phase a une limite de temps, donc un absent ne bloque personne.
  * own[c] = joueur à qui appartient le nuage c, fleet[c] = joueur dont la flotte est sur c, -1 sinon. Une flotte est désignée par son nuage.

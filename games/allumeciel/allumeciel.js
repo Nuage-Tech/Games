@@ -71,7 +71,7 @@ function play(){
     star:(c,k,i,v)=>[v&&v===glow?"new":"",aim&&(aim.v?aim.v===v:aim.c===k&&aim.s===i)?"sel":"",mineSel&&myTurn()?["nope","may","sure"][fits(mineSel.can,c.ok[i])]:"",mate&&v&&myTurn()?"ref":""].join(" "),
     tile:(c,k)=>aim&&!aim.v&&aim.c===k&&aim.s===undefined?"aim":""})).join(""));
   const card=(x,i,h)=>{const m=i===me,on=sel&&sel.to===i&&sel.h===h,fly=g.up&&g.up.i===i&&g.up.h===h,k=known(x.can),two=m&&k.length>6;
-    return `<button type="button" class="st ${on||fly?"sel":""} ${two?"two":""} ${hit.some(q=>q[0]===i&&q[1]===h)?"hit":""}" data-i="${i}" data-h="${h}" ${myTurn()&&!g.gone[i]?"":"disabled"} aria-label="${m?`Ton étoile ${h+1}, ${k==="?"?"inconnue":k}`:`Étoile ${x.v} ${NG.de(esc(P[i]))}, sait : ${k==="?"?"rien":k}`}">${m?`<b>${k}</b>`:`<b>${x.v}</b><small>${k.replace(" ou ","<br>")}</small>`}${tags(x)}</button>`};
+    return `<button type="button" class="st ${on||fly?"sel":""} ${two?"two":""} ${hit.some(q=>q[0]===i&&q[1]===h)?"hit":""}" data-i="${i}" data-h="${h}" ${myTurn()&&!g.gone[i]?"":"disabled"} aria-label="${m?`Ton étoile ${h+1}, ${k==="?"?"inconnue":k}`:`Étoile ${x.v} ${NG.de(esc(P[i]))}, sait : ${k==="?"?"rien":k}`}">${m?`<b>${k.replace(" ou "," ou<br>")}</b>`:`<b>${x.v}</b><small>${k.replace(" ou ","<br>")}</small>`}${tags(x)}</button>`};
   const order=P.map((_,k)=>(me+k)%P.length).slice(1).filter(i=>!g.gone[i]);
   $("hands").classList.toggle("duo",order.length>2);
   put($("hands"),order.map(i=>`<div class="mate ${g.turn===i?"turn":""} ${g.away[i]?"out":""}"><div class="who">${face(i)}<span>${esc(P[i])}</span></div><div class="cards">${g.hands[i].map((x,h)=>card(x,i,h)).join("")}</div></div>`).join(""));

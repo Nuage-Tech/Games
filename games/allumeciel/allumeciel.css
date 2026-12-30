@@ -57,6 +57,7 @@ header small{font:800 1.05rem/1 Rubik,sans-serif;display:flex;align-items:center
 .st:active:not(:disabled){transform:scale(.95);box-shadow:none}.st:disabled{opacity:1}
 .st b{font-size:1.12rem}.st small{font-size:.76rem;font-weight:600;white-space:nowrap;letter-spacing:-.02em}
 .st .tags{position:absolute;top:-6px;right:-3px;display:flex;gap:1px}.st .ltr{background:#0d2a50;color:#fff;border:1.5px solid var(--paper);width:19px;height:19px}
+.duo .st small{font-size:.7rem;letter-spacing:-.05em}.duo .st .tags{top:-12px;right:-4px}.duo .st .ltr{width:17px;height:17px;font-size:.66rem}
 .st.sel{background:var(--hot);border-color:#fff}.st.hit{animation:hit .5s ease-in-out 4 alternate}@keyframes hit{to{background:#ffc857;color:#0d2a50}}
 /* Les miennes : de dos */
 .mine .st{min-height:58px;background:#1d5596 radial-gradient(circle at 50% 50%,#2a6bb5,#174b85);color:var(--ink);border-color:var(--line)}
@@ -65,7 +66,7 @@ header small{font:800 1.05rem/1 Rubik,sans-serif;display:flex;align-items:center
 .mine{display:grid;gap:3px}
 
 /* Le pupitre */
-.desk.card{position:sticky;bottom:6px;z-index:4;display:flex;flex-direction:column;gap:5px;min-height:132px;margin:0;padding:9px 12px 8px;border-radius:18px;text-align:left}
+.desk.card{position:sticky;bottom:6px;z-index:4;display:flex;flex-direction:column;gap:5px;min-height:122px;margin:0;padding:9px 12px 8px;border-radius:18px;text-align:left}
 .desk .last{font-size:.92rem;line-height:1.25;opacity:.88}.desk .last.hot{opacity:1;font-weight:700}
 .desk .say{font-weight:700;line-height:1.25}.desk .say b{font:400 1.25rem/1.1 var(--display)}
 .desk .go{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px;margin-top:auto}

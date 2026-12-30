@@ -9,7 +9,7 @@ export const JEUX = {
   brasdefer: "Bras de fer", casse: "Le Casse", cheveux: "Haircut", coupecircuit: "Coupe-circuit", dansordre: "Dans l’ordre", doigts: "Doigts emmêlés",
   duel: "Duel éclair", echo: "Un seul écho", enquete: "L’Enquête", equipage: "L’Équipage", frise: "La Frise express", galopade: "La Grande Galopade",
   gobenuages: "Matriochka", intrus: "L’Intrus", lelien: "Le lien", longueur: "Même longueur d’onde", marche: "Le Grand Marché", menteurs: "Les Dés menteurs",
-  motinterdit: "Mot interdit", motsenlair: "Mots en l’air", nuages: "La Guerre des toits", nuit: "La Nuit la plus courte", orage: "Ne réveille pas le dragon", palet: "Palet givré",
+  motinterdit: "Mot interdit", motsenlair: "Mots en l’air", mousses: "Les Mousses de l’espace", nuages: "La Guerre des toits", nuit: "La Nuit la plus courte", orage: "Ne réveille pas le dragon", palet: "Palet givré",
   pareil: "Pareil !", personnagemystere: "Personnage mystère", plusoumoins: "Plus ou moins ?", pref: "Tu préfères ?", quatrequarts: "Quatre-quarts",
   quidenous: "Qui de nous ?", quiz: "Le Grand Défi", quizeclair: "Le Quiz éclair", silence: "Silence radio", telephone: "Téléphone dessiné"
 };

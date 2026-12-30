@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2d1519">
+<title>Les Mousses de l’espace</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/mousses/mousses.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Les Mousses de l’espace</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Ramenez-les avant qu’elles mangent tout <small>2 à 5 joueurs, un téléphone chacun</small></h2>
+    <div class="trio" id="trio" aria-hidden="true"></div>
+  </section>
+
+  <section id="brief" class="card hide">
+    <h2>Choisis ton métier <small>Un seul de chaque dans l’équipage</small></h2>
+    <div class="jobs" id="jobs"></div>
+    <div class="actions duo"><button type="button" class="big-btn ready"></button><button type="button" class="alt leave"><span class="q1">Quitter</span><span class="q2">Vraiment ?</span></button></div>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="hud" id="hud"></div>
+    <div class="space" id="space"></div>
+    <div class="crew" id="crew"></div>
+    <div class="card">
+      <div class="mine"><div id="me"></div><button type="button" id="done"></button></div>
+      <div id="panel"></div>
+    </div>
+    <button type="button" class="alt leave out"><span class="q1">Quitter la partie</span><span class="q2">Toucher encore pour quitter</span></button>
+    <p class="toast" id="toast" role="status"></p>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <div class="trio" id="etrio"></div>
+    <p class="note" id="etext"></p>
+    <div class="rows" id="erows"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+
+<div class="sheet hide" id="morning"><div role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <h2 id="mtitle"></h2><div id="mbody"></div>
+  <div class="actions"><button type="button" class="big-btn" id="mgo">C’est parti</button></div>
+</div></div>
+<div class="sheet hide" id="team"><div role="dialog" aria-modal="true" aria-labelledby="ttitle">
+  <h2 id="ttitle">L’équipage</h2><div class="rows" id="tbody"></div>
+  <div class="actions"><button type="button" class="big-btn" id="tclose">Fermer</button></div>
+</div></div>
+<div class="sheet hide" id="pause"><div><h2>Pause</h2><p class="note">La partie reprend dès que quelqu’un revient.</p></div></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/mousses/dessins.js"></script>
+<script src="games/mousses/mousses.js"></script>
+</body>
+</html>

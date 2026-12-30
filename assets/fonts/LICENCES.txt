@@ -30,6 +30,7 @@ SIL Open Font License 1.1 :
 - londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
 - elsie-swash-caps.woff2 : Copyright (c) 2010-2012, Alejandro Inler (alejandroinler@gmail.com), Reserved Font Name "Elsie"
 - fondamento.woff2 : Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Fondamento" and "Fondamento Italic"
+- sniglet.woff2 : Copyright (c) 2008, Haley Fiege, Copyright (c) 2012, Brenda Gallo, Copyright (c) 2013, Pablo Impallari
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 - finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
 - boogaloo.woff2 : Copyright (c) 2011, John Vargas Beltrán (www.johnvargasbeltran.com), with Reserved Font Name Boogaloo

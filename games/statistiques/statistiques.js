@@ -52,6 +52,7 @@ const GAMES={
   echo:{name:"Un seul écho",icon:"📣",cols:[["Meilleur trésor",m=>m["^cristaux"]||0,v=>v?nb(v)+" cristaux":"–"],["Mots trouvés en explorateur",rate,P100],["Indices restés uniques",per("seuls","ind"),P100],["Parties",m=>m.m||0,N0]]},
   allumeciel:{name:"Allume-ciel",icon:"✨",cols:[["Ciels allumés",m=>m.ciels||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Étoiles allumées",m=>m.etoiles||0,N0],["Indices donnés",m=>m.indices||0,N0],["Étoiles éteintes",m=>m.eteintes||0,N0]]},
   coupecircuit:{name:"Coupe-circuit",icon:"✂️",cols:[wins,["Victoires en technicien",per("vtech","tech"),P100],["Victoires en saboteur",per("vsab","sab"),P100],["Câbles actifs coupés",per("actifs","coupes"),P100],["Mensonges",m=>m.mens||0,N0]]},
+  mousses:{name:"Les Mousses de l'espace",icon:"🫧",cols:[["Missions réussies",m=>m.sauves||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Mousses ramenées par partie",per("ramenees","m"),N1],["Parts cuisinées",m=>m.parts||0,N0]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
   pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}
 };

@@ -58,7 +58,7 @@ try {
     Check 'aucune URL absolue' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
   }
   Write-Host "`n[3] Jeux sans fichier de données (page + CSS + JS)"
-  foreach($g in 'duel','bonbon','doigts','gobenuages','brasdefer','silence','palet','orage','galopade','menteurs','nuit','equipage','enquete','marche','casse','nuages','bal','allumeciel'){
+  foreach($g in 'duel','bonbon','doigts','gobenuages','brasdefer','silence','palet','orage','galopade','menteurs','nuit','equipage','enquete','marche','casse','nuages','bal','allumeciel','mousses'){
     $p = Get-Http "$g.html"
     Check "$g.html répond 200" ((Status $p) -eq 200)
     Check "$g.html sans <style> ni script inline" (($p.Content -notmatch '<style') -and ($p.Content -notmatch '<script>\s*\S'))

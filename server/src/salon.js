@@ -18,13 +18,15 @@ import * as bal from "./jeux/bal.js";
 import * as motsenlair from "./jeux/motsenlair.js";
 import * as allumeciel from "./jeux/allumeciel.js";
 import * as mousses from "./jeux/mousses.js";
+import * as sorciers from "./jeux/sorciers.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
+ * Un jeu où les téléphones ne sont pas des joueurs (un plateau, des équipes) ajoute { names }, le nom de chaque place, voir jeux/sorciers.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */
@@ -74,6 +76,8 @@ export class Salon extends DurableObject {
   save() { this.saved = Date.now(); return this.ctx.storage.put("s", this.s); }
   refuse(ws, why) { try { ws.send(JSON.stringify({ t: "no", why })); ws.close(4000, why); } catch { /* déjà fermé */ } }
   socketsOf(id, but) { return this.ctx.getWebSockets().filter(w => w !== but && w.readyState === 1 && w.deserializeAttachment()?.id === id); }
+  /** Places nommées par le jeu : elles se resserrent quand un téléphone s'en va, la première reste donc toujours occupée. */
+  rename() { const l = GAMES[this.s.game].names; if (l) this.s.players.forEach((p, i) => { p.name = l[i]; }); }
   /** Le créateur mène la partie ; s'il est absent, c'est le premier joueur connecté. */
   host() { const p = this.s.players; return (p.find(x => x.id === this.s.owner && !x.off) || p.find(x => !x.off) || p[0])?.id; }
 
@@ -120,7 +124,7 @@ export class Salon extends DurableObject {
     if (m.t === "leave") return this.leave(ws, i);
     else if (m.t === "opts" && boss && lobby) { s.opts = game.options(m.opts); ok = true; }
     else if (m.t === "kick" && boss && lobby && Number.isInteger(m.i) && s.players[m.i] && m.i !== i && s.players[m.i].name === m.name) {
-      const [out] = s.players.splice(m.i, 1); ok = true;
+      const [out] = s.players.splice(m.i, 1); ok = true; this.rename();
       this.socketsOf(out.id).forEach(w => this.refuse(w, "retire"));
       if (s.owner === out.id) s.owner = id;
     }
@@ -128,6 +132,7 @@ export class Salon extends DurableObject {
     else if (m.t === "again" && boss && s.g?.phase === "end") {
       s.deck = s.g.deck; s.g = null; ok = true;   /* la pioche continue : pas de carte déjà vue à la partie suivante */
       s.players = s.players.filter(p => p.token && !(p.off && Date.now() - p.off >= PATIENCE));   /* sans ceux qui sont partis */
+      this.rename();
       if (!s.players.some(p => p.id === s.owner)) s.owner = id;
     }
     else if (m.t === "skip" && s.g && m.i !== i) {
@@ -163,7 +168,7 @@ export class Salon extends DurableObject {
     if (typeof m.token !== "string" || !/^[\w-]{20,64}$/.test(m.token)) return this.refuse(ws, "inconnu");
     let p = s.players.find(x => x.token === m.token);
     if (!p) {
-      const name = String(m.name ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 16).trim();
+      const name = GAMES[s.game].names?.[s.players.length] ?? String(m.name ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 16).trim();
       if (m.back) return this.refuse(ws, "parti");   /* retour automatique d'un joueur retiré entre-temps */
       if (!name) return this.refuse(ws, "prenom");
       if (s.g) return this.refuse(ws, "commence");
@@ -184,6 +189,7 @@ export class Salon extends DurableObject {
     ws.serializeAttachment({ id: null, at: Date.now() });
     try { ws.close(1000, "parti"); } catch { /* déjà fermé */ }
     if (s.g) { GAMES[s.game].drop(s.g, i); p.off = Date.now(); p.token = ""; }   /* la place reste, pour les scores */
+    else this.rename();
     const here = s.players.filter(x => x.token);
     if (!here.length) return this.wipe();
     if (s.owner === p.id) s.owner = (here.find(x => !x.off) || here[0]).id;

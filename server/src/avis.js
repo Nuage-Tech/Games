@@ -11,7 +11,7 @@ export const JEUX = {
   gobenuages: "Matriochka", intrus: "L’Intrus", lelien: "Le lien", longueur: "Même longueur d’onde", marche: "Le Grand Marché", menteurs: "Les Dés menteurs",
   motinterdit: "Mot interdit", motsenlair: "Mots en l’air", mousses: "Les Mousses de l’espace", nuages: "La Guerre des toits", nuit: "La Nuit la plus courte", orage: "Ne réveille pas le dragon", palet: "Palet givré",
   pareil: "Pareil !", personnagemystere: "Personnage mystère", plusoumoins: "Plus ou moins ?", pref: "Tu préfères ?", quatrequarts: "Quatre-quarts",
-  quidenous: "Qui de nous ?", quiz: "Le Grand Défi", quizeclair: "Le Quiz éclair", silence: "Silence radio", telephone: "Téléphone dessiné"
+  quidenous: "Qui de nous ?", quiz: "Le Grand Défi", quizeclair: "Le Quiz éclair", silence: "Silence radio", sorciers: "Les Sorciers rivaux", telephone: "Téléphone dessiné"
 };
 const TYPES = { bug: ["Bug", "bug"], mieux: ["Amélioration", "amélioration"], jeu: ["Nouveau jeu", "nouveau jeu"] };
 const GRAVITES = { bloquant: "bloquant", majeur: "majeur", mineur: "mineur" };

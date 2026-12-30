@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Allume-ciel. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Mots en l'air, Allume-ciel. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -462,6 +462,19 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Récit** : `g.log` est public et lu par tous. Ce qu'un seul joueur sait va dans `g.know[i]`. Le carnet de soupçons reste sur le téléphone (`ng.bal.carnet`).
 - **Équilibrage** : `node test/bal.sim.mjs [parties] [joueurs] [tour de minuit]` donne la durée, les victoires par clan et par personnage. À relancer si on change un nombre.
 - **Essai complet** : `npm run test:bal` (six téléphones simulés, environ quatre minutes) ; `node test/bal.mjs "" 8` pour huit.
+
+## Mots en l'air (30 décembre 2026)
+
+`motsenlair.html`, 3 à 8 joueurs, uniquement à plusieurs téléphones. Univers : une cour en plein soleil et sa corde à linge (façade citron, volets verts, pinces rouges), police Boogaloo. Tous les dessins sont en SVG dans `games/motsenlair/motsenlair.js`.
+
+- **Règles** : `server/src/jeux/motsenlair.js`. Phases `write`, `vote`, `show`, puis `end`, chacune limitée dans le temps (doublé si `x` vaut 2). Absents gérés par `commun.js`.
+- **Votes** : trois pinces par joueur, jamais sur sa réponse, deux au plus sur la même (`cap`), sauf s'il n'y en a qu'une à juger. Une pince vaut 1 point. Points doublés à la dernière phrase.
+- **Mot à placer** : un mot secret par joueur et par phrase ; `BONUS` points si la réponse le contient (`placed` : sans accent, majuscule ni pluriel) et reçoit au moins une pince.
+- **« Je sèche »** : pas de réponse, mais on vote. Avec moins de deux réponses, on passe directement à `show`.
+- **Secrets** : `view` n'envoie les auteurs, les mots des autres et leurs pinces qu'à la phase `show`. La forme du linge dépend du texte et de sa place, jamais de l'auteur.
+- **Textes** : `data/motsenlair.json` (`prompts@1`), 60 phrases, 45 répliques, 45 annonces et 112 mots, écrits pour ce jeu. La page ne lit pas ce fichier. Les deux pioches continuent d'une partie à l'autre dans un même salon.
+- **Essai complet** : `npm run test:motsenlair` (quatre téléphones simulés et quatre joueurs automatiques, environ une minute).
+
 
 ## Allume-ciel (30 décembre 2026)
 

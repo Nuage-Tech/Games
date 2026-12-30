@@ -32,6 +32,7 @@ SIL Open Font License 1.1 :
 - fondamento.woff2 : Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Fondamento" and "Fondamento Italic"
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 - finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
+- boogaloo.woff2 : Copyright (c) 2011, John Vargas Beltrán (www.johnvargasbeltran.com), with Reserved Font Name Boogaloo
 - bangers.woff2 : Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
 - michroma.woff2 : Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 - ruslan-display.woff2 : Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu, with Reserved Font Name "Ruslan", "Ruslan Display"

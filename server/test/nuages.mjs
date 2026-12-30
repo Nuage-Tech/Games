@@ -1,5 +1,5 @@
 /*
- * Essai complet de La Guerre des nuages avec six téléphones simulés, d'un salon à la fin de la partie.
+ * Essai complet de La Guerre des toits avec six téléphones simulés, d'un salon à la fin de la partie.
  * Lance d'abord « npm run dev » dans server/, et le site sur http://localhost:8080. Demande Playwright et Chromium.
  * Usage : node test/nuages.mjs [dossier de captures] [nombre de joueurs, 3 à 6]
  */
@@ -49,8 +49,8 @@ await shot(a, "03-consignes", true); await shot(d, "03-consignes-paysage", true)
 
 /* messages secrets */
 await shot(a, "10-negociation"); await shot(d, "10-negociation-paysage"); await key(a, "mail"); await a.click(`#mtabs [data-i="${me(b)}"]`); await a.click("#mquick button >> nth=0"); await a.click("#mform [type=submit]"); await a.waitForSelector("#mlist .out");
-await b.waitForSelector("#keys .dot"); await shot(b, "11-message-recu"); await key(b, "mail"); await b.waitForSelector("#mlist p:not(.none)"); await b.fill("#mtext", "D’accord, mais tu me laisses l’éclair du nord <b>!</b>"); await b.press("#mtext", "Enter"); await b.waitForSelector("#mlist .out"); await shot(b, "12-messages"); await a.waitForSelector("#mlist p:not(.out)"); await shot(a, "12-messages-se"); await shot(d, "12-paysage");
-assert.ok(!JSON.stringify(frames.get(c.who)).includes("éclair du nord")); await a.click("#mclose"); await b.click("#mclose"); step("messages secrets, lus par les deux seuls concernés");
+await b.waitForSelector("#keys .dot"); await shot(b, "11-message-recu"); await key(b, "mail"); await b.waitForSelector("#mlist p:not(.none)"); await b.fill("#mtext", "D’accord, mais tu me laisses la sardine du nord <b>!</b>"); await b.press("#mtext", "Enter"); await b.waitForSelector("#mlist .out"); await shot(b, "12-messages"); await a.waitForSelector("#mlist p:not(.out)"); await shot(a, "12-messages-se"); await shot(d, "12-paysage");
+assert.ok(!JSON.stringify(frames.get(c.who)).includes("sardine du nord")); await a.click("#mclose"); await b.click("#mclose"); step("messages secrets, lus par les deux seuls concernés");
 
 let k = 0, ph = "talk", moved = 0;
 while (ph !== "end" && k++ < 6) {
@@ -86,7 +86,7 @@ assert.equal(ph, "end"); await sleep(2300); await shot(a, "80-fin", true); await
 for (const [, list] of frames) for (const x of list) { assert.ok(!JSON.stringify(x).includes("token")); if (x.g) { assert.equal("rep" in x.g, x.g.phase === "reveal" || x.g.phase === "end"); (x.g.letters || []).forEach(l => assert.ok(l.a === x.me || l.b === x.me)); } }
 step("aucun ordre ni message des autres reçu trop tôt");
 assert.deepEqual(await Promise.all(all.map(p => p.evaluate(() => (JSON.parse(localStorage.getItem("ng.log")) || []).length))), all.map((_, i) => i ? 0 : 1)); step("statistiques enregistrées une seule fois");
-await a.goto(`${SITE}/statistiques.html`); await a.waitForSelector("text=La Guerre des nuages"); await a.goBack(); await a.waitForSelector("#end:not(.hide)");
+await a.goto(`${SITE}/statistiques.html`); await a.waitForSelector("text=La Guerre des toits"); await a.goBack(); await a.waitForSelector("#end:not(.hide)");
 await a.click("text=Nouvelle partie"); await a.waitForSelector(`.salon .count:has-text("${COUNT} joueurs")`); step("retour à la salle d'attente");
 await browser.close();
 if (bad.size) console.log("À revoir :\n" + [...bad].join("\n"));

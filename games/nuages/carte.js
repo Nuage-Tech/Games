@@ -1,5 +1,5 @@
 /*
- * La Guerre des nuages : position des nuages à l’écran, dans l’ordre de server/src/jeux/nuages-carte.js.
+ * La Guerre des toits : position des toits à l’écran, dans l’ordre de server/src/jeux/nuages-carte.js.
  * p : écran haut, m : écran presque carré, l : écran large ; puis nombre de joueurs. Calculées pour qu’aucun chemin n’en croise un autre et qu’aucun nom n’en touche un autre.
  */
 const CARTES={

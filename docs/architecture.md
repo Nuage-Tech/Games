@@ -330,6 +330,18 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **La Nuit la plus courte** : `mine`, `moves` et `now` restent sur le serveur jusqu'à la fin. Pendant la nuit, seul le nombre de joueurs prêts est montré.
 - **Essai complet** : `npm run test:simultanes` (cinq téléphones simulés, environ trois minutes).
 
+### Un seul téléphone pour un jeu de salon (30 décembre 2026)
+
+Un seul écho, Mots en l'air, Quatre-quarts, Les Mousses de l'espace et La Guerre des toits se jouent aussi à un seul téléphone. `shared/js/solo.js` charge dans la page les mêmes règles que le serveur (`server/src/jeux/<jeu>.js`, importées à la demande) et donne à `onState` le même état qu'en salon, avec `solo: true`. Aucune règle n'est écrite deux fois, et `server/` n'a pas changé.
+
+- **`NuageGames.solo({salon, min, max, turn, …})`** remplace `NuageGames.salon` dans la page et renvoie le même objet : `send`, `leave` et `once` vont au mode en cours. La liste des joueurs est ajoutée à l'écran de départ.
+- **`turn(partie, …)`** dit qui regarde l'écran. Avec `key`, un écran « Prends le téléphone » passe d'abord ; sans `i`, tout le monde regarde et `s.me` vaut -2. Une validation (`ok`, `next`, `ready`) compte pour tous ceux qui regardent.
+- **Temps** : limité seulement si `timed` est vrai (Quatre-quarts, négociation des toits), sinon `g.left` vaut `null`. Il s'arrête pendant le passage du téléphone et quand la page est cachée.
+- **Reprise** : la partie est gardée deux heures dans `ng.solo.<jeu>` et proposée sur l'écran de départ.
+- **Adaptations** : Mots en l'air, 6 joueurs au plus. Quatre-quarts, un seul auteur par manche (les autres gâteaux, vides, sont sautés). Mousses, on touche un visage pour prendre son vaisseau, les comètes sont visibles par tous. Toits, 2 ou 3 joueurs, négociation à voix haute ; à deux, la carte de trois sans le troisième clan, et pas de négociation.
+- **Navigateurs** : Un seul écho, Mots en l'air et Quatre-quarts importent leur fichier JSON (`with { type: "json" }`) : Safari 17.2, Chrome 123 ou Firefox 138 au minimum. Le mode à plusieurs téléphones n'a pas cette limite.
+- **Changer une règle** dans `server/src/jeux/` change donc les deux modes : lancer aussi `npm run test:solo` (parties entières, sans serveur de salons).
+
 ## L'Équipage (29 décembre 2026)
 
 `equipage.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones (`only: true` dans `NuageGames.salon`). Univers : dirigeable Belle Époque, police Limelight. Aucun fichier dans `data/`.
@@ -383,7 +395,7 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 
 > Appelée La Guerre des nuages jusqu'au 30 décembre 2026. Le code garde les anciens mots : nuage = toit, flotte = chat, éclair = sardine, orage = averse, pirate = chat de gouttière.
 
-`nuages.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones. Univers : clans de chats sur les toits de Paris la nuit, police Amarante. Aucun fichier dans `data/`.
+`nuages.html`, 3 à 6 joueurs, à un ou plusieurs téléphones. Univers : clans de chats sur les toits de Paris la nuit, police Amarante. Aucun fichier dans `data/`.
 
 - **Règles** : `server/src/jeux/nuages.js`. Phases `brief`, puis à chaque tour `talk`, `orders`, `reveal` et, un tour sur deux, `build`, enfin `end`. Chaque phase a une limite de temps ; une flotte sans ordre tient sa place.
 - **Combats** : `resolve(voisins, flottes, propriétaires, ordres, orage)` est une fonction pure, sans hasard. Un soutien va à une flotte, quoi qu'elle fasse. Il est annulé dès qu'un autre joueur attaque celle qui soutient. Un autre mode (tours et dés, par exemple) peut la remplacer en gardant la carte et les renforts.
@@ -412,7 +424,7 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 
 ## Quatre-quarts (30 décembre 2026)
 
-`quatrequarts.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones, coopératif. Univers : pâtisserie, nappe vichy pistache, police Sansita Swashed.
+`quatrequarts.html`, 3 à 6 joueurs, à un ou plusieurs téléphones, coopératif. Univers : pâtisserie, nappe vichy pistache, police Sansita Swashed.
 
 - **Règles** : `server/src/jeux/quatrequarts.js`. Phases `write` (quatre étiquettes chacun), puis pour chaque gâteau `guess` et `show`, enfin `end`. Chaque phase a une limite de temps ; un gâteau sans aucune étiquette est sauté.
 - **Géométrie** : côtés 0 haut, 1 droite, 2 bas, 3 gauche ; places 0 à 3 en tournant depuis le haut à gauche, 4 pour la part en trop. L'étiquette du côté s relie les places s et s + 1. `part` (page) et `side` (serveur) lisent les mots de la même façon : modifier les deux.
@@ -425,7 +437,7 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 
 ## Un seul écho (30 décembre 2026)
 
-`echo.html`, 3 à 8 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : grotte ornée (calcaire, ocre rouge, charbon), police Finger Paint. Images : `assets/echo/`, `paroi.webp` (dessins originaux) et `roche.webp` (texture répétée).
+`echo.html`, 3 à 8 joueurs, coopératif, à un ou plusieurs téléphones. Univers : grotte ornée (calcaire, ocre rouge, charbon), police Finger Paint. Images : `assets/echo/`, `paroi.webp` (dessins originaux) et `roche.webp` (texture répétée).
 
 - **Règles** : `server/src/jeux/echo.js`. À chaque salle, phases `pick` (galerie), `write`, `check`, `guess`, `show`, puis `end`. Chaque phase a une limite de temps, doublée si `x` vaut 2. Absents gérés par `commun.js`.
 - **Indices** : `key` compare sans accent, majuscule ni pluriel. Deux indices de même `key` sont barrés (`cut`) ; seuls ceux écrits à l'identique ne peuvent pas être rétablis (`fix`). `near` refuse un indice trop proche du mot. Le reste (même famille, traduction) est jugé par les joueurs ; tout changement efface les validations.
@@ -465,7 +477,7 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 
 ## Mots en l'air (30 décembre 2026)
 
-`motsenlair.html`, 3 à 8 joueurs, uniquement à plusieurs téléphones. Univers : une cour en plein soleil et sa corde à linge (façade citron, volets verts, pinces rouges), police Boogaloo. Tous les dessins sont en SVG dans `games/motsenlair/motsenlair.js`.
+`motsenlair.html`, 3 à 8 joueurs, à un ou plusieurs téléphones. Univers : une cour en plein soleil et sa corde à linge (façade citron, volets verts, pinces rouges), police Boogaloo. Tous les dessins sont en SVG dans `games/motsenlair/motsenlair.js`.
 
 - **Règles** : `server/src/jeux/motsenlair.js`. Phases `write`, `vote`, `show`, puis `end`, chacune limitée dans le temps (doublé si `x` vaut 2). Absents gérés par `commun.js`.
 - **Votes** : trois pinces par joueur, jamais sur sa réponse, deux au plus sur la même (`cap`), sauf s'il n'y en a qu'une à juger. Une pince vaut 1 point. Points doublés à la dernière phrase.
@@ -491,7 +503,7 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 
 ## Les Mousses de l'espace (30 décembre 2026)
 
-`mousses.html`, 2 à 5 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : ciel de chocolat, étoiles en vermicelles, planètes à croquer et créatures d'écume, police Sniglet. Aucun fichier dans `data/`.
+`mousses.html`, 2 à 5 joueurs, coopératif, à un ou plusieurs téléphones. Univers : ciel de chocolat, étoiles en vermicelles, planètes à croquer et créatures d'écume, police Sniglet. Aucun fichier dans `data/`.
 
 - **Règles** : `server/src/jeux/mousses.js`. Phases `brief` (métiers), puis chaque jour `day` et `night`, enfin `end`. Le jour, tout le monde agit en même temps ; chaque geste porte le numéro `k` du vaisseau, donc un double appui ne compte pas. Chaque phase a une limite de temps ; les absents sont gérés par `commun.js`.
 - **Écarts voulus avec Pandemic** (ne pas les réduire) : pas de tour de jeu, pas de cartes à collectionner ni de remède, pas de seuil de propagation en chaîne. On transporte les créatures chez elles. Les planètes ont des réserves qui s'épuisent, la reproduction se fait par paires et se prévoit, et les orbites tournent.

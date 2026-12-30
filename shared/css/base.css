@@ -80,6 +80,7 @@ h2 small{display:block;font:600 1rem Rubik,sans-serif;margin-top:6px}
 .handoff .ng-av{width:min(44vw,24vh,190px);height:min(44vw,24vh,190px);animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
 .handoff .who-big{font:var(--title) clamp(2.4rem,14vw,4.2rem)/1 var(--display);margin:14px 0 10px;word-break:break-word}
 .handoff .actions{width:100%}
+.handoff .who-big.small{font-size:clamp(1.9rem,9.5vw,2.8rem)}.handoff .more:not(:empty){margin-top:18px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 
 /* Téléphone posé à plat : l'aire de jeu occupe tout l'écran, plusieurs doigts à la fois (Duel éclair, Doigts emmêlés, Silence radio) */

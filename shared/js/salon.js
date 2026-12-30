@@ -29,7 +29,8 @@
 
   /**
    * o.game, o.min     nom du jeu côté serveur, nombre de joueurs pour commencer
-   * o.setup           section de départ : le choix du mode y est ajouté, le reste est caché en mode salon
+   * o.setup           section de départ : le choix du mode y est ajouté, le reste est caché en mode salon, sauf les éléments data-both
+   * o.one            phrase affichée sous « Un seul téléphone » (facultatif)
    * o.only            vrai si le jeu ne se joue qu'à plusieurs téléphones : pas de choix du mode
    * o.options()       réglages choisis sur ce téléphone ; o.describe(réglages) : la phrase affichée dans la salle d'attente
    * o.show(section)   affiche une section du jeu, ou la salle d'attente
@@ -54,7 +55,7 @@
   NG.salon = function (o) {
     if (!NG.salonURL) return null;
     const esc = NG.esc, el = function (tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-    const solo = o.only ? [] : Array.from(o.setup.children).filter(function (e) { return e.tagName !== 'H2'; });
+    const solo = o.only ? [] : Array.from(o.setup.children).filter(function (e) { return e.tagName !== 'H2' && !e.hasAttribute('data-both'); });
 
     /* ---------- Entrée ---------- */
     const modeBox = el('div'), door = el('div', 'door hide',
@@ -73,7 +74,7 @@
     let joining = false, busy = false;
     const invited = (new URLSearchParams(location.search).get('salon') || '').toUpperCase();
     const mode = o.only ? null : NG.modes(modeBox, {
-      def: 'un', choices: [['un', 'Un seul téléphone', ''], ['salon', 'Chacun son téléphone', 'Chaque joueur a besoin d’Internet.']],
+      def: 'un', choices: [['un', 'Un seul téléphone', o.one || ''], ['salon', 'Chacun son téléphone', 'Chaque joueur a besoin d’Internet.']],
       onChange: function (v) { setMode(v === 'salon'); }
     });
     function setMode(on) { solo.forEach(function (e) { e.classList.toggle('hide', on); }); door.classList.toggle('hide', !on); err.textContent = ''; if (!on) cancel(); draw(); }

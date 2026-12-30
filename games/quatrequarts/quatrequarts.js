@@ -2,7 +2,7 @@
 const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id);
 const show=id=>{const el=typeof id==="string"?$(id):id,same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!same)scrollTo(0,0)};
 let s=null,g=null,P=[],room=null,seen="",endAt=0,clock=0,timers=[],at=0,sel=-1,toastT=0,draft=0,moving=false,wantNext=false;
-const range=n=>Array.from({length:n},(_,i)=>i),later=(f,ms)=>timers.push(setTimeout(f,ms)),face=i=>NG.avatar(P[i],i);
+const range=n=>Array.from({length:n},(_,i)=>i),later=(f,ms)=>timers.push(setTimeout(f,ms)),face=i=>NG.avatar(P[i],s.solo?undefined:i);
 /* Espace insécable avant « : ; ! ? », pour ne jamais commencer une ligne par un signe */
 const nb=t=>t.replace(/ ([:;!?»])/g,"\u00a0$1");
 /* N'écrit que ce qui change : un bouton remplacé pendant l'appui perdrait le toucher */
@@ -35,7 +35,7 @@ const read=(parts,d)=>d>1?pairOf(parts,d).reverse():pairOf(parts,d);
 
 /* ---------- Réception de l'état ---------- */
 function onState(st){
-  const g2=st.g,id=[st.gid,g2.phase,g2.round,g2.no,g2.turn].join(),fresh=id!==seen;s=st;g=g2;P=s.players.map(p=>p.name);seen=id;
+  const g2=st.g,id=[st.gid,g2.phase,g2.round,g2.no,g2.turn,st.me].join(),fresh=id!==seen;s=st;g=g2;P=s.players.map(p=>p.name);seen=id;
   if(fresh){timers.forEach(clearTimeout);timers=[];sel=-1}
   endAt=Date.now()+g.left;clearInterval(clock);tick();if(g.phase!=="end"&&!g.paused)clock=setInterval(tick,250);
   $("pause").classList.toggle("hide",!g.paused);NAME.textContent=g.phase==="guess"&&g.who!==s.me?`Le gâteau ${de(g.who)}`:"Quatre-quarts";NAME.classList.toggle("of",g.phase==="guess"&&g.who!==s.me);
@@ -44,7 +44,7 @@ function onState(st){
 const NAME=document.querySelector("header>div");
 let beeped=false;
 function tick(){
-  const i=$("info");if(!g||g.phase==="end"||g.phase==="show"){i.textContent="";return}
+  const i=$("info");if(!g||g.phase==="end"||g.phase==="show"||g.left===null){i.textContent="";return}
   const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",n<=20);
   if(n<=20&&!beeped){beeped=true;NG.beep(520,.12);NG.tap(40)}if(n>20)beeped=false;
 }
@@ -84,11 +84,11 @@ function onReply(m){if(m.t==="refus"&&g&&g.phase==="write"&&m.s===at){wantNext=f
 
 /* ---------- Reconstituer le gâteau d'un autre ---------- */
 function guess(fresh){
-  const mine=g.who===s.me,me=g.ok[s.me],n=g.ok.filter(Boolean).length,old=fresh?null:spots();
+  const mine=g.who===s.me,me=!!g.ok[s.me],n=g.ok.filter(Boolean).length,old=fresh?null:spots();
   put($("gtitle"),"C’est ton gâteau !");$("gtitle").classList.toggle("hide",!mine);
   put($("gnote"),mine?"Tu connais la réponse : ne dis rien, ne fais pas de signe. Les cerises montrent les parts justes, à toi seul.":g.turn===2?"<b>Second essai.</b> Gardez les cerises.":g.no||g.last?"":"Touche deux parts pour les échanger, ou la flèche pour en tourner une.");
   if(sel>=0&&(mine||g.lock[g.at.indexOf(sel)]))sel=-1;
-  const o={words:g.words,at:g.at,rot:g.rot,by:fresh||g.last&&g.last.by===s.me?null:g.last,tap:k=>!mine&&!g.lock[k],
+  const o={words:g.words,at:g.at,rot:g.rot,by:fresh||s.solo||g.last&&g.last.by===s.me?null:g.last,tap:k=>!mine&&!g.lock[k],
     cls:k=>(k<4&&g.lock[k]?"lock ":"")+(sel===g.at[k]?"sel":""),
     mark:(k,p)=>g.lock[k]||mine&&g.good[k]?CHERRY:mine?"":`<button type="button" class="spin" data-r="${p}" aria-label="Tourner la part ${esc(word(g.words[p],g.rot[p],k<2?0:2))}">${SPIN}</button>`};
   put($("gcake"),cake(o,g.clues));put($("gtray"),g.words.length>4?part(o,4):"");
@@ -153,14 +153,23 @@ $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave()
 
 /* ---------- Salon ---------- */
 const opts=()=>({rounds:NG.opt("quatrequarts.rounds",1),extra:NG.opt("quatrequarts.extra","oui")==="oui",time:NG.opt("quatrequarts.time","normal")});
-room=NG.salon({
-  game:"quatrequarts",min:3,only:true,setup:$("setup"),show,options:opts,
+room=NG.solo({
+  min:3,max:6,hush:()=>{timers.forEach(clearTimeout);clearInterval(clock);$("info").textContent=""},
+  /* une manche par gâteau : un seul auteur écrit, les autres sont comptés comme prêts et leur gâteau, vide, est sauté */
+  begin(rules,n,o,deck){return Object.assign(rules.start(n,{...o,rounds:o.rounds*n},undefined,deck),{first:Math.floor(Math.random()*n)})},
+  prep(j){if(j.phase==="write")j.ready.forEach((_,i)=>{if(i!==(j.first+j.round)%j.n)j.ready[i]=true})},
+  turn(j,{names}){
+    if(j.phase==="write"){const i=(j.first+j.round)%j.n;return {i,key:`e${j.round}`,timed:true,say:"Prends le téléphone et prépare ton gâteau. Les autres ne regardent pas !",go:"Au fourneau"}}
+    if(j.phase!=="guess")return {};
+    const who=names[j.now.i];return {all:names.map((_,i)=>i).filter(i=>i!==j.now.i),key:`r${j.past.length}`,timed:true,who:`Le gâteau ${NG.de(who)}`,say:`Posez le téléphone au milieu de la table et reconstituez-le ensemble. ${who} ne dit rien !`,go:"On commence"};
+  },
+  salon:{one:"Chacun prépare un gâteau à son tour, les autres le reconstituent ensemble.",
+  game:"quatrequarts",min:3,setup:$("setup"),show,options:opts,
   describe:o=>nb(`${o.rounds===2?"Deux gâteaux":"Un gâteau"} par personne, ${o.extra?"avec une part en trop":"sans part en trop"}, temps ${o.time==="long"?"long":"normal"}. 3 à 6 joueurs. Réglages : bouton « ? ».`),
-  onState,onReply,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);clearTimeout(draft);s=g=null;seen="";sel=-1;$("info").textContent="";NAME.textContent="Quatre-quarts";NAME.className="";["toast","pause"].forEach(i=>$(i).classList.add("hide"))}
+  onState,onReply,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);clearTimeout(draft);s=g=null;seen="";sel=-1;$("info").textContent="";NAME.textContent="Quatre-quarts";NAME.className="";["toast","pause"].forEach(i=>$(i).classList.add("hide"))}}
 });
-if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Vous jouez tous ensemble, pour le meilleur total.\nChacun reçoit un gâteau coupé en quatre parts. Sur chaque côté, deux mots se touchent : trouve un seul mot qui les relie, et écris-le sur l’étiquette. Quatre côtés, quatre étiquettes.\nLes mots déjà sur ton gâteau, et ceux de la même famille, sont interdits.\nEnsuite, les gâteaux passent un par un. Les parts sont mélangées et tournées, avec une part en trop. Les autres se parlent et remettent tout en place, chacun depuis son téléphone. L’auteur se tait.\nDès que plus de la moitié touche « On goûte ! », le gâteau est jugé. Si le temps est écoulé, il est jugé tel quel.\nTout juste du premier coup : 6 points. Sinon, les bonnes parts reçoivent une cerise et vous avez un second essai : 1 point par part juste.",
+  rules:"Vous jouez tous ensemble, pour le meilleur total.\nChacun reçoit un gâteau coupé en quatre parts. Sur chaque côté, deux mots se touchent : trouve un seul mot qui les relie, et écris-le sur l’étiquette. Quatre côtés, quatre étiquettes.\nLes mots déjà sur ton gâteau, et ceux de la même famille, sont interdits.\nEnsuite, les gâteaux passent un par un. Les parts sont mélangées et tournées, avec une part en trop. Les autres se parlent et remettent tout en place, chacun depuis son téléphone. L’auteur se tait.\nAvec un seul téléphone, une seule personne prépare son gâteau à la fois, puis les autres le reconstituent ensemble autour de l’écran.\nDès que plus de la moitié touche « On goûte ! », le gâteau est jugé. Si le temps est écoulé, il est jugé tel quel.\nTout juste du premier coup : 6 points. Sinon, les bonnes parts reçoivent une cerise et vous avez un second essai : 1 point par part juste.",
   options:[{id:"quatrequarts.rounds",label:"Gâteaux par personne",def:1,choices:[[1,"Un"],[2,"Deux"]]},{id:"quatrequarts.extra",label:"Part en trop",def:"oui",choices:[["oui","Avec"],["non","Sans, plus facile"]]},{id:"quatrequarts.time",label:"Temps",def:"normal",choices:[["normal","Normal"],["long","Long"]]}],
   onChange:()=>{if(room)room.sync()}
 });

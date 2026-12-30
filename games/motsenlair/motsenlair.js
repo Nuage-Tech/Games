@@ -2,7 +2,7 @@
 const NG=NuageGames,esc=NG.esc,$=id=>document.getElementById(id),PEGS=3;
 const show=id=>{const el=typeof id==="string"?$(id):id,same=!el.classList.contains("hide");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s!==el));if(!same)scrollTo(0,0)};
 let s=null,g=null,P=[],room=null,seen="",endAt=0,clock=0,beeped=0,auto=false,timers=[],pins=[];
-const face=i=>NG.avatar(P[i],i),pl=(n,a)=>`${n} ${a}${Math.abs(n)>1?"s":""}`,later=(f,ms)=>timers.push(setTimeout(f,ms));
+const face=i=>NG.avatar(P[i],s.solo?undefined:i),pl=(n,a)=>`${n} ${a}${Math.abs(n)>1?"s":""}`,later=(f,ms)=>timers.push(setTimeout(f,ms));
 const send=m=>{NG.tap(10);room.send(Object.assign({r:g.r},m))};
 const nb=t=>t.replace(/ ([:;!?»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 /* N'écrit que ce qui change : un bouton remplacé pendant l'appui perdrait le toucher */
@@ -38,10 +38,10 @@ function ask(c,a){
 
 /* ---------- Réception de l'état ---------- */
 function onState(st){
-  const id=[st.gid,st.g.phase,st.g.r].join(),fresh=id!==seen;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
+  const id=[st.gid,st.g.phase,st.g.r,st.me,st.gate].join(),fresh=id!==seen;s=st;g=s.g;P=s.players.map(p=>p.name);seen=id;
   if(fresh){timers.forEach(clearTimeout);timers=[];beeped=0;auto=false}
   endAt=Date.now()+g.left;clearInterval(clock);$("pause").classList.toggle("hide",!g.paused);
-  document.querySelectorAll(".step").forEach(e=>put(e,`<span>Lessive ${g.no+1} sur ${g.n}${g.last?' <em>Grand vent, points doublés</em>':""}</span><span>${pl(g.score[s.me],"point")}</span>`));
+  document.querySelectorAll(".step").forEach(e=>put(e,`<span>Lessive ${g.no+1} sur ${g.n}${g.last?' <em>Grand vent, points doublés</em>':""}</span><span>${s.me<0?"":pl(g.score[s.me],"point")}</span>`));
   if(g.card)document.querySelectorAll(".ask").forEach(e=>put(e,ask(g.card)));
   ({write,vote,show:reveal,end})[g.phase](fresh);
   tick();if(g.phase!=="end"&&!g.paused)clock=setInterval(tick,200);
@@ -50,6 +50,7 @@ function tick(){
   const i=$("info");if(!g||g.phase==="end"){i.textContent="";return}
   const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),mine=g.phase==="write"?g.mine!==null:g.phase==="vote"?!!g.pins:true;
   if(g.phase==="show"){i.textContent="";nextLabel(n);return}
+  if(g.left===null){i.textContent="";return}
   i.textContent=n;i.classList.toggle("late",n<=10);
   if(n&&n<=5&&!mine&&beeped!==n){beeped=n;NG.beep(420,.07)}
   /* temps presque écoulé : ce qui est déjà tapé ou accroché part tout seul */
@@ -83,11 +84,12 @@ function vote(fresh){
   if(g.pins){waiting("Tes pinces sont accrochées","On attend les autres.","");return}
   if(fresh||pins.length!==g.list.length){pins=g.list.map(()=>0);
     if(!s.fresh)NG.beep(659,.18)}
-  put($("vlist"),g.list.map((t,k)=>`<button type="button" class="spot ${k===g.own?"own":""}" data-k="${k}" ${k===g.own?"disabled":""}><span class="pegs"></span>${cloth(t,k)}${k===g.own?"<small>Ta réponse</small>":""}</button>`).join(""));
+  put($("vlist"),g.list.map((t,k)=>`<button type="button" class="spot ${k===g.own?"own":""}" data-k="${k}" ${k===g.own||s.gate?"disabled":""}><span class="pegs"></span>${cloth(t,k)}${k===g.own?"<small>Ta réponse</small>":""}</button>`).join(""));
   drawPins();show("vote");
   if(fresh&&!s.fresh)[...$("vlist").children].forEach((e,k)=>NG.fx(e.querySelector(".cloth"),[{transform:"translateX(90px) rotate(9deg)",opacity:0},{transform:"rotate(-5deg)",opacity:1,offset:.6},{transform:"none"}],520+k*140));
 }
 function drawPins(){
+  if(s.gate){put($("tray"),"Lisez-les à voix haute !");$("undo").classList.add("hide");$("pin").disabled=false;$("pin").textContent="Passer au vote";return}
   const n=PEGS-used();
   [...$("vlist").children].forEach((e,k)=>{put(e.querySelector(".pegs"),PEG.repeat(pins[k]));e.classList.toggle("on",pins[k]>0);if(k!==g.own)e.setAttribute("aria-label",`${g.list[k]}, ${pl(pins[k],"pince")}`)});
   put($("tray"),n?`${PEG.repeat(n)} ${n===PEGS?`${g.cap<PEGS?"2 au plus par réponse":"Touche la réponse"}`:`encore ${n}`}`:"Tout est accroché");
@@ -100,12 +102,12 @@ $("vlist").onclick=e=>{
   NG.tap(15);NG.beep(pins[k]?740:300,.05);drawPins();NG.fx(b.querySelector(".cloth"),[{transform:"rotate(3deg)"},{transform:"rotate(-2deg)"},{transform:"none"}],320);
 };
 $("undo").onclick=()=>{pins=pins.map(()=>0);drawPins()};
-$("pin").onclick=()=>send({t:"pins",d:pins});
+$("pin").onclick=()=>s.gate?room.pass():send({t:"pins",d:pins});
 
 /* ---------- Qui a écrit quoi ---------- */
 const order=()=>P.map((_,i)=>i).sort((a,b)=>g.score[b]-g.score[a]);
 const count=()=>{const on=P.map((_,i)=>i).filter(i=>!awayOf(i));return `${on.filter(i=>g.done[i]).length} sur ${on.length}`};
-function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.last?"Voir le résultat":"Phrase suivante"} (${n})`}
+function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.last?"Voir le résultat":"Phrase suivante"}${s.solo?"":` (${n})`}`}
 function reveal(fresh){
   const top=g.list[0]?.pts||0;
   put($("slist"),g.list.length?g.list.map((c,k)=>`<div class="spot ${c.pts&&c.pts===top?"best":""}"><span class="pegs">${PEG.repeat(Math.min(c.n,4))}${c.n>4?`<b>${c.n}</b>`:""}</span>${cloth(c.t,c.k)}<p class="by">${face(c.by)}<b>${esc(P[c.by])}</b><em>+${c.pts}</em></p>${c.word?`<p class="bonus">« ${esc(c.w)} » ${c.n?"placé":"placé, mais sans pince"}</p>`:""}${c.from.length?`<p class="from"><span>Pinces de</span>${c.from.map(i=>`<span title="${esc(P[i])}">${face(i)}</span>`).join("")}</p>`:""}</div>`).join(""):'<p class="note">Rien sur la corde : tout le monde a séché.</p>');
@@ -127,22 +129,31 @@ function end(fresh){
   $("btitle").classList.toggle("hide",!g.best.length);
   put($("best"),g.best.map(b=>`<figure>${ask(b.card,b.t)}<figcaption>${face(b.by)}${esc(P[b.by])}<span>${PEG}${b.n}</span></figcaption></figure>`).join(""));
   show("end");
-  if(!s.fresh&&win.includes(s.me))NG.confetti(["#d8402b","#1f6b52","#2a6f9e","#fffdf3"],40);
+  if(!s.fresh&&(win.includes(s.me)||s.solo&&win.length))NG.confetti(["#d8402b","#1f6b52","#2a6f9e","#fffdf3"],40);
   if(room.once(s.gid)){const l=NG.session("motsenlair");P.forEach((p,i)=>{const t=g.st[i];l.add(p,{m:1,d:1,v:win.includes(i)?1:0,pts:g.score[i],rep:t.rep,pinces:t.pinces,mots:t.mots})});l.end()}
 }
 $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave();
 
 /* ---------- Salon ---------- */
 const TIME={5:10,8:16,12:24};
-room=NG.salon({
-  game:"motsenlair",min:3,only:true,setup:$("setup"),show,options:()=>({n:NG.opt("motsenlair.n",8),x:NG.opt("motsenlair.x",1)}),
+room=NG.solo({
+  min:3,max:6,hush:()=>{clearInterval(clock);$("info").textContent=""},
+  /* chacun écrit, tout le monde lit la corde, puis chacun vote */
+  turn(j,{seen,rules}){
+    const next=l=>l.findIndex(x=>x===null);
+    if(j.phase==="write"){const i=next(j.ans);return {i,key:`e${j.no}-${i}`,say:"Prends le téléphone et complète la phrase, sans la montrer.",more:`<div class="ask">${ask(rules.view(j,-2).card)}</div>`}}
+    if(j.phase!=="vote")return {};
+    if(!seen(`l${j.no}`))return {key:`l${j.no}`,gate:"lire"};
+    const i=next(j.pins);return {i,key:`v${j.no}-${i}`,say:"Prends le téléphone et accroche tes pinces en secret."};
+  },
+  salon:{one:"3 à 6 joueurs. On se passe le téléphone pour écrire, puis pour voter.",
+  game:"motsenlair",min:3,setup:$("setup"),show,options:()=>({n:NG.opt("motsenlair.n",8),x:NG.opt("motsenlair.x",1)}),
   describe:o=>`${o.n} phrases, environ ${TIME[o.n]} minutes${o.x>1?", temps doublé":""}. 3 à 8 joueurs. Réglages : bouton « ? ».`,
   onState,onReply:m=>{if(m.t==="dit"&&g&&m.r===g.r){$("werr").textContent="Écris une réponse.";$("win").focus()}},
-  onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";pins=[];$("info").textContent="";$("pause").classList.add("hide")}
+  onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";pins=[];$("info").textContent="";$("pause").classList.add("hide")}}
 });
-if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Tout le monde reçoit la même phrase, réplique ou annonce à compléter. Écris la réponse la plus drôle, en 60 caractères au plus.\nTu reçois aussi un mot à placer, connu de toi seul. Si ta réponse le contient et qu’elle reçoit au moins une pince, tu gagnes 2 points de plus. Rien ne t’y oblige.\nLa phrase ne vous inspire pas ? N’importe qui peut la changer pour tout le monde, une seule fois et avant la première réponse.\nPas d’idée ? Touche « Je sèche » : tu n’écris rien, mais tu votes quand même.\nLes réponses sèchent sur la corde, sans le nom de leur auteur. Lisez-les à voix haute !\nAccroche tes 3 pinces à tes réponses préférées, 2 au plus sur la même. Jamais sur la tienne.\nChaque pince rapporte 1 point à l’auteur. À la dernière phrase, le grand vent se lève : tous les points sont doublés.",
+  rules:"Tout le monde reçoit la même phrase, réplique ou annonce à compléter. Écris la réponse la plus drôle, en 60 caractères au plus.\nTu reçois aussi un mot à placer, connu de toi seul. Si ta réponse le contient et qu’elle reçoit au moins une pince, tu gagnes 2 points de plus. Rien ne t’y oblige.\nLa phrase ne vous inspire pas ? N’importe qui peut la changer pour tout le monde, une seule fois et avant la première réponse.\nPas d’idée ? Touche « Je sèche » : tu n’écris rien, mais tu votes quand même.\nLes réponses sèchent sur la corde, sans le nom de leur auteur. Lisez-les à voix haute !\nAccroche tes 3 pinces à tes réponses préférées, 2 au plus sur la même. Jamais sur la tienne.\nChaque pince rapporte 1 point à l’auteur. À la dernière phrase, le grand vent se lève : tous les points sont doublés.\nAvec un seul téléphone, chacun écrit à son tour, vous lisez les réponses à voix haute, puis chacun vote en secret. Il n’y a pas de limite de temps.",
   options:[{id:"motsenlair.n",label:"Phrases",def:8,choices:[[5,"5, partie courte"],[8,"8, normale"],[12,"12, longue"]]},{id:"motsenlair.x",label:"Temps",def:1,choices:[[1,"Normal"],[2,"Doublé"]]}],
   onChange:()=>{if(room)room.sync()}
 });

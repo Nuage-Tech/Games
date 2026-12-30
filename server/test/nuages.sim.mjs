@@ -1,5 +1,5 @@
 /*
- * Fait jouer des parties entières de La Guerre des nuages à des joueurs simulés, pour régler la durée et l'équilibre.
+ * Fait jouer des parties entières de La Guerre des toits à des joueurs simulés, pour régler la durée et l'équilibre.
  * Chacun essaie des ordres au hasard, garde les meilleurs contre ce qu'il imagine des autres, et soutient parfois un voisin.
  * Usage : node test/nuages.sim.mjs [parties] [joueurs]
  */

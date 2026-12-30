@@ -109,9 +109,9 @@ button.id{margin:0 0 8px;color:inherit;font-weight:500;font-size:1rem;box-shadow
   :root{--w:900px}
   #play:not(.hide){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 60px);height:calc(100dvh - 60px);min-height:250px;gap:6px 12px}
   .house{grid-row:1/3;grid-column:1;margin:0}.guests{grid-column:2}.desk.card{grid-column:2;height:auto;min-height:0;padding:5px 11px}.keys button{min-height:44px;font-size:.98rem}
-  .guest{min-height:44px;padding:1px 4px 1px 2px}.guest .mask{width:28px;height:28px}
+  .guest{min-height:44px;padding:1px 4px 1px 2px}.guest .v{font-size:.98rem;gap:0}.guest .v small{font-size:.74em}.guest .mask{width:28px;height:28px}
   .how{grid-template-columns:1fr 1fr}.flip,.id{max-width:520px;margin-left:auto;margin-right:auto}
   .stage{gap:6px;padding:8px 16px}.stage .mask{width:30vh;height:30vh}.stage .crest{width:26vh;height:26vh}.versus .mask{width:27vh;height:27vh}.versus .art{width:44px;height:44px;margin:2px auto;padding:5px}.gests button{min-height:78px;padding:5px;gap:0}.gests .art{width:32px;height:32px}
   .lot{grid-template-columns:1fr 1fr}.sheet .actions{grid-auto-flow:row}
 }
-@media (max-width:350px){.guest{grid-template-columns:27px 1fr}.guest .mask{width:28px;height:28px}.guest .v{font-size:.95rem;gap:0}.guest .v small{font-size:.74em}.cast span{font-size:.86rem;padding:4px 5px;gap:4px;overflow-wrap:anywhere}.cast .crest{width:20px;height:20px}}
+@media (max-width:350px){.guest{grid-template-columns:27px 1fr}.guest .mask{width:28px;height:28px}.guest .v{font-size:.95rem;gap:0}.guest.me .v{font-size:.88rem;letter-spacing:-.03em}.guest .v small{font-size:.74em}.cast span{font-size:.86rem;padding:4px 5px;gap:4px;overflow-wrap:anywhere}.cast .crest{width:20px;height:20px}}

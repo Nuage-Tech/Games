@@ -10,11 +10,11 @@ import { seats, presence as here_, lapse, due, quit, fill, all, isSeat, shuffle,
 export { due };
 export const min = 4, max = 8;
 
-/* hp : éclats que le masque supporte. once : pouvoir utilisable une seule fois. mute : ne se démasque pas (pouvoir secret, ou réservé à la loge). */
+/* hp : éclats que le masque supporte. once : pouvoir utilisable une seule fois. */
 export const GUESTS = {
   dogaresse: { clan: "L", hp: 11, once: true }, capitaine: { clan: "L", hp: 12 }, verriere: { clan: "L", hp: 9 }, gondolier: { clan: "L", hp: 10 },
-  baronne: { clan: "C", hp: 11 }, apothicaire: { clan: "C", hp: 10, once: true }, faussaire: { clan: "C", hp: 10, mute: true }, funambule: { clan: "C", hp: 12 },
-  voleuse: { clan: "S", hp: 10 }, bretteur: { clan: "S", hp: 11 }, entremetteuse: { clan: "S", hp: 9, once: true }, horloger: { clan: "S", hp: 10, once: true }, revenant: { clan: "S", hp: 9, mute: true }
+  baronne: { clan: "C", hp: 11 }, apothicaire: { clan: "C", hp: 10, once: true }, faussaire: { clan: "C", hp: 10 }, funambule: { clan: "C", hp: 12 },
+  voleuse: { clan: "S", hp: 10 }, bretteur: { clan: "S", hp: 11 }, entremetteuse: { clan: "S", hp: 9, once: true }, horloger: { clan: "S", hp: 10, once: true }, revenant: { clan: "S", hp: 9 }
 };
 /* Lions, Corbeaux, solitaires, selon le nombre de joueurs */
 export const MIX = { 4: [2, 2, 0], 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 3, 1], 8: [3, 3, 2] };
@@ -32,7 +32,7 @@ export const LETTERS = {
 };
 export const SURPRISES = ["lustre", "toast", "valse", "ronde", "tombola", "valet", "secours", "traine"];
 export const LOOT = 4, EARLY = 2;                                 /* objets à réunir par la voleuse ; le revenant doit être parmi les premiers brisés */
-export const PACES = [1.5, 1, 0.7], NIGHTS = [4, 6, 8];           /* rythme ; tour de table à partir duquel minuit fêle les masques */
+export const PACES = [1.5, 1, 0.7], NIGHTS = [4, 6, 8], DAWN = 3; /* rythme ; tour de table où minuit sonne ; tours de table entre minuit et l'aube */
 const TIME = { role: 120, move: 40, act: 45, letter: 25, duel: 40, clash: 20, loge: 25 }, FIXED = { hit: 6, rest: 3.5 }, FALL = 9;
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -107,6 +107,11 @@ export function wins(g, i) {
   if (c !== "S") return g.over === c;
   return { voleuse: up && g.items[i].length >= LOOT, bretteur: up && g.kills[i] > 0, entremetteuse: g.ward[i] >= 0 && !g.broken[g.ward[i]], horloger: up && toll(g) > 0, revenant: g.broken[i] > 0 && g.broken[i] <= EARLY }[g.char[i]];
 }
+/** L'aube : le clan qui a le plus de masques entiers gagne, puis celui dont les masques sont les moins fêlés. Égalité parfaite : aucun clan. */
+function dawn(g) {
+  const s = c => masked(g).filter(i => clan(g, i) === c).reduce((t, i) => t + 100 - g.cracks[i], 0), d = s("L") - s("C");
+  g.dawn = true; g.over = d > 0 ? "L" : d < 0 ? "C" : "0"; finish(g);
+}
 function finish(g, why) {
   g.why = why || g.over; if (why) g.over = why;
   g.winners = why ? [] : range(g.n).filter(i => wins(g, i));
@@ -114,19 +119,19 @@ function finish(g, why) {
 }
 
 /* ---------- Tours ---------- */
-/** Fêlures de minuit : 1 au premier tour de table, 2 au suivant, etc. La partie a donc toujours une fin. */
+/** Fêlures de minuit, pour les seuls joueurs encore masqués : 1 au premier tour de table, 2 au suivant, puis 3. Ensuite l'aube arrête la partie, qui a donc toujours une fin. */
 export const toll = g => Math.max(0, g.round - g.opts.night + 1);
 function next(g, now) {
   g.fall = false; g.offer = g.hand = g.mail = g.clash = null; g.late = [];
   for (let k = 0; k <= g.n; k++) {
     g.turn = g.turn < 0 ? g.first : (g.turn + 1) % g.n;
-    if (g.turn === g.first) { g.round++; log(g, "round", { n: g.round, d: toll(g) }); }
+    if (g.turn === g.first) { g.round++; if (toll(g) > DAWN) return dawn(g); log(g, "round", { n: g.round, d: toll(g), soon: g.round === g.opts.night - 1, last: toll(g) === DAWN }); }
     const i = g.turn;
     if (g.gone[i]) continue;
     if (g.broken[i]) { if (g.off[i] < 0) continue; return go(g, "loge", now); }
     g.guard[i] = false;
     if (power(g, i, "verriere") && mend(g, i, 1)) log(g, "power", { a: i, b: i, d: -1 });
-    if (toll(g)) { const d = crack(g, i, toll(g)); log(g, "toll", { b: i, d }); if (judge(g) || g.broken[i]) return go(g, "rest", now); }
+    if (toll(g) && !g.open[i]) { const d = crack(g, i, toll(g)); log(g, "toll", { b: i, d }); if (judge(g) || g.broken[i]) return go(g, "rest", now); }
     if (g.off[i] < 0) { log(g, "away", { a: i }); continue; }
     const others = range(6).filter(r => r !== g.pos[i]);
     g.offer = has(g, i, "passe") || power(g, i, "gondolier") ? others : shuffle(others).slice(0, 3).sort();
@@ -136,7 +141,8 @@ function next(g, now) {
 }
 const after = (g, now) => judge(g) || g.broken[g.turn] ? go(g, "rest", now) : duelTime(g, now);
 export const targets = g => { const i = g.turn, far = has(g, i, "jumelles") || power(g, i, "funambule"); return masked(g).filter(j => j !== i && !g.guard[j] && (far || floor(g, j) === floor(g, i))); };
-const canOpen = (g, i) => !g.open[i] && !g.broken[i] && !GUESTS[g.char[i]].mute;
+/** On tombe le masque quand on veut, même pendant le tour d'un autre, une fois le bal commencé. */
+const canOpen = (g, i) => g.phase !== "role" && g.phase !== "end" && !g.over && !g.gone[i] && !g.open[i] && !g.broken[i];
 const canUse = (g, i) => g.open[i] && !g.broken[i] && !g.used[i] && !!GUESTS[g.char[i]].once && !(g.char[i] === "entremetteuse" && g.broken[g.ward[i]]);
 /** Rien à défier ni à jouer : le tour se termine tout seul. */
 function duelTime(g, now) { go(g, targets(g).length || canUse(g, g.turn) || (GUESTS[g.char[g.turn]].once && canOpen(g, g.turn)) ? "duel" : "rest", now); }
@@ -225,16 +231,35 @@ function flow(g, now) {
 }
 
 export function act(g, i, m, now = Date.now()) {
-  if (g.paused || g.gone[i] || m.p !== g.phase || m.r !== g.step) return false;
+  if (g.paused || g.gone[i]) return false;
+  if (m.t === "open") return unmask(g, i, now);
+  if (m.t === "power" && g.char[i] === "horloger") return freeze(g, i, now);
+  if (m.p !== g.phase || m.r !== g.step) return false;
   const ok = play(g, i, m, now); if (ok) flow(g, now);
   return ok;
+}
+/** Tomber le masque, à tout moment. Pendant le tour d'un autre, ni la phase ni son temps ne changent. */
+function unmask(g, i, now) {
+  if (!canOpen(g, i)) return false;
+  g.open[i] = true; log(g, "open", { a: i, char: g.char[i] });
+  if (g.turn !== i) return true;
+  if (g.phase === "move") { if (g.char[i] === "gondolier") g.offer = range(6).filter(r => r !== g.pos[i]); go(g, "move", now); }
+  else if (g.phase === "duel") duelTime(g, now);
+  return true;
+}
+/** L'horloger arrête le temps à tout moment, sauf si un duel est déjà engagé. */
+function freeze(g, i, now) {
+  if (g.char[i] !== "horloger" || !canUse(g, i) || g.over || g.phase === "clash" || g.phase === "hit") return false;
+  g.used[i] = g.guard[i] = true; log(g, "power", { a: i, b: i, d: 0 });
+  if (g.phase === "duel" && (g.turn === i || !targets(g).length)) duelTime(g, now);
+  return true;
 }
 function play(g, i, m, now) {
   const p = g.phase, mine = g.turn === i, up = isSeat(g, m.b) && !g.broken[m.b];
   if (p === "role") { if (m.t !== "ready" || g.ready[i]) return false; g.ready[i] = true; return true; }
   if (p === "letter") {
     if (m.t !== "read" || g.mail.b !== i) return false;
-    read(g, g.char[i] === "faussaire" && typeof m.v === "boolean" ? m.v : aims(g, g.mail.card, i), now); return true;
+    read(g, g.char[i] === "faussaire" && !g.open[i] && typeof m.v === "boolean" ? m.v : aims(g, g.mail.card, i), now); return true;
   }
   if (p === "clash") {
     const k = g.clash.a === i ? "x" : g.clash.b === i ? "y" : ""; if (m.t !== "gest" || !k || g.clash[k] || ![1, 2, 3].includes(m.v)) return false;
@@ -248,17 +273,11 @@ function play(g, i, m, now) {
     o.d = m.v < 0 ? -mend(g, m.b, n) : has(g, m.b, "cape") ? 0 : crack(g, m.b, n); judge(g); go(g, "rest", now); return true;
   }
   if (p === "move" || p === "duel") {
-    if (m.t === "open" && canOpen(g, i)) {
-      g.open[i] = true; log(g, "open", { a: i, char: g.char[i] });
-      if (p === "move" && g.char[i] === "gondolier") g.offer = range(6).filter(r => r !== g.pos[i]);
-      if (p === "duel") duelTime(g, now); else go(g, p, now);
-      return true;
-    }
     if (m.t === "power" && canUse(g, i)) {
-      const c = g.char[i], b = c === "dogaresse" || c === "apothicaire" ? m.b : c === "entremetteuse" ? g.ward[i] : i, o = { a: i, b, d: 0 };
+      const c = g.char[i], b = c === "dogaresse" || c === "apothicaire" ? m.b : g.ward[i], o = { a: i, b, d: 0 };
       if (!isSeat(g, b) || g.broken[b] || (c === "apothicaire" && (b === i || g.guard[b]))) return false;
       g.used[i] = true; log(g, "power", o);
-      if (c === "dogaresse") o.d = -mend(g, b, 4); else if (c === "entremetteuse") o.d = -mend(g, b, 3); else if (c === "horloger") g.guard[i] = true; else o.d = crack(g, b, 3, i);
+      if (c === "dogaresse") o.d = -mend(g, b, 4); else if (c === "entremetteuse") o.d = -mend(g, b, 3); else o.d = crack(g, b, 3, i);
       if (judge(g)) go(g, "rest", now); else if (p === "duel") duelTime(g, now); else go(g, p, now);
       return true;
     }
@@ -311,7 +330,7 @@ export function drop(g, i, now = Date.now()) {
 export function view(g, i, now = Date.now()) {
   const me = isSeat(g, i), end = g.phase === "end", mine = me && g.turn === i, t = g.paused || now;
   const v = {
-    phase: g.phase, step: g.step, round: g.round, night: g.opts.night, toll: toll(g), turn: g.turn, paused: !!g.paused, left: g.until ? Math.max(0, g.until - t) : 0, span: g.span,
+    phase: g.phase, step: g.step, round: g.round, night: g.opts.night, toll: toll(g), dawn: g.opts.night + DAWN, turn: g.turn, paused: !!g.paused, left: g.until ? Math.max(0, g.until - t) : 0, span: g.span,
     rooms: g.rooms, pos: g.pos, cracks: g.cracks, items: g.items, broken: g.broken, gone: g.gone, guard: g.guard, mix: MIX[g.n],
     seen: range(g.n).map(j => end || g.open[j] || g.broken[j] ? g.char[j] : null), log: g.log, wait: awaited(g)
   };
@@ -322,9 +341,9 @@ export function view(g, i, now = Date.now()) {
   if (g.phase === "move") v.offer = g.offer;
   if (g.phase === "act" && mine) v.hand = g.hand;
   if (g.phase === "duel") v.aim = targets(g);
-  if (g.phase === "letter") { v.mail = { a: g.mail.a, b: g.mail.b }; if (g.mail.a === i || g.mail.b === i) v.mail.card = g.mail.card; if (g.mail.b === i) Object.assign(v.mail, { yes: aims(g, g.mail.card, i), lie: g.char[i] === "faussaire" }); }
+  if (g.phase === "letter") { v.mail = { a: g.mail.a, b: g.mail.b }; if (g.mail.a === i || g.mail.b === i) v.mail.card = g.mail.card; if (g.mail.b === i) Object.assign(v.mail, { yes: aims(g, g.mail.card, i), lie: g.char[i] === "faussaire" && !g.open[i] }); }
   if (g.phase === "clash") v.clash = { a: g.clash.a, b: g.clash.b, x: g.clash.a === i ? g.clash.x : 0, y: g.clash.b === i ? g.clash.y : 0, done: [!!g.clash.x, !!g.clash.y] };
   if (g.phase === "hit") v.clash = g.clash.out;
-  if (end) Object.assign(v, { over: g.over, why: g.why, winners: g.winners, stats: g.stats, killed: g.kills, wards: g.ward });
+  if (end) Object.assign(v, { over: g.over, aube: !!g.dawn, why: g.why, winners: g.winners, stats: g.stats, killed: g.kills, wards: g.ward });
   return v;
 }

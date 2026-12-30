@@ -8,13 +8,13 @@ const GUESTS={
   gondolier:{c:"L",n:"Le Gondolier",hp:10,p:"Une fois démasqué : tu vas dans la salle que tu veux."},
   baronne:{c:"C",n:"La Baronne",hp:11,p:"Une fois démasquée : chaque duel réussi répare ton masque de 1."},
   apothicaire:{c:"C",n:"L’Apothicaire",hp:10,use:"Verser le poison",p:"Une fois démasqué : fêle de 3 le masque de ton choix, à n’importe quel étage, une seule fois."},
-  faussaire:{c:"C",n:"Le Faussaire",hp:10,p:"En secret : tu réponds ce que tu veux aux billets. Tu ne peux pas te démasquer."},
+  faussaire:{c:"C",n:"Le Faussaire",hp:10,p:"Tant que tu es masqué : tu réponds ce que tu veux aux billets. Démasqué, tu ne peux plus mentir."},
   funambule:{c:"C",n:"La Funambule",hp:12,p:"Une fois démasquée : tu défies n’importe qui, à n’importe quel étage."},
   voleuse:{c:"S",n:"La Voleuse",hp:10,goal:"Réunir quatre objets. Tu gagnes aussitôt et le bal s’arrête.",p:"Une fois démasquée : chaque duel réussi te donne aussi un objet de ta victime."},
-  bretteur:{c:"S",n:"Le Bretteur",hp:11,goal:"Briser toi-même au moins un masque, et garder le tien jusqu’à la fin.",p:"Une fois démasqué : ton masque ne se fêle plus quand on contre tes duels."},
+  bretteur:{c:"S",n:"Le Bretteur",hp:11,goal:"Briser toi-même au moins un masque, sans que le tien se brise avant la fin.",p:"Une fois démasqué : ton masque ne se fêle plus quand on contre tes duels."},
   entremetteuse:{c:"S",n:"L’Entremetteuse",hp:9,goal:"Que le masque de ton protégé tienne jusqu’à la fin, même si le tien se brise.",use:"Aider ton protégé",p:"Une fois démasquée : répare 3 fêlures sur le masque de ton protégé, une seule fois."},
-  horloger:{c:"S",n:"L’Horloger",hp:10,goal:"Garder ton masque jusqu’à la fin, à condition que minuit ait sonné.",use:"Arrêter le temps",p:"Une fois démasqué : personne ne peut te viser jusqu’à ton prochain tour, une seule fois."},
-  revenant:{c:"S",n:"Le Revenant",hp:9,goal:"Que ton masque soit l’un des deux premiers brisés. Fais-toi défier !",p:"Depuis la loge, tes roses et tes citrons comptent double. Tu ne peux pas te démasquer."}
+  horloger:{c:"S",n:"L’Horloger",hp:10,goal:"Que ton masque ne se brise pas avant la fin, et que minuit ait sonné. Tu peux te démasquer.",use:"Arrêter le temps",p:"Une fois démasqué : personne ne peut te viser jusqu’à ton prochain tour, une seule fois. Utilisable à tout moment, sauf pendant un duel."},
+  revenant:{c:"S",n:"Le Revenant",hp:9,goal:"Que ton masque soit l’un des deux premiers brisés. Fais-toi défier !",p:"Depuis la loge, tes roses et tes citrons comptent double, que tu te sois démasqué avant ou non."}
 };
 const ROOM={
   boudoir:{n:"Le Boudoir",d:"Envoyer un billet pour percer une identité"},

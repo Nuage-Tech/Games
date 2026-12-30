@@ -33,7 +33,7 @@ export function think(v, me) {
   if (p === "letter") return m({ t: "read", v: v.mail.lie ? Math.random() < .5 : undefined });
   if (p === "clash") return m({ t: "gest", v: v.clash.a === me ? [1, 1, 2, 2, 2, 3, 3, 3][rnd(8)] : [1, 2, 2, 2, 3, 3, 3, 3][rnd(8)] });
   if (p === "loge") { if (clan === "S") return m({ t: "pass" }); const [h, j] = best(up), low = up.map(x => [hate(x), x]).sort((a, b) => a[0] - b[0])[0]; return h > .2 ? m({ t: "throw", v: 1, b: j }) : low[0] < -.4 ? m({ t: "throw", v: -1, b: low[1] }) : m({ t: "pass" }); }
-  if ((p === "move" || p === "duel") && v.canOpen && ((hurt > .5 && Math.random() < .5) || Math.random() < .03)) return m({ t: "open" });
+  if ((p === "move" || p === "duel") && v.canOpen && (aside(v, me) || (hurt > .5 && Math.random() < .5) || Math.random() < .03)) return m({ t: "open" });
   if ((p === "move" || p === "duel") && v.canUse) {
     if (id === "apothicaire" && others.length) { const [h, j] = best(others); if (h > .4) return m({ t: "power", b: j }); }
     if (id === "dogaresse" && v.cracks[me] >= 4) return m({ t: "power", b: me });
@@ -58,6 +58,8 @@ export function think(v, me) {
   if (!v.aim.length) return m({ t: "pass" });
   const [h, j] = best(v.aim); return h > -.05 ? m({ t: "duel", b: j }) : m({ t: "pass" });
 }
+/** Se démasquer hors de son tour : surtout pour échapper à minuit. Le revenant, lui, veut se briser. */
+export function aside(v, me) { return v.canOpen && v.char !== "revenant" && v.round >= v.night - 1 && Math.random() < (v.round >= v.night ? .3 : .08); }
 /** Joue une partie entière. Le temps simulé compte la réflexion moyenne d'un joueur. */
 const SPEND = { role: 40, move: 12, act: 14, letter: 8, duel: 12, clash: 9, loge: 7, hit: 6, rest: 4 };
 export function match(n, night = 6, each) {
@@ -65,6 +67,7 @@ export function match(n, night = 6, each) {
   for (let k = 0; g.phase !== "end"; k++) {
     if (k > 5000) throw new Error("partie sans fin");
     each?.(g); secs += g.phase === "rest" && g.fall ? 9 : SPEND[g.phase]; if (g.phase === "move") turns++;
+    for (let i = 0; i < n; i++) if (aside(B.view(g, i, now), i) && !B.act(g, i, { t: "open" }, now)) throw new Error("masque refusé");
     const w = B.awaited(g);
     if (!w.length) { now = g.until; B.tick(g, now); continue; }
     for (const i of w) if (B.awaited(g).includes(i)) { const o = think(B.view(g, i, now), i); if (!B.act(g, i, o, now)) throw new Error("geste refusé : " + JSON.stringify([g.phase, o])); }
@@ -77,7 +80,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const over = {}, w = {}, rounds = [], mins = []; let first = 0;
     for (let k = 0; k < N; k++) {
       const { g, secs } = match(n, night, g => { if (g.fallen && !g.t1) g.t1 = g.round; });
-      over[g.over] = (over[g.over] || 0) + 1; rounds.push(g.round); mins.push(secs / 60); first += g.t1 || g.round;
+      over[g.over] = (over[g.over] || 0) + 1; if (g.dawn) over.aube = (over.aube || 0) + 1; rounds.push(g.round); mins.push(secs / 60); first += g.t1 || g.round;
       g.char.forEach((c, i) => { w[c] ??= [0, 0]; w[c][1]++; if (g.winners.includes(i)) w[c][0]++; });
     }
     const q = (a, p) => a.sort((x, y) => x - y)[Math.floor(p * a.length)].toFixed(1), pc = x => Math.round(x * 100) + " %";

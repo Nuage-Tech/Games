@@ -21,7 +21,7 @@ const note=(i,c)=>{const m=notes();if(c)m[i]=c;else delete m[i];NG.store.set("ba
 function tell(e){
   const {a,b,d}=e,fix=x=>x<0?`${fel(-x)} en moins`:x>0?fel(x):"sans effet";
   switch(e.k){
-    case "round":return d?`<b>Minuit a sonné.</b> Chaque masque se fêle de ${d} au début du tour de son invité.`:"";
+    case "round":return d?`<b>${e.last?"Dernier tour avant l’aube.":"Minuit a sonné."}</b> Ceux qui sont encore masqués se fêlent de ${d} au début de leur tour.`:e.soon?"<b>Minuit approche.</b> Au prochain tour de table, ceux qui sont encore masqués se fêleront.":"";
     case "toll":return `Minuit : ${of(b)} se fêle de ${d}.`;
     case "move":return `${Who(a)} ${v(a,"vas","va")} ${TO[g.rooms[e.r]]}.`;
     case "away":return `${N(a)} est absent : on passe son tour.`;
@@ -56,13 +56,15 @@ function onState(st){
   if(fresh&&(g.phase==="move"||g.phase==="loge"))from=Math.max(0,(g.log.filter(e=>e.k==="round"||e.k==="toll").pop()||{id:0}).id-1,...g.log.filter(e=>e.k==="move"&&e.id<=lastLog).map(e=>e.id));
   endAt=Date.now()+g.left;clearInterval(clock);tickClock();if(g.phase!=="end"&&!g.paused)clock=setInterval(tickClock,250);
   $("pause").classList.toggle("hide",!g.paused);
-  $("title").textContent=g.phase==="role"||g.phase==="end"?"Bal masqué":g.toll?"Minuit a sonné":`Tour ${g.round}, minuit au ${g.night}e`;
+  $("title").textContent=g.phase==="role"||g.phase==="end"?"Bal masqué":g.toll?(g.round===g.dawn-1?"Dernier tour":"Minuit a sonné"):`Tour ${g.round}, minuit au ${g.night}e`;
   if(g.phase==="role")brief();else if(g.phase==="end"){news(first);end(fresh)}
   else{
     if(fresh&&!first&&mineTurn()&&(g.phase==="move"||g.phase==="loge")){NG.beep(660,.15);setTimeout(()=>NG.beep(880,.2),140);NG.tap(60)}
     play();duel(fresh);news(first);letter();
     if(fresh&&g.phase==="act"&&mineTurn())choose();
   }
+  if(!fresh&&sel!==null&&(mode||g.phase!=="move")&&!can().includes(sel)){sel=null;if(g.phase!=="end"&&g.phase!=="role")play()}
+  if($("sheet").dataset.k==="reveal"&&!g.canOpen)close();
   if(sheetOf!==null&&!$("sheet").classList.contains("hide")){if(sheetOf===s.me)mine();else guest(sheetOf)}
 }
 let beeped=false;
@@ -157,12 +159,18 @@ function desk(l){
     t=last(6)||`<p>${esc(P[t0])} choisit une salle.</p>`;
   }
   const h2=nb(h);if($("head").textContent!==h2)$("head").textContent=h2;
-  const go=g.canUse||(g.canOpen&&who);$("mine").classList.toggle("go",!!(who&&go&&(g.phase==="move"||g.phase==="duel")));
+  $("reveal").classList.toggle("hide",!g.canOpen);const go=g.canUse;$("mine").classList.toggle("go",!!(who&&go&&(g.phase==="move"||g.phase==="duel")));
   if(put($("say"),t))$("say").scrollTop=k?0:1e6;put($("keys"),k);
 }
 /** Ce qui s'est passé pendant ce tour, ou la dernière chose arrivée. */
 function last(n){const all=g.log.map(e=>[e.id,tell(e)]).filter(x=>x[1]),now=all.filter(x=>x[0]>from),l=(now.length&&n>1?now:all).slice(-n);return l.map(x=>`<p>${x[1]}</p>`).join("")}
-$("mine").onclick=()=>mine();
+$("mine").onclick=()=>mine();$("reveal").onclick=()=>reveal();
+/** Tomber le masque : le pouvoir, le risque, puis la confirmation. Possible à tout moment, même en plein duel. */
+function reveal(){
+  if(!g.canOpen)return;sheetOf=null;
+  open_("reveal","Tomber le masque ?",`<p class="note" style="margin-bottom:10px">Tout le monde saura qui tu es, jusqu’à la fin. En échange, ${g.char==="faussaire"||g.char==="revenant"?"":"ton pouvoir s’active et "}minuit ne te fêle plus.${g.char==="faussaire"?" Mais tu ne pourras plus mentir aux billets.":g.char==="revenant"?" Mais tu as besoin que ton masque se brise vite.":""}</p>${idCard(g.char,"div")}`,
+    `<div class="pair wide">${btn("open","Oui, je me révèle","sure")}${btn("close","Pas encore","alt")}</div>`);
+}
 $("keys").onclick=e=>{
   const b=e.target.closest("button[data-k]");if(!b||b.disabled)return;
   ({go:()=>send({t:"go",room:sel}),aim:()=>send({t:"aim",b:sel,...(card?{card}:{})}),duel:()=>send({t:"duel",b:sel}),pass:()=>send({t:"pass"}),rose:()=>send({t:"throw",v:1,b:sel}),citron:()=>send({t:"throw",v:-1,b:sel}),
@@ -180,9 +188,9 @@ function choose(){
   else if(r==="miroirs")open_("choice","Que dérobes-tu ?",`<div class="lot">${up().filter(i=>i!==s.me).flatMap(i=>g.items[i].map(x=>`<button type="button" data-b="${i}" data-item="${x}">${art(x)}<b>${ITEM[x].n}, à ${esc(P[i])}</b><small>${ITEM[x].d}</small></button>`)).join("")||'<p class="note">Plus personne n’a d’objet.</p>'}</div>`,btn("pass","Ne rien dérober","alt"));
 }
 function mine(){
-  sheetOf=s.me;const x=GUESTS[g.char],w=mineTurn()&&(g.phase==="move"||g.phase==="duel"),n=x.hp-g.cracks[s.me];
-  const act=g.canUse&&w?btn("use",x.use):g.canOpen&&w?`<button type="button" data-k="open"><span class="q1">Tomber le masque</span><span class="q2">Vraiment ?</span></button>`:"";
-  open_("mine","Ma carte",idCard(g.char,"div")+`<p class="note">${g.broken[s.me]?"Ton masque est brisé. Tu joues depuis la loge.":`Il reste ${plural(n,"éclat")} à ton masque. ${g.seen[s.me]?"Tout le monde connaît ton identité.":"Personne ne connaît ton identité."}${g.canOpen&&!w?" Tu pourras tomber le masque à ton tour.":""}`}</p>
+  sheetOf=s.me;const x=GUESTS[g.char],w=g.char==="horloger"||mineTurn()&&(g.phase==="move"||g.phase==="duel"),n=x.hp-g.cracks[s.me];
+  const act=g.canUse&&w?btn("use",x.use):g.canOpen?btn("reveal","Tomber le masque"):"";
+  open_("mine","Ma carte",idCard(g.char,"div")+`<p class="note">${g.broken[s.me]?"Ton masque est brisé. Tu joues depuis la loge.":`Il reste ${plural(n,"éclat")} à ton masque. ${g.seen[s.me]?"Tout le monde connaît ton identité.":"Personne ne connaît ton identité."}${g.canUse&&!w?" Tu pourras utiliser ton pouvoir à ton tour.":""}`}</p>
     ${g.items[s.me].length?`<h3>Mes objets</h3><div class="lot">${g.items[s.me].map(k=>itemRow(k)).join("")}</div>`:""}
     ${g.know.length?`<h3>Ce que je sais</h3><div class="known">${g.know.slice().reverse().map(k=>`<p>${fact(k)}</p>`).join("")}</div>`:""}
     <h3>Tous les invités possibles</h3>${cast(Object.keys(GUESTS))}<h3>Tout ce qui s’est passé</h3><div class="known">${g.log.slice().reverse().map(tell).filter(Boolean).map(t=>`<p>${t}</p>`).join("")||"<p>Le bal commence à peine.</p>"}</div><button type="button" class="alt leave" data-k="quit"><span class="q1">Quitter le bal</span><span class="q2">Vraiment quitter ?</span></button>`,
@@ -206,6 +214,7 @@ $("sheet").onclick=e=>{
   if(d.card){card=d.card;sel=null;close();play();return}
   if(d.take!==undefined){send({t:"take",k:+d.take});close();return}
   if(d.item){send({t:"aim",b:+d.b,item:d.item});close();return}
+  if(d.k==="reveal"){reveal();return}
   if(d.k==="open"||d.k==="quit"){
     if(!b.classList.contains("sure")){b.classList.add("sure");setTimeout(()=>b.classList.remove("sure"),2600);return}
     close();if(d.k==="quit")room.leave();else send({t:"open"});return;
@@ -228,13 +237,13 @@ function letter(){
 const HIT={1:"fêle de 1",2:"fêle de 2",3:"fêle de 3"};
 function duel(fresh){
   const x=$("duel"),on=g.phase==="clash"||g.phase==="hit";x.classList.toggle("hide",!on);if(!on)return;
-  if(fresh&&$("sheet").dataset.k!=="letter")close();
+  if(fresh&&!["letter","reveal"].includes($("sheet").dataset.k))close();
   const c=g.clash,{a,b}=c,hit=g.phase==="hit",part=a===s.me||b===s.me,mineK=a===s.me?"x":"y",chosen=part&&c[mineK];
-  const side=(i,k,flip)=>`<div data-s="${k}">${mask(i,g.cracks[i],{flip,broken:!!g.broken[i]})}<b>${i===s.me?"Toi":esc(P[i])}</b>${hit?art(c[k])+GEST[c[k]].n:`<small>${c.done[k==="x"?0:1]?"Prêt":"…"}</small>`}</div>`;
+  const side=(i,k,flip)=>`<div data-s="${k}">${mask(i,g.cracks[i],{flip,broken:!!g.broken[i]})}<b>${i===s.me?"Toi":esc(P[i])}</b>${hit?art(c[k])+GEST[c[k]].n:`<small>${c.done[k==="x"?0:1]?"Prêt":"…"}</small>`}${!hit&&g.seen[i]?`<small>${GUESTS[g.seen[i]].n}</small>`:""}</div>`;
   let foot="";
   if(!hit)foot=part?`<div class="gests">${[1,2,3].map(n=>`<button type="button" data-n="${n}" class="${chosen===n?"on":""}" ${chosen?"disabled":""}>${art(n)}${GEST[n].n}<small>${a===s.me?HIT[n]:"à contrer"}</small></button>`).join("")}</div><p>${chosen?"Geste choisi. On attend l’autre.":a===s.me?"Choisis ton geste. S’il est deviné, il est contré.":"Devine son geste pour le contrer."}</p>`:"<p>Chacun choisit son geste en secret.</p>";
   else foot=`<h2>${c.foil?"Contré !":c.d?`${fel(c.d)} !`:"L’éventail protège"}</h2><p>${c.foil?(c.back?`${me(b)?"Tu as deviné":N(b)+" a deviné"}. ${me(a)?"Ton masque":"Le masque "+de(a)} se fêle de 1.`:`${me(b)?"Tu as deviné":N(b)+" a deviné"}, mais personne n’est touché.`):`${me(b)?"Tu croyais":N(b)+" croyait"} à autre chose : ${GEST[c.y].n.toLowerCase()}.`}${c.item?` ${Who(a)} ${v(a,"gagnes","gagne")} ${obj(c.item)}.`:""}</p>`;
-  put(x,`${hit?"":`<h2>${me(a)?`Tu défies ${esc(P[b])}`:me(b)?`${esc(P[a])} te défie`:`${esc(P[a])} défie ${esc(P[b])}`}</h2>`}<div class="versus">${side(a,"x",false)}${side(b,"y",true)}</div>${foot}${hit?"":'<small class="ct"></small>'}`);
+  put(x,`${hit?"":`<h2>${me(a)?`Tu défies ${esc(P[b])}`:me(b)?`${esc(P[a])} te défie`:`${esc(P[a])} défie ${esc(P[b])}`}</h2>`}<div class="versus">${side(a,"x",false)}${side(b,"y",true)}</div>${foot}${hit?"":`<small class="ct"></small>${g.canOpen?'<button type="button" class="alt fall" data-k="reveal">Tomber le masque</button>':""}`}`);
   tickClock();
   if(fresh&&!hit){NG.beep(392,.2);if(part)NG.tap(60)}
   if(fresh&&hit){
@@ -244,17 +253,18 @@ function duel(fresh){
   }
 }
 const shake=el=>NG.fx(el,[0,-9,8,-6,5,0].map(d=>({transform:`translateX(${d}px) rotate(${d/2}deg)`})),450);
-$("duel").onclick=e=>{const b=e.target.closest("[data-n]");if(b&&!b.disabled)send({t:"gest",v:+b.dataset.n})};
+$("duel").onclick=e=>{if(e.target.closest("[data-k=reveal]"))return reveal();const b=e.target.closest("[data-n]");if(b&&!b.disabled)send({t:"gest",v:+b.dataset.n})};
 
 /* ---------- Annonces en grand : masques qui tombent, surprises, secrets ---------- */
 function news(first){
   const l=g.log.filter(e=>e.id>lastLog);if(g.log.length)lastLog=g.log[g.log.length-1].id;
   const k=g.know.slice(lastKnow);lastKnow=g.know.length;if(first)return;
   l.forEach(e=>{
+    if(e.k==="round"&&(e.soon||e.d===1||e.last)){const c=e.soon?["Minuit approche","Au prochain tour de table, chaque invité encore masqué commencera à se fêler."]:e.last?["Dernier tour avant l’aube",`Les invités encore masqués se fêlent de ${e.d}. À la fin de ce tour, le clan qui a le plus de masques entiers gagne.`]:["Minuit a sonné","Au début de son tour, chaque invité encore masqué se fêle de 1, puis de 2, puis de 3."];queue.push([5000,`${mask(s.me,g.cracks[s.me])}<h2>${c[0]}</h2><p>${c[1]}${g.canOpen?" <b>Tombe le masque pour y échapper.</b>":""}</p>`])}
     if(e.k==="surprise")queue.push([3600,`${mask(e.a,g.cracks[e.a])}<h2>${SURPRISE[e.s].n}</h2><p>${e.item?`${Who(e.a)} ${v(e.a,"gagnes","gagne")} ${obj(e.item)}.`:SURPRISE[e.s].d}</p>`]);
     if(e.k==="open"&&e.a!==s.me||e.k==="broken"){
       const i=e.k==="open"?e.a:e.b,x=GUESTS[e.char],br=e.k==="broken";
-      queue.push([br?6500:4500,`${br?mask(i,g.cracks[i],{broken:true}):crest(x.c)}<h2>${me(i)?"Tu étais":esc(P[i])+(br?" était":" est")} ${low(e.char)}</h2>${br?crest(x.c):""}<p>${CLAN[x.c].un}. ${br?(me(i)?`${x.c==="S"?"":"Ton clan peut encore gagner. "}À ton tour, tu lanceras des roses ou des citrons depuis la loge.`:e.by>=0?`Masque brisé par ${to(e.by)}.`:""):"Son pouvoir est maintenant actif. Touche son nom pour le lire."}</p>`,br]);
+      queue.push([br?6500:4500,`${br?mask(i,g.cracks[i],{broken:true}):crest(x.c)}<h2>${me(i)?"Tu étais":esc(P[i])+(br?" était":" est")} ${low(e.char)}</h2>${br?crest(x.c):""}<p>${CLAN[x.c].un}. ${br?(me(i)?`${x.c==="S"?"":"Ton clan peut encore gagner. "}À ton tour, tu lanceras des roses ou des citrons depuis la loge.`:e.by>=0?`Masque brisé par ${to(e.by)}.`:""):x.n==="Le Faussaire"?"Il ne peut plus mentir aux billets.":x.n==="Le Revenant"?"Touche son nom pour lire son but.":"Son pouvoir est maintenant actif. Touche son nom pour le lire."}</p>`,br]);
     }
     if(e.k==="gone")queue.push([3600,`${crest(GUESTS[e.char].c)}<h2>${esc(P[e.a])} quitte le bal</h2><p>C’était ${low(e.char)}, ${CLAN[GUESTS[e.char].c].un}.</p>`]);
     if((e.k==="pot"||e.k==="power"||e.k==="throw"||e.k==="letter")&&e.d>0&&e.b===s.me){NG.beep(150,.25);NG.tap(80)}
@@ -277,15 +287,15 @@ const join=l=>l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0]||"";
 function why(i){
   const c=g.seen[i],w=g.winners.includes(i),n=g.items[i].length;
   if(g.gone[i])return "a quitté le bal";
-  return {voleuse:w?`${n} objets réunis`:`${plural(n,"objet")} sur 4`,bretteur:w?`${plural(g.killed[i],"masque brisé","masques brisés")}, le sien intact`:g.killed[i]?"son masque s’est brisé":"aucun masque brisé",entremetteuse:g.wards[i]>=0?`protégé : ${esc(P[g.wards[i]])}`:"",horloger:w?"encore masqué après minuit":g.broken[i]?"son masque s’est brisé":"minuit n’a pas sonné",revenant:w?"parmi les deux premiers brisés":"pas brisé assez tôt"}[c]||(g.broken[i]?"masque brisé":"masque tenu jusqu’à la fin");
+  return {voleuse:w?`${n} objets réunis`:`${plural(n,"objet")} sur 4`,bretteur:w?`${plural(g.killed[i],"masque brisé","masques brisés")}, le sien intact`:g.killed[i]?"son masque s’est brisé":"aucun masque brisé",entremetteuse:g.wards[i]>=0?`protégé : ${esc(P[g.wards[i]])}`:"",horloger:w?"masque entier après minuit":g.broken[i]?"son masque s’est brisé":"minuit n’a pas sonné",revenant:w?"parmi les deux premiers brisés":"pas brisé assez tôt"}[c]||(g.broken[i]?"masque brisé":"masque tenu jusqu’à la fin");
 }
 function end(fresh){
   const boss=s.me===s.host,w=g.winners;$("duel").classList.add("hide");
   $("again").textContent=boss?"Nouvelle partie":`On attend ${P[s.host]}`;$("again").disabled=!boss;
   if(!fresh)return;close();
   const solo=w.filter(i=>GUESTS[g.seen[i]].c==="S");
-  $("etitle").textContent=nb(g.why==="arret"?"Le bal s’arrête là":g.over==="L"?"Les Lions gagnent !":g.over==="C"?"Les Corbeaux gagnent !":g.over==="voleuse"?"La Voleuse s’enfuit avec le butin !":"Plus un seul clan debout");
-  $("etext").textContent=nb(g.why==="arret"?"Il ne reste plus assez de joueurs.":`${w.includes(s.me)?"Tu as gagné. ":""}${g.over==="voleuse"?"Quatre objets réunis : le bal est fini.":g.over==="0"?"Les deux clans sont tombés ensemble.":`Tous les ${g.over==="L"?"Corbeaux":"Lions"} sont démasqués au tour ${g.round}.`}${solo.length&&g.over!=="voleuse"?` ${join(solo.map(i=>P[i]))} ${solo.length>1?"gagnent":"gagne"} aussi en solitaire.`:""}`);
+  $("etitle").textContent=nb(g.why==="arret"?"Le bal s’arrête là":g.over==="L"?"Les Lions gagnent !":g.over==="C"?"Les Corbeaux gagnent !":g.over==="voleuse"?"La Voleuse s’enfuit avec le butin !":g.aube?"Aucun clan ne l’emporte":"Plus un seul clan debout");
+  $("etext").textContent=nb(g.why==="arret"?"Il ne reste plus assez de joueurs.":`${w.includes(s.me)?"Tu as gagné. ":""}${g.over==="voleuse"?"Quatre objets réunis : le bal est fini.":g.aube?`L’aube se lève. ${g.over==="0"?"Les deux clans sont à égalité parfaite.":`Les ${CLAN[g.over].n} ont le mieux gardé leurs masques.`}`:g.over==="0"?"Les deux clans sont tombés ensemble.":`Tous les ${g.over==="L"?"Corbeaux":"Lions"} ont leur masque brisé au tour ${g.round}.`}${solo.length&&g.over!=="voleuse"?` ${join(solo.map(i=>P[i]))} ${solo.length>1?"gagnent":"gagne"} aussi en solitaire.`:""}`);
   const o=P.map((_,i)=>i).sort((a,b)=>w.includes(b)-w.includes(a)||clanOf(a).localeCompare(clanOf(b)));
   $("rank").innerHTML=o.map(i=>`<div class="rw ${w.includes(i)?"top":""}">${mask(i,g.cracks[i],{broken:!!g.broken[i]})}<span class="n">${esc(P[i])}<small>${GUESTS[g.seen[i]].n}, ${why(i)}</small></span>${w.includes(i)?'<span class="v">Gagné</span>':""}${crest(clanOf(i))}</div>`).join("");
   const best=f=>{const m=Math.max(...P.map((_,i)=>f(i))),l=P.flatMap((_,i)=>f(i)===m?[i]:[]);return m>0&&l.length===1?[l[0],m]:null},f=[];
@@ -309,7 +319,7 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Les Lions veulent briser les masques de tous les Corbeaux, et l’inverse. Chaque solitaire a son propre but. Un clan gagne ensemble, même ceux dont le masque est brisé.\nÀ ton tour : va dans une des salles proposées, profite d’elle, puis défie si tu veux quelqu’un du même étage.\nDuel : l’attaquant choisit un geste (feinte 1, estocade 2, botte secrète 3), l’autre essaie de le deviner. Deviné, le geste est contré et l’attaquant se fêle de 1. Sinon, le masque attaqué se fêle d’autant.\nBillets du Boudoir : le jeu répond à la place du destinataire, qui ne peut pas mentir. Seul le Faussaire répond ce qu’il veut. Les autres voient l’effet, pas la question.\nTomber le masque : à ton tour, dans « Ma carte ». Ton pouvoir s’active, mais tout le monde sait qui tu es.\nMasque brisé : ton identité est dévoilée, et tes objets vont à celui qui l’a brisé. À chaque tour, tu lances depuis la loge une rose (répare 1) ou un citron (fêle de 1).\nMinuit : à partir du tour choisi, chaque masque se fêle de 1 au début du tour de son invité, puis de 2, puis de 3.\nToucher un invité ouvre sa fiche et ton carnet de soupçons.",
+  rules:"Les Lions veulent briser les masques de tous les Corbeaux, et l’inverse. Chaque solitaire a son propre but. Un clan gagne ensemble, même ceux dont le masque est brisé.\nÀ ton tour : va dans une des salles proposées, profite d’elle, puis défie si tu veux quelqu’un du même étage.\nDuel : l’attaquant choisit un geste (feinte 1, estocade 2, botte secrète 3), l’autre essaie de le deviner. Deviné, le geste est contré et l’attaquant se fêle de 1. Sinon, le masque attaqué se fêle d’autant.\nBillets du Boudoir : le jeu répond à la place du destinataire, qui ne peut pas mentir. Seul le Faussaire répond ce qu’il veut, tant qu’il est masqué. Les autres voient l’effet, pas la question.\nTomber le masque : quand tu veux, même pendant le tour d’un autre, avec le bouton « Me révéler ». Ton pouvoir s’active et minuit ne te fêle plus, mais tout le monde sait qui tu es.\nMasque brisé : ton identité est dévoilée, et tes objets vont à celui qui l’a brisé. À chaque tour, tu lances depuis la loge une rose (répare 1) ou un citron (fêle de 1).\nMinuit : à partir du tour choisi, chaque invité encore masqué se fêle de 1 au début de son tour, puis de 2, puis de 3. Ceux qui se sont révélés ne craignent rien.\nAube : trois tours de table après minuit, le bal s’arrête. Le clan qui a le plus de masques entiers gagne ; à égalité, celui dont les masques sont les moins fêlés.\nToucher un invité ouvre sa fiche et ton carnet de soupçons.",
   options:[{id:"bal.night",label:"Minuit sonne",def:6,choices:[[4,"Au tour 4, plus court"],[6,"Au tour 6"],[8,"Au tour 8, plus long"]]},{id:"bal.pace",label:"Temps pour réfléchir",def:1,choices:[[1.5,"Tranquille"],[1,"Normal"],[.7,"Vif"]]}],
   onChange:()=>{if(room)room.sync()}
 });

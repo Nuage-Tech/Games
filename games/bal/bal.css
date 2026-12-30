@@ -54,6 +54,8 @@ button.id{margin:0 0 8px;color:inherit;font-weight:500;font-size:1rem;box-shadow
 .desk.card{display:flex;flex-direction:column;gap:5px;height:clamp(156px,24vh,196px);margin:0;padding:8px 13px 7px;border-radius:20px;text-align:left}
 .top{display:flex;align-items:center;gap:8px;min-height:38px}.top b{flex:1;min-width:0;font:900 1.18rem/1.1 var(--display)}
 .top button{min-height:38px;margin:0;padding:4px 13px;border-radius:12px;background:#34101f;color:#fff8ec;box-shadow:none;font-size:.95rem}.top button.go{background:#ffce6b;color:#34101f}
+#reveal{background:#c4142a;color:#fff}
+.sheet[data-k=reveal]{z-index:60}.stage .fall{width:auto;min-height:44px;margin:0;padding:6px 18px;font-size:.98rem}
 .top button:active:not(:disabled){box-shadow:none;transform:scale(.97)}
 .say{flex:1;min-height:0;overflow:auto;line-height:1.3;overscroll-behavior:contain}
 .say p+p{margin-top:3px}.say .old{opacity:.72}
@@ -115,3 +117,5 @@ button.id{margin:0 0 8px;color:inherit;font-weight:500;font-size:1rem;box-shadow
   .lot{grid-template-columns:1fr 1fr}.sheet .actions{grid-auto-flow:row}
 }
 @media (max-width:350px){.guest{grid-template-columns:27px 1fr}.guest .mask{width:28px;height:28px}.guest .v{font-size:.95rem;gap:0}.guest.me .v{font-size:.88rem;letter-spacing:-.03em}.guest .v small{font-size:.74em}.cast span{font-size:.86rem;padding:4px 5px;gap:4px;overflow-wrap:anywhere}.cast .crest{width:20px;height:20px}}
+@media (max-width:350px){.top{gap:6px}.top b{font-size:1.02rem;line-height:1.05}.top button{padding:4px 8px;font-size:.88rem}}
+@media (orientation:landscape) and (max-height:520px){.stage .fall{position:absolute;top:10px;right:14px}.versus small{display:inline;margin:0 4px}}

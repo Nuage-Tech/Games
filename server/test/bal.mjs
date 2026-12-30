@@ -5,14 +5,14 @@
  */
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { think } from "./bal.sim.mjs";
+import { think, aside } from "./bal.sim.mjs";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const SITE = process.env.SITE || "http://localhost:8080", API = process.env.API || "http://localhost:8787", shots = process.argv[2], COUNT = +(process.argv[3] || 6);
 const browser = await chromium.launch(), errors = [], frames = new Map(), bad = new Set(), seenShots = new Set();
 const step = t => console.log("✓ " + t), sleep = ms => new Promise(r => setTimeout(r, ms)), st = p => frames.get(p.who).at(-1), g = p => st(p)?.g;
 async function phone(name, device) {
   const ctx = await browser.newContext({ ...devices[device], defaultBrowserType: undefined, locale: "fr-FR" });
-  await ctx.addInitScript(u => { localStorage.setItem("ng.salon.serveur", JSON.stringify(u)); localStorage.setItem("ng.sound", "false"); localStorage.setItem("ng.opt.bal.night", 4); }, API);
+  await ctx.addInitScript(([u, d]) => { localStorage.setItem("ng.salon.serveur", JSON.stringify(u)); localStorage.setItem("ng.sound", "false"); localStorage.setItem("ng.opt.bal.night", 4); localStorage.setItem("ng.opt.bal.dawn", d); }, [API, process.env.AUBE || 3]);
   const p = await ctx.newPage(); p.who = name; frames.set(name, []); p.setDefaultTimeout(12000);
   p.on("pageerror", e => errors.push(name + " : " + e.message));
   p.on("console", m => m.type() === "error" && !/ERR_INTERNET|WebSocket/.test(m.text()) && errors.push(name + " : " + m.text()));
@@ -53,13 +53,14 @@ await Promise.all(all.map(p => p.click("#ready")));
 
 const hush = async p => { for (let k = 0; k < 6 && await p.isVisible("#show"); k++) { await p.click("#show", { force: true }); await sleep(60); } };
 const guest = (p, i) => p.click(`#guests [data-i="${i}"]`), key = (p, k) => p.click(`#keys [data-k=${k}]`);
+const unmask = async p => { await p.waitForSelector("#sheet[data-k=reveal]:not(.hide)"); await shot(p, "41-confirmer"); await p.click("#skeys [data-k=open]"); };
 /** Joue à l'écran le geste choisi par le joueur simulé. */
 async function gesture(p, o) {
   const v = g(p), room = v.rooms[v.pos[v.turn]];
   if (o.t === "read") { await p.waitForSelector("#sheet:not(.hide) .letter"); await shot(p, "20-billet"); return p.click(v.mail.lie ? (o.v ? "#skeys [data-k=yes]" : "#skeys [data-k=no]") : "#skeys [data-k=read]"); }
   if (o.t === "gest") { await shot(p, "30-duel"); return p.click(`#duel [data-n="${o.v}"]`); }
   await hush(p);
-  if (o.t === "open") { await p.click("#mine"); await shot(p, "40-ma-carte"); await p.click("#skeys [data-k=open]"); await shot(p, "41-confirmer"); return p.click("#skeys [data-k=open].sure"); }
+  if (o.t === "open") { await p.click("#mine"); await shot(p, "40-ma-carte"); await p.click("#skeys [data-k=reveal]"); return unmask(p); }
   if (o.t === "power") { await p.click("#mine"); await p.click("#skeys [data-k=use]"); if (o.b === undefined) return; await shot(p, "42-pouvoir"); await guest(p, o.b); return key(p, "power"); }
   if (o.t === "go") { await shot(p, "10-salles"); await p.click(`#house [data-r="${o.room}"]`); await shot(p, "11-salle-choisie"); return key(p, "go"); }
   if (o.t === "take") { await shot(p, "12-objets"); return p.click(`#sbody [data-take="${o.k}"]`); }
@@ -72,7 +73,7 @@ async function gesture(p, o) {
   if (o.t === "throw") { await guest(p, o.b); await shot(p, "18-loge"); return key(p, o.v > 0 ? "rose" : "citron"); }
   if (o.t === "pass") { const x = p.locator("#sheet:not(.hide) #skeys [data-k=pass]"); return await x.count() ? x.click() : key(p, "pass"); }
 }
-let n = 0, cut = false, notes = false; const t0 = Date.now(), phases = new Set();
+const off = { duel: 0, tour: 0 }; let n = 0, cut = false, notes = false; const t0 = Date.now(), phases = new Set();
 while (Date.now() - t0 < 420_000) {
   const v = g(a); phases.add(v.phase); if (v.phase === "end") break;
   /* un spectateur regarde pendant que les autres jouent */
@@ -81,6 +82,14 @@ while (Date.now() - t0 < 420_000) {
   if (v.phase === "rest") { for (const p of all) if (await p.isVisible("#show")) await shot(p, "50-annonce-" + (await p.textContent("#show h2")).split(" ").slice(-1)[0].replace(/\W/g, "")); for (const p of [a, c]) if (!(await p.isVisible("#show"))) await shot(p, "19-fin-de-tour"); }
   if (v.round === 2 && !notes && v.phase === "move") { notes = true; const p = all.find(x => st(x).me !== v.turn && x !== c), i = v.seen.findIndex((x, k) => !x && k !== st(p).me); await hush(p); await guest(p, i); await p.click("#sbody [data-mark=C]"); await shot(p, "60-fiche"); await p.click("#skeys [data-k=close]"); await p.waitForSelector(`#guests [data-i="${i}"] .crest`); step("carnet de soupçons"); }
   if (v.round === 2 && !cut && notes) { cut = true; const p = all.find(x => st(x).me !== v.turn && x !== a), me = g(p).char; await p.reload(); await p.waitForSelector("#play:not(.hide)"); assert.equal(g(p).char, me); step("page rechargée, puis retour avec son identité"); }
+  /* tomber le masque pendant le tour d'un autre, ou en plein duel */
+  for (const p of all) {
+    const x = g(p), i = st(p).me; if (x.phase !== v.phase || !["move", "act", "duel", "loge", "clash"].includes(x.phase) || x.wait.includes(i)) continue;
+    if (!(x.phase === "clash" ? x.canOpen && x.round > 1 && !off.duel : aside(x, i))) continue;
+    await hush(p); if (await p.isVisible("#sheet")) continue;
+    try { await p.click(x.phase === "clash" ? "#duel [data-k=reveal]" : "#reveal", { timeout: 1500 }); await unmask(p); } catch (e) { if (g(p).step === x.step && g(p).phase !== "end") throw e; continue; }
+    for (let k = 0; k < 40 && g(p).canOpen; k++) await sleep(50); assert.ok(!g(p).canOpen); off[x.phase === "clash" ? "duel" : "tour"]++;
+  }
   let acted = false;
   for (const i of v.wait) {
     const p = all.find(x => st(x).me === i), x = g(p); if (x.step !== v.step) continue;
@@ -97,6 +106,7 @@ for (const [who, list] of frames) for (const x of list) {
   if (x.g.phase === "clash") { if (x.g.clash.a !== x.me) assert.equal(x.g.clash.x, 0); if (x.g.clash.b !== x.me) assert.equal(x.g.clash.y, 0); }
   if (x.g.mail && ![x.g.mail.a, x.g.mail.b].includes(x.me)) assert.equal(x.g.mail.card, undefined, who);
 }
+step(`masques tombés hors de son tour : ${off.tour}, en plein duel : ${off.duel}`);
 step("aucun geste ni billet des autres reçu trop tôt");
 assert.deepEqual(await Promise.all(all.map(p => p.evaluate(() => (JSON.parse(localStorage.getItem("ng.log")) || []).length))), all.map((_, i) => i ? 0 : 1)); step("statistiques enregistrées une seule fois");
 await a.goto(`${SITE}/statistiques.html`); await a.waitForSelector("text=Bal masqué"); await a.goBack(); await a.waitForSelector("#end:not(.hide)");

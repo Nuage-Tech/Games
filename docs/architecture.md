@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des nuages, Le Quiz éclair, Bal masqué. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -403,3 +403,16 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **Mélange** : les boutons changent de place par la propriété CSS `order`, sans être recréés, pour ne pas perdre un appui en cours.
 - **Questions** : `data/quizeclair.json` (`choice@1`), 13 thèmes de 20 questions, avec une source par question. La pioche se vide thème par thème et continue d'une partie à l'autre dans un même salon.
 - **Essai complet** : `npm run test:quizeclair` (quatre téléphones simulés et six joueurs automatiques, environ une minute).
+
+
+## Bal masqué (30 décembre 2026)
+
+`bal.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : palais vénitien au crépuscule, lagune émeraude et masques de porcelaine, police Elsie Swash Caps. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/bal.js`. Phase `role`, puis à chaque tour `move`, `act`, `letter`, `duel`, `clash`, `hit`, `rest` (seulement celles qui servent), ou `loge` pour un joueur au masque brisé, enfin `end`. Chaque phase a une limite de temps ; les absents sont gérés par `commun.js`.
+- **Contenus** : personnages, objets, billets et surprises ont leurs règles dans `bal.js`, leurs textes dans `games/bal/invites.js` et leurs dessins dans `games/bal/dessins.js`, sous le même identifiant. `npm test` vérifie que règles et textes correspondent.
+- **Fin assurée** : à partir du tour de table choisi, minuit fêle chaque masque de 1, puis 2, puis 3 au début du tour de son porteur (`toll`).
+- **Secrets** : `view` ne donne jamais l'identité d'un autre avant qu'il se démasque ou que son masque se brise, ni le nombre d'éclats de son masque, ni la question d'un billet, ni le geste d'un duel en cours. Le jeu répond aux billets à la place du destinataire ; seul le Faussaire choisit sa réponse.
+- **Récit** : `g.log` est public et lu par tous. Ce qu'un seul joueur sait va dans `g.know[i]`. Le carnet de soupçons reste sur le téléphone (`ng.bal.carnet`).
+- **Équilibrage** : `node test/bal.sim.mjs [parties] [joueurs] [tour de minuit]` donne la durée, les victoires par clan et par personnage. À relancer si on change un nombre.
+- **Essai complet** : `npm run test:bal` (six téléphones simulés, environ quatre minutes) ; `node test/bal.mjs "" 8` pour huit.

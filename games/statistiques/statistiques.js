@@ -44,6 +44,7 @@ const GAMES={
   enquete:{name:"L'Enquête",icon:"🔎",cols:[wins,["Points",m=>m.pts||0,N0],["Voleurs trouvés",per("juste","accuse"),P100],["Secrets bien gardés",per("garde","accuse"),P100],["Vols réussis",per("vvol","voleur"),P100]]},
   marche:{name:"Le Grand Marché",icon:"💶",cols:[wins,["Fortune moyenne",per("pts","parties"),N0],["Plus grosse fortune",m=>m["^max"]||0,N0],["Objectifs réussis",per("obj","objs"),P100]]},
   casse:{name:"Le Casse",icon:"🔦",cols:[["Meilleur butin",m=>m["^butin"]||0,v=>v?nb(v)+" 000 €":"–"],["Coffres ouverts",m=>m.coffres||0,N0],["Nuits réussies",m=>m.sorties||0,(v,m)=>m.nuits?`${nb(v)} sur ${nb(m.nuits)}`:"–"]]},
+  bal:{name:"Bal masqué",icon:"🎭",cols:[wins,["Duels réussis",per("touches","duels"),P100],["Gestes contrés",m=>m.contres||0,N0],["Masques brisés",m=>m.brises||0,N0],["Victoires en solitaire",per("vseul","seul"),P100]]},
   nuages:{name:"La Guerre des nuages",icon:"⚡",cols:[wins,["Éclairs par partie",per("eclairs","d"),N1],["Nuages pris",m=>m.pris||0,N0],["Soutiens aux autres",m=>m.aide||0,N0]]},
   quizeclair:{name:"Le Quiz éclair",icon:"💥",cols:[wins,["Bonnes réponses",rate,P100],["Points",m=>m.pts||0,N0],["Doubles réussis",per("dok","dbl"),P100],["Sabotages",m=>m.sab||0,N0]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},

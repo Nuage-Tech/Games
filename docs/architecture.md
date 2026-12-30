@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Mots en l'air. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Mots en l'air, Allume-ciel. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -474,6 +474,20 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Secrets** : `view` n'envoie les auteurs, les mots des autres et leurs pinces qu'à la phase `show`. La forme du linge dépend du texte et de sa place, jamais de l'auteur.
 - **Textes** : `data/motsenlair.json` (`prompts@1`), 60 phrases, 45 répliques, 45 annonces et 112 mots, écrits pour ce jeu. La page ne lit pas ce fichier. Les deux pioches continuent d'une partie à l'autre dans un même salon.
 - **Essai complet** : `npm run test:motsenlair` (quatre téléphones simulés et quatre joueurs automatiques, environ une minute).
+
+
+## Allume-ciel (30 décembre 2026)
+
+`allumeciel.html`, 2 à 5 joueurs, coopératif, uniquement à plusieurs téléphones. Univers : atlas du ciel en cyanotype, bleu de Prusse et encre blanche, police Fondamento ; l'horizon rosit quand l'aube approche (`--dawn`). Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/allumeciel.js`. Soixante nombres uniques. Phases `turn`, puis `rise` quand une étoile monte (6 secondes pour l'arrêter avec une comète), enfin `end`. Tout se paie en tours (`left`) ; une étoile éteinte en coûte trois.
+- **Constellations** : `allumeciel-ciel.js`, quinze formes tirées des positions réelles des étoiles. Un trait `[a, b]` impose un nombre plus grand en b ; le sens est inversé une fois sur deux (`flip`). `span` donne les nombres acceptés à une place.
+- **Pioche** : une étoile éteinte, remplacée ou laissée y retourne, donc une place n'est jamais condamnée. Remplacer une étoile allumée débloque une place trop serrée.
+- **Indices** : `compare` (tout un jeu, avant ou après une étoile allumée) et `point` (une étoile a sa place dans une constellation). `can` garde les nombres encore possibles d'après les indices, et rien d'autre.
+- **Secrets** : `view` met à zéro les nombres du joueur lui-même, et celui de son étoile qui monte.
+- **Absents** : leur tour passe au suivant après 20 secondes (`commun.js`), sans avancer l'aube. Un départ rend ses étoiles à la pioche.
+- **Équilibrage** : `node test/allumeciel.sim.mjs [parties] [prudence] [joueurs]`. Les équipes simulées, qui comptent sans se tromper, terminent le ciel dans environ 80 à 100 % des nuits longues, 75 à 95 % des normales et 30 à 85 % des courtes.
+- **Essai complet** : `npm run test:allumeciel` (quatre téléphones simulés, environ quatre minutes) ; `node test/allumeciel.mjs "" 2` pour un autre nombre de joueurs.
 
 
 ## « Une idée, un bug ? » (30 décembre 2026)

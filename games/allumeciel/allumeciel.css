@@ -1,0 +1,89 @@
+/* Allume-ciel : un atlas du ciel en cyanotype, bleu de Prusse et encre blanche. L'horizon rosit à mesure que l'aube approche (--dawn, de 0 à 1). */
+:root{--bg:#123a6b;--ink:#fdf6e3;--display:Fondamento,Rubik,serif;--paper:#fdf6e3;--paper-ink:#0d2a50;--paper-lip:#8fa9c9;
+  --btn:#ffc857;--btn-ink:#0d2a50;--btn-lip:#b57f1a;--alt:#dbe6f2;--alt-ink:#0d2a50;--alt-lip:#93a9c4;--chip:#e3ebf3;--hot:#ffc857;--hot-ink:#0d2a50;--dawn:0;--line:#a9c6ea}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 71% 9%,#fff,transparent),radial-gradient(2px 2px at 88% 37%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 52%,#fff,transparent),radial-gradient(2px 2px at 54% 81%,#fff,transparent),radial-gradient(1.5px 1.5px at 7% 73%,#fff,transparent),linear-gradient(#0d2c56,#174b85)}
+body::after{background:linear-gradient(transparent 20%,#d9607a 78%,#ffb26b);opacity:var(--dawn);transition:opacity 1.2s}
+.back,.ng-fab{background:rgba(253,246,227,.16)}
+header>div{font-size:clamp(1.2rem,6vw,1.8rem);white-space:nowrap}
+header small{font:800 1.05rem/1 Rubik,sans-serif;display:flex;align-items:center;gap:5px}header small svg{width:22px;height:22px;fill:#ffc857}
+
+/* Entrée : la règle en trois images */
+.how{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px;text-align:left}
+.how li{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;line-height:1.35}
+.how svg{display:block;width:76px;height:54px;border-radius:12px;background:#123a6b}
+#setup h2{order:-2}#setup .how{order:-1}
+
+#play:not(.hide){display:grid;grid-template-rows:auto minmax(214px,1fr) auto auto auto;gap:6px;height:calc(100vh - 78px);height:calc(100dvh - 78px);min-height:var(--need,560px);flex:none}
+
+/* La nuit : la lune avance vers l'horizon */
+.dusk{display:flex;align-items:center;gap:20px;font-weight:700;min-height:30px}
+.dusk .bar{position:relative;flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#0a2141 30%,#d9607a 80%,#ffb26b);border:1.5px solid var(--ink)}
+.dusk .bar i{position:absolute;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--ink);box-shadow:inset -6px -2px 0 #c9bd9d;transition:left .6s}
+.dusk b{white-space:nowrap}.dusk .low{color:#ffe08a}
+.comets{display:flex;gap:3px;margin-left:-6px}.comets svg{width:24px;height:24px}.comets .no{opacity:.3}
+
+/* Les constellations */
+.sky{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0;margin:0 -8px}
+.tile{position:relative;min-width:0;min-height:0;margin:0;border-radius:12px;background:#0f3463;border:1.5px solid rgba(169,198,234,.55);overflow:hidden}
+.tile:nth-child(3):last-child{grid-column:1/-1}
+.tile svg.map{position:relative;z-index:1;display:block;width:100%;height:100%;touch-action:manipulation}
+.tile .nm{position:absolute;left:5px;bottom:3px;max-width:70%;display:flex;align-items:center;gap:4px;font:400 .86rem/1 var(--display);color:var(--ink);pointer-events:none;text-align:left;text-shadow:0 0 4px #0f3463,0 0 4px #0f3463}
+.tile.r .nm{left:auto;right:5px}.tile.t .nm{bottom:auto;top:4px}
+.ltr{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--line);color:#0d2a50;font:800 .74rem/1 Rubik,sans-serif;text-shadow:none}
+.tile.done{background:#2a568c;border-color:#ffc857}.tile.done .ltr{background:#ffc857}
+.tile.aim{border-color:#ffc857;border-width:2.5px}
+.tile.no{opacity:.45}
+.star{cursor:pointer}.star circle.e{fill:#0f3463;stroke:var(--line);stroke-width:1.8;stroke-dasharray:4 3.2}
+.star .l{fill:var(--ink)}.star text{font:800 15.5px Rubik,sans-serif;fill:#0d2a50;text-anchor:middle}
+.star.first .l{fill:#cfe0f5}
+.star.may circle.e{stroke:#ffc857;stroke-width:2.6}.star.sure circle.e{fill:#ffc857;stroke:#ffc857;fill-opacity:.55;stroke-dasharray:none}.star.nope{opacity:.38}
+.star.sel .halo{opacity:1}.star .halo{fill:none;stroke:#ffc857;stroke-width:4;opacity:0}
+.star.ref .l{fill:#ffe08a}
+.star.new .l{animation:born 1s ease-out}@keyframes born{from{transform:scale(.2);opacity:0}60%{transform:scale(1.35)}}
+.star .l,.star .halo{transform-box:fill-box;transform-origin:center}
+.star.up .l{fill:#ffc857;animation:tw .5s ease-in-out infinite alternate}@keyframes tw{to{opacity:.45;transform:scale(1.2)}}
+.link{stroke:var(--line);stroke-width:1.8}.tip{fill:var(--line)}
+.done .link{stroke:#ffc857;stroke-width:2.6}.done .tip{fill:#ffc857}
+
+/* Les étoiles des autres : en grand le nombre, dessous ce que leur propriétaire en sait */
+.hands{display:grid;gap:4px}
+.mate{display:grid;grid-template-columns:62px minmax(0,1fr);gap:5px;align-items:center;padding:3px 4px;border-radius:13px;background:rgba(9,32,64,.62);border:2px solid transparent}
+.mate.turn{border-color:var(--hot)}.mate.out{opacity:.5}
+.mate .who{display:grid;justify-items:center;font-size:.8rem;font-weight:700;line-height:1.1;min-width:0}.mate .who .ng-av{width:24px;height:24px}.mate .who span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo{grid-template-columns:1fr 1fr}.duo .mate{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px 3px 3px}.duo .who{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:5px}.duo .mate .who .ng-av{width:18px;height:18px}.duo .mate:last-child:nth-child(odd){grid-column:1/-1}.duo .cards{gap:2px}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.st{position:relative;min-width:0;min-height:42px;margin:0;padding:2px 1px;border-radius:10px;border:2px solid transparent;background:var(--paper);color:var(--paper-ink);box-shadow:none;display:grid;align-content:center;justify-items:center;line-height:1.05}
+.st:active:not(:disabled){transform:scale(.95);box-shadow:none}.st:disabled{opacity:1}
+.st b{font-size:1.12rem}.st small{font-size:.76rem;font-weight:600;white-space:nowrap;letter-spacing:-.02em}
+.st .tags{position:absolute;top:-6px;right:-3px;display:flex;gap:1px}.st .ltr{background:#0d2a50;color:#fff;border:1.5px solid var(--paper);width:19px;height:19px}
+.duo .st small{font-size:.7rem;letter-spacing:-.05em}.duo .st .tags{top:-12px;right:-4px}.duo .st .ltr{width:17px;height:17px;font-size:.66rem}
+.st.sel{background:var(--hot);border-color:#fff}.st.hit{animation:hit .5s ease-in-out 4 alternate}@keyframes hit{to{background:#ffc857;color:#0d2a50}}
+/* Les miennes : de dos */
+.mine .st{min-height:58px;background:#1d5596 radial-gradient(circle at 50% 50%,#2a6bb5,#174b85);color:var(--ink);border-color:var(--line)}
+.mine .st b{font-size:1.2rem;letter-spacing:-.02em;white-space:nowrap}.mine .st.two b{font-size:.92rem;white-space:normal;line-height:1.15}.mine .st.sel{background:var(--hot);color:#0d2a50;border-color:#fff}
+.mine .st small{font-size:.8rem}
+.mine{display:grid;gap:3px}
+
+/* Le pupitre */
+.desk.card{position:sticky;bottom:6px;z-index:4;display:flex;flex-direction:column;gap:5px;min-height:122px;margin:0;padding:9px 12px 8px;border-radius:18px;text-align:left}
+.desk .last{font-size:.92rem;line-height:1.25;opacity:.88}.desk .last.hot{opacity:1;font-weight:700}
+.desk .say{font-weight:700;line-height:1.25}.desk .say b{font:400 1.25rem/1.1 var(--display)}
+.desk .go{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px;margin-top:auto}
+.desk button{min-height:46px;margin:0 0 4px;padding:6px 10px;font-size:1.02rem;border-radius:14px;box-shadow:0 4px 0 var(--btn-lip)}.desk button.alt{box-shadow:0 4px 0 var(--alt-lip)}
+.desk .stop{background:#c4303f;color:#fff;box-shadow:0 4px 0 #7d1420}
+.fuse{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}.fuse i{display:block;height:100%;background:#c4303f;transform-origin:left;animation:fuse linear forwards}@keyframes fuse{to{transform:scaleX(0)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+#end .sky{grid-auto-rows:auto;margin:12px 0}#end .tile{aspect-ratio:170/138}#end .tile:nth-child(3):last-child{grid-column:auto}
+.rw .ng-av{width:38px;height:38px}
+.flash{position:fixed;inset:0;z-index:70;display:grid;place-content:center;gap:8px;padding:24px;text-align:center;background:rgba(9,32,64,.94);color:var(--ink)}
+
+@media (orientation:landscape) and (max-height:520px){
+  #play:not(.hide){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;height:auto;min-height:calc(100dvh - 62px)}
+  .dusk{grid-column:1/-1;min-height:24px}.sky{grid-row:2/5;grid-column:1;margin:0;min-height:270px;align-self:start;height:calc(100dvh - 96px);position:sticky;top:4px}
+  .hands,.mine,.desk{grid-column:2}.mine{grid-row:2}.hands{grid-row:3}.desk{grid-row:4}.duo .mate:last-child:nth-child(odd){grid-column:auto}.desk.card{min-height:106px;align-self:end;padding:6px 12px}.desk .say b{font-size:1.05rem}.desk .last{font-size:.86rem}.mine .st{min-height:46px}.st{min-height:38px}.desk button{min-height:42px}
+}
+@media (max-width:340px){header small svg{display:none}.st small{font-size:.7rem}.mate{grid-template-columns:50px minmax(0,1fr)}.mine .st b{font-size:.9rem}.mine .st.two b{font-size:.8rem}.duo{grid-template-columns:1fr}.duo .mate{grid-template-columns:50px minmax(0,1fr)}.duo .who{grid-template-columns:1fr}}
+/* Petit écran : ses propres étoiles restent visibles au-dessus du pupitre, celles des autres se lisent en faisant défiler */
+@media (orientation:portrait) and (max-height:620px){.mine{order:1}.hands{order:2}.desk.card{order:3;min-height:118px}.mine .st{min-height:46px}#play:not(.hide){grid-template-rows:auto 196px auto auto auto;height:auto;min-height:0}}

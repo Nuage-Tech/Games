@@ -3,25 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3d8fe0">
-<title>Jusqu'à l'orage</title>
+<meta name="theme-color" content="#2a1838">
+<title>Ne réveille pas le dragon</title>
 <link rel="stylesheet" href="shared/css/fonts.css">
 <link rel="stylesheet" href="shared/css/base.css">
 <link rel="stylesheet" href="games/orage/orage.css">
 </head>
 <body>
-<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Jusqu’à l’orage</div><small id="info"></small></header>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Ne réveille pas le dragon</div><small id="info"></small></header>
 <main>
   <section id="setup" class="card">
-    <h2>Qui défie la météo ? <small>2 à 8 joueurs</small></h2>
+    <h2>Qui ose voler le dragon ? <small>2 à 8 joueurs</small></h2>
     <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
     <div class="chips" id="chips"></div>
     <p class="note hint">Touche un prénom pour le retirer.</p>
-    <div class="actions"><button id="start" class="big-btn" disabled>Lever les yeux au ciel</button></div>
+    <div class="actions"><button id="start" class="big-btn" disabled>Entrer dans la grotte</button></div>
   </section>
   <section id="play" class="hide">
-    <div class="sky-row" id="team"></div>
-    <div class="now"><div id="who"></div><p class="tot" id="tot"></p></div>
+    <div class="team" id="team"></div>
+    <div class="now"><div id="who"></div><p class="tot" id="tot"></p>
+      <div class="dragon" id="dragon" aria-hidden="true"><svg viewBox="0 0 360 132"><g stroke="#10240f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <g class="breath"><path d="M212 58l14-24 14 18 16-22 12 20 20-14 6 20 20-6 2 22z" fill="#ff9a3d"/><path d="M196 122q-4-74 66-74 72 0 74 74z" fill="#3d9a46"/><path d="M334 118q22-6 18-34l-16 10M52 118q-34 2-34-22 0-16 16-14-6 12 6 14 14 2 30 2z" fill="#3d9a46"/><path d="M236 76q12-8 24 0M270 88q12-8 24 0M246 102q12-8 24 0" fill="none" stroke="#2a7334"/></g>
+        <path d="M0 132q24-30 62-26 30-14 62-2 60-12 104 2 36-12 70 2 34-4 62 24z" fill="#ffbe2e" stroke="#8a4d00"/>
+        <path d="M118 44Q84 40 82 8q26 6 46 26zM202 44q34-4 36-36-26 6-46 26z" fill="#fff0cf"/><path d="M104 66q-26-2-34 14 20 10 38 4zM216 66q26-2 34 14-20 10-38 4z" fill="#ff9a3d"/>
+        <path d="M112 58q4-34 48-34t48 34q26 16 20 40-6 24-68 24T92 98q-6-24 20-40z" fill="#4fb354"/><path d="M150 26l10-16 10 16-10 12z" fill="#ff9a3d"/>
+        <path d="M108 100q52 16 104 0" fill="none"/><path d="M130 105l5 9 5-7M180 107l5 7 5-9" fill="#fff"/><path d="M144 86q4-5 9-1M176 86q-4-5-9-1" fill="none" stroke-width="5"/>
+      </g>
+      <g class="eyes"><g><ellipse cx="134" cy="60" rx="17" ry="14" fill="#ffe84a"/><ellipse cx="136" cy="61" rx="4.500" ry="12" fill="#10240f"/></g><g><ellipse cx="186" cy="60" rx="17" ry="14" fill="#ffe84a"/><ellipse cx="184" cy="61" rx="4.500" ry="12" fill="#10240f"/></g></g>
+      <clipPath id="ce"><ellipse cx="134" cy="60" rx="17" ry="14"/><ellipse cx="186" cy="60" rx="17" ry="14"/></clipPath>
+      <g clip-path="url(#ce)"><path class="lid" d="M112 20h96v40q-22 20-44 0h-8q-22 20-44 0z" fill="#3d9a46" stroke="#10240f" stroke-width="4"/></g>
+      <g fill="none" stroke="#10240f" stroke-width="4"><ellipse cx="134" cy="60" rx="17" ry="14"/><ellipse cx="186" cy="60" rx="17" ry="14"/></g>
+      <g fill="#fff3c4" stroke="#8a4d00" stroke-width="2.500"><ellipse cx="40" cy="118" rx="11" ry="6"/><ellipse cx="74" cy="124" rx="11" ry="6"/><ellipse cx="262" cy="120" rx="11" ry="6"/><ellipse cx="306" cy="122" rx="11" ry="6"/></g><path d="M326 104l9 9-9 11-9-11z" fill="#ff5470" stroke="#6b0f22" stroke-width="2.500"/><path d="M96 112l8 8-8 9-8-9z" fill="#5fd0ff" stroke="#0f4a6b" stroke-width="2.500"/>
+      <g class="zz" fill="#fff3c4" font-family="New Rocker" font-size="26"><text x="28" y="60">z</text><text x="46" y="38" font-size="32">Z</text></g></svg></div>
+    </div>
     <div class="fill"><div class="cards" id="cards"></div></div>
     <p class="say" id="say" role="status"></p>
     <div class="picks hide" id="picks"></div>

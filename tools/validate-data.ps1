@@ -44,7 +44,7 @@ $schemas = @{
   'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme
-$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target'); 'intrus' = @('id','text','near') }
+$gameReq   = @{ 'lelien' = @('id','title','answer','clues'); 'motinterdit' = @('id','text','forbidden'); '10secondes' = @('id','text','target'); 'intrus' = @('id','text','near'); 'echo' = @('id','text','level') }
 $gameShape = @{ 'lelien' = @{ field='clues'; count=4 }; 'motinterdit' = @{ field='forbidden'; count=5 }; 'quizeclair' = @{ field='answers'; count=4 } }
 $allIds = @{}
 $files = Get-ChildItem (Join-Path $Root 'data') -Filter *.json -File -ErrorAction SilentlyContinue

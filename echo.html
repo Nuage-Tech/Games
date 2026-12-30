@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21130c">
+<title>Un seul écho</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/echo/echo.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Un seul écho</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Un mot à deviner, des indices tous différents <small>3 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="pick" class="card hide">
+    <p class="step"></p>
+    <p class="note warn hide" id="pskip"></p>
+    <h2 id="ptitle"></h2>
+    <div class="caves" id="caves"></div>
+    <p class="note" id="pnote"></p>
+  </section>
+
+  <section id="write" class="card hide">
+    <p class="step"></p>
+    <div class="paint"><small id="wfor"></small><b class="word"></b></div>
+    <form id="wform" autocomplete="off">
+      <label for="c0" id="wlabel"></label>
+      <div class="ins"><input type="text" id="c0" maxlength="18" autocapitalize="none" autocorrect="off" enterkeyhint="send"><input type="text" id="c1" maxlength="18" autocapitalize="none" autocorrect="off" enterkeyhint="send" aria-label="Deuxième indice"></div>
+      <p class="err" id="werr" role="alert"></p>
+      <div class="actions"><button type="submit" class="big-btn">Envoyer</button><button type="button" class="alt" id="other"></button></div>
+    </form>
+  </section>
+
+  <section id="wait" class="card hide">
+    <p class="step"></p>
+    <div class="ringbox" aria-hidden="true"></div>
+    <h2 id="vtitle"></h2>
+    <p class="note" id="vnote"></p>
+    <div class="await" id="vcrew"></div>
+  </section>
+
+  <section id="check" class="card hide">
+    <p class="step"></p>
+    <div class="paint slim"><small>Le mot</small><b class="word"></b></div>
+    <p class="note" id="knote"></p>
+    <div class="clues" id="klist"></div>
+    <div class="actions"><button type="button" class="big-btn" id="kok"></button></div>
+  </section>
+
+  <section id="guess" class="card hide">
+    <p class="step"></p>
+    <h2 id="gtitle"></h2>
+    <div class="clues said" id="glist"></div>
+    <p class="note" id="gcut"></p>
+    <form id="gform" autocomplete="off">
+      <input type="text" id="gin" maxlength="30" aria-label="Ta réponse" placeholder="Ta réponse" autocapitalize="none" autocorrect="off" enterkeyhint="send">
+      <div class="actions duo"><button type="submit" class="big-btn">Répondre</button><button type="button" class="alt" id="gpass">Passer</button></div>
+    </form>
+  </section>
+
+  <section id="show" class="card hide">
+    <p class="step"></p>
+    <div class="paint" id="sbox"><small id="sverd" role="status"></small><b class="word"></b><span id="sgain"></span></div>
+    <p class="note" id="snote"></p>
+    <button type="button" class="alt hide" id="syes">C’était juste, on l’accepte</button>
+    <div class="clues" id="slist"></div>
+    <div class="actions"><button type="button" class="big-btn" id="snext"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <div class="wall" aria-hidden="true"></div>
+    <h2 id="etitle"></h2>
+    <p class="haul" id="ehaul"></p>
+    <p class="note" id="enote"></p>
+    <div class="found" id="efound"></div>
+    <div class="rows" id="erank"></div>
+    <div class="actions duo"><button type="button" class="big-btn" id="again"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+<div class="flash hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/icons.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/echo/echo.js"></script>
+</body>
+</html>

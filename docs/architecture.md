@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -409,3 +409,15 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 ## Trois jeux changent d'univers (30 décembre 2026)
 
 Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dragon, La Guerre des nuages devient La Guerre des toits. Seuls le nom, le visuel et les mots changent. Les adresses, les dossiers, les clés `localStorage` (`orage.*`, `nuages.*`), les noms de mesures dans `ng.log` et l'identifiant du salon (`nuages`) restent les anciens : ne pas les renommer, sinon les statistiques et les liens déjà partagés sont perdus. Les noms des toits viennent du serveur (`nuages-carte.js`) : publier le site et le serveur ensemble.
+
+## Quatre-quarts (30 décembre 2026)
+
+`quatrequarts.html`, 3 à 6 joueurs, uniquement à plusieurs téléphones, coopératif. Univers : pâtisserie, nappe vichy pistache, police Sansita Swashed.
+
+- **Règles** : `server/src/jeux/quatrequarts.js`. Phases `write` (quatre étiquettes chacun), puis pour chaque gâteau `guess` et `show`, enfin `end`. Chaque phase a une limite de temps ; un gâteau sans aucune étiquette est sauté.
+- **Géométrie** : côtés 0 haut, 1 droite, 2 bas, 3 gauche ; places 0 à 3 en tournant depuis le haut à gauche, 4 pour la part en trop. L'étiquette du côté s relie les places s et s + 1. `part` (page) et `side` (serveur) lisent les mots de la même façon : modifier les deux.
+- **Gestes** : ils nomment les parts, pas les places, donc plusieurs joueurs peuvent toucher au gâteau en même temps. Le gâteau est jugé quand plus de la moitié des joueurs présents (sans l'auteur) est d'accord ; tout changement annule les accords (`ver`).
+- **Points** : 6 du premier coup, sinon 1 par part juste après le second essai (`BEST`, `PART`).
+- **Secrets** : `view` n'envoie la solution (`good`, `parts`) qu'à l'auteur avant la phase `show`.
+- **Mots** : `data/quatrequarts.json` (`words@1`), 821 mots d'au plus 11 lettres, sans espace. Une étiquette est refusée si elle reprend un mot du gâteau ou son début (`refusal`).
+- **Essai complet** : `npm run test:quatrequarts` (quatre téléphones simulés, moins d'une minute).

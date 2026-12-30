@@ -1,7 +1,7 @@
 /*
- * Essai complet de Coupe-circuit avec cinq téléphones simulés (et trois joueurs automatiques de plus avec « 8 »), d'un salon à la fin (environ une minute).
+ * Essai complet de Pare-feu avec cinq téléphones simulés (et trois joueurs automatiques de plus avec « 8 »), d'un salon à la fin (environ deux minutes).
  * Lance d'abord « npm run dev » dans server/, et le site sur http://localhost:8080. Demande Playwright et Chromium.
- * Usage : node test/coupecircuit.mjs [dossier de captures] [5 ou 8]
+ * Usage : node test/coupecircuit.mjs [dossier de captures] [5 ou 8] [virus : tout le monde vote pour les virus, les taupes gagnent]
  */
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -22,28 +22,29 @@ async function phone(name, device) {
 async function fits(p, where, tall) {
   (await p.evaluate(tall => [...(document.documentElement.scrollWidth > innerWidth ? ["page trop large"] : []),
     ...(tall && document.documentElement.scrollHeight > innerHeight + 1 ? [`défile de ${document.documentElement.scrollHeight - innerHeight} px`] : []),
-    ...[...document.querySelectorAll("main>section:not(.hide) *, .sheet:not(.hide) *, .snip:not(.hide) h2")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest("svg"); }).map(e => "dépasse : " + e.textContent.slice(0, 40)),
-    ...[...document.querySelectorAll("main>section:not(.hide) button:not(.can), .sheet:not(.hide) button")].filter(e => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).map(e => "texte coupé : " + e.textContent.slice(0, 40))], tall)).forEach(b => bad.add(`${p.who}, ${where} : ${b}`));
+    ...[...document.querySelectorAll("main>section:not(.hide) *, .sheet:not(.hide) *, .crack:not(.hide) *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest("svg"); }).map(e => "dépasse : " + e.textContent.slice(0, 40)),
+    ...[...document.querySelectorAll("main>section:not(.hide) button:not([data-k]), .sheet:not(.hide) button")].filter(e => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).map(e => "texte coupé : " + e.textContent.slice(0, 40))], tall)).forEach(b => bad.add(`${p.who}, ${where} : ${b}`));
 }
 async function shot(p, f, full, wait = 450) { if (shots) { await sleep(wait); await p.screenshot({ path: `${shots}/${f}.png`, fullPage: !!full }); } await fits(p, f, !full); }
 
-/* Joueurs automatiques : honnêtes, ils coupent au hasard */
+/* Joueurs automatiques : rapports honnêtes, vote sur un fichier annoncé comme fragment */
+const choose = x => { const l = x.files.flatMap((q, to) => q.flatMap((f, k) => f.open ? [] : [{ to, k, w: f.notes.reduce((n, y) => n + (process.argv[4] ? [-1, -4, 3] : [-1, 3, -4])[y.v], 0) }])).sort((a, b) => b.w - a.w)[0]; return { to: l.to, k: l.k }; };
+const target = (x, me) => { const l = x.files.flatMap((q, to) => to === me ? [] : q.flatMap((f, k) => f.open ? [] : [{ to, k, w: f.notes.length + Math.random() }])).sort((a, b) => a.w - b.w)[0]; return { to: l.to, k: l.k }; };
 function bot(name, code) {
   const w = new WebSocket(`${API.replace(/^http/, "ws")}/salons/${code}`, { headers: { Origin: "http://localhost:8080" } }); let key = "";
   w.onopen = () => w.send(JSON.stringify({ t: "hello", name, token: name.replace(/[^A-Z]/gi, "").padEnd(24, "x") }));
   const alive = setInterval(() => w.readyState === 1 ? w.send("ping") : clearInterval(alive), 8000);   /* sans signe de vie, le salon le croirait absent */
   w.onmessage = e => {
     if (e.data === "pong") return;
-    const m = JSON.parse(e.data), x = m.g, k = x && [x.phase, x.round, x.cuts].join(); if (!x || key === k) return; key = k; const say = o => w.send(JSON.stringify({ r: x.round, c: x.cuts, ...o }));
-    if (x.phase === "role") say({ t: "ready" }); if (x.phase === "look") say({ t: "say", live: x.mine[1], trap: !!x.mine[2] });
-    if (x.phase === "cut" && x.who === m.me) { const to = x.boxes.findIndex((b, i) => i !== m.me && b.includes(null)); setTimeout(() => say({ t: "cut", to, k: x.boxes[to].indexOf(null) }), 400); }
+    const m = JSON.parse(e.data), x = m.g, k = x && [x.phase, x.cycle, !!x.scan].join(); if (!x || key === k) return; key = k; const say = o => w.send(JSON.stringify({ c: x.cycle, ...o }));
+    if (x.phase === "role") say({ t: "ready" }); if (x.phase === "scan") say(x.scan ? { t: "say", v: x.scan.v } : { t: "scan", ...target(x, m.me) }); if (x.phase === "vote") say({ t: "vote", ...choose(x) });
   };
   bots.push(w);
 }
 const all = [];
 for (const [n, d] of [["Alice", "iPhone SE"], ["Bruno", "Pixel 7"], ["Chloé", "iPhone 13"], ["Jean-Christophe", "iPhone 13 landscape"], ["Emma", "iPhone 13"]]) all.push(await phone(n, d));
 const [a, b, c, d, e] = all;
-const until = async (ok, what) => { for (let i = 0; i < 600 && !ok(); i++) await sleep(50); assert.ok(ok(), `${what} attendu ; ${all.map(p => `${p.who} ${g(p)?.phase} ${g(p)?.round}/${g(p)?.cuts} pince ${g(p)?.who} pause ${g(p)?.paused}`).join(", ")}`); };
+const until = async (ok, what) => { for (let i = 0; i < 600 && !ok(); i++) await sleep(50); assert.ok(ok(), `${what} attendu ; ${all.map(p => `${p.who} ${g(p)?.phase} ${g(p)?.cycle} fait ${g(p)?.done} pause ${g(p)?.paused}`).join(", ")}`); };
 const phase = (...l) => until(() => all.every(p => l.includes(g(p)?.phase)), l.join(" ou "));
 const hold = async (p, id, f) => { await p.locator(id).scrollIntoViewIfNeeded(); const r = await p.locator(id).boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForSelector(id + ".held"); if (f) await f(); await p.mouse.up(); await p.waitForSelector(id + ":not(.held)"); };
 
@@ -56,54 +57,51 @@ await a.waitForSelector(`.salon .count:has-text("${N} joueurs")`); await shot(a,
 
 /* Camp : visible seulement pendant l'appui */
 assert.ok(await a.isDisabled("#rready")); await shot(a, "10-camp-petit"); await shot(d, "10-camp-paysage", true);
-for (const p of all) { const word = g(p).sab ? "Saboteur" : "Technicien"; assert.ok(!(await p.textContent("#rhold")).includes(word)); await hold(p, "#rhold", async () => { assert.ok((await p.textContent("#rhold")).includes(word)); if (p === c) await shot(c, "11-camp"); }); assert.ok(!(await p.textContent("#rhold")).includes(word)); await p.click("#rready"); }
-await phase("look"); step("camps lus");
+for (const p of all) { const word = g(p).mole ? "Taupe" : "Hacker", read = async () => (await p.textContent("#rhold")).includes(word); assert.ok(!await read()); await hold(p, "#rhold", async () => { assert.ok(await read()); if (p === c || g(p).mole) await shot(p, "11-camp-" + word); }); assert.ok(!await read()); await p.click("#rready"); }
+await phase("scan"); step("camps lus");
 
-/** Tout le monde regarde ses câbles et annonce ; Bruno ment d'un câble. */
-async function announce(r) {
-  for (const p of all) {
-    const [, live, trap] = g(p).mine, v = p === b && live + trap < g(p).hand && live < g(p).n - g(p).live ? live + 1 : live;
-    if (!r && p === a) { assert.ok(await a.isDisabled("#lgo")); await shot(a, "20-annonce-petit"); }
-    await hold(p, "#lhold", async () => { if (!r && p === c) await shot(c, "21-cables"); if (!r && p === d) await shot(d, "21-cables-paysage"); });
-    for (let k = 0; k < v; k++) await p.click("#more"); if (trap) await p.click("#ltrap");
-    if (!r && p === c) await shot(c, "22-annonce"); if (!r && p === d) await shot(d, "22-annonce-paysage");
-    await p.click("#lgo"); if (!r && p === a) { await a.waitForSelector("#lnote:has-text(\"On attend les autres\")"); await shot(a, "23-attente"); }
-  }
-  await phase("cut", "show"); step(`tour ${r + 1} : annonces`);
-}
-/* Le réseau d'essai connaît les câbles de chacun par leur propre téléphone : on évite le piège pour jouer longtemps */
-let seen = { dead: 0, live: 0 }, looked = false, off = false, round = -1;
+const file = x => `#desk [data-i="${x.to}"][data-k="${x.k}"]`, seen = {}, trio = async (f, full) => { for (const [q, n] of [[a, "petit"], [c, ""], [d, "paysage"]]) await shot(q, `${f}-${n}`, full || q === d); };
+let off = false, tainted = null;
 while (true) {
-  await until(() => ["look", "cut", "end"].includes(g(a).phase) && all.every(p => g(p).phase === g(a).phase), "la suite"); const x = g(a);
+  await until(() => ["scan", "end"].includes(g(a).phase) && all.every(p => g(p).phase === g(a).phase), "la suite"); const x = g(a), first = x.cycle === 0;
   if (x.phase === "end") break;
-  if (x.phase === "look") { round = x.round; await announce(round); continue; }
-  const p = all.find(q => st(q).me === x.who); if (!p) { await until(() => g(a).cuts !== x.cuts, "coupe automatique"); continue; }
-  if (!looked) {
-    looked = true; for (const [q, f] of [[a, "30-pupitre-petit"], [c, "30-pupitre"], [d, "30-pupitre-paysage"]]) await shot(q, f, N > 5 || q === d);
-    const q = all.find(z => z !== p); await q.click("#cmine"); await hold(q, "#ohold"); await q.click("#oclose");
-    await q.click("#desk [data-i]:not(.me)"); assert.ok(await q.isHidden("#bcut")); await q.click("#bclose");
+  if (first || x.cycle === 3) await trio("20-reseau-" + x.cycle, N > 5);
+  for (const p of all) {
+    if (first && p === a) { await p.click(`#desk [data-i="${st(p).me}"]`); assert.ok(await p.isHidden("#fgo")); await p.click("#fclose"); }
+    const t = target(g(p), st(p).me); await p.click(file(t)); if (first && p === c) await shot(c, "21-fichier"); await p.click("#fgo"); await p.waitForSelector("#rep:not(.hide)");
+    if (first && p === a) { assert.ok(await a.isDisabled("#pgo")); assert.ok(await a.isDisabled("#pkind button")); }
+    const v = g(p).scan.v; await hold(p, "#phold", async () => { if (first && [a, c, d].includes(p)) await shot(p, "22-secret-" + p.who); });
+    /* La console s'ouvre et se referme pareil pour tous ; la première taupe qui le peut infecte */
+    await p.click("#pcon"); await hold(p, "#chold", async () => { if (first && (p === c || g(p).mole)) await shot(p, `23-console-${g(p).mole ? "taupe" : "hacker"}`); });
+    if (g(p).mole && !tainted && v !== 2) { await p.click("#cgo"); await until(() => g(p).taint, "infection"); tainted = { by: st(p).me, ...t }; } else await p.click(first ? "#cgo" : "#cclose"); await p.waitForSelector("#con", { state: "hidden" });
+    await p.click(`#pkind [data-v="${p === b ? (v + 1) % 3 : v}"]`); if (first && [a, c, d].includes(p)) await shot(p, "24-rapport-" + p.who);
+    if (first && p === a) assert.ok(all.every(q => g(q).files.every(f => f.every(y => !y.notes.length))), "rapport visible trop tôt");
+    await p.click("#pgo"); if (first && p === a) await shot(a, "25-attente");
   }
-  const safe = st(p).players.map((_, i) => i).filter(i => i !== x.who && x.boxes[i].includes(null) && !all.some(q => st(q).me === i && g(q).mine[2]));
-  const trap = N > 5 && x.round ? all.filter(q => g(q).mine[2] && q !== p).map(q => st(q).me) : [];   /* à huit, on coupe chez qui a le piège dès le deuxième tour, pour finir plus vite */
-  const rich = trap.length ? trap : safe.filter(i => all.some(q => st(q).me === i && g(q).mine[1])), to = (rich.length ? rich : safe)[Math.random() * (rich.length || safe.length) | 0], k = x.boxes[to].indexOf(null);
-  await p.click(`#desk [data-i="${to}"]`); if (!off) assert.ok(await p.isDisabled("#bcut")); await p.click(`#bwires [data-k="${k}"]`); await p.waitForSelector("#bcut:not(:disabled)");
-  if (!off) { await shot(p, "31-viser-" + p.who, true); const q = all.find(z => z !== p); await q.waitForSelector("#desk .aimed"); await shot(q, "32-vise-" + q.who, true); }
-  await p.click("#bcut"); await phase("show"); const v = g(a).last.v;
-  if (!off) { await a.waitForTimeout(500); await shot(a, "33-pince", false, 0); }
-  const f = ["dead", "live", "trap"][v]; await a.waitForSelector("#snip." + f); if (!seen[f]) { seen[f] = 1; await shot(c, "34-" + f); await shot(d, "34-" + f + "-paysage"); }
+  await phase("vote"); step(`cycle ${x.cycle + 1} : rapports`);
+  if (first || x.cycle === 3) await trio("30-vote-" + x.cycle, N > 5);
+  for (const p of all) { const t = choose(g(p)); await p.click(file(t)); if (first && p === c) await shot(c, "31-fiche"); await p.click("#fgo"); if (first && p === a) await shot(a, "32-vote-fait"); }
+  await phase("open"); if (first) await shot(a, "33-ouverture", false, 300);
+  const f = ["void", "code", "virus"][g(a).last.v]; await a.waitForSelector("#crack." + f); if (!seen[f]) { seen[f] = 1; for (const q of [a, c, d]) await shot(q, `34-${f}-${q.who}`); }
   if (!off) {
     off = true; await b.context().setOffline(true); await sleep(1500); await b.context().setOffline(false); await b.waitForSelector(".sbar.hide", { state: "attached" }); await b.reload();
     await b.waitForFunction(() => document.querySelector("main>section:not(.hide)")?.id !== "setup"); step("coupure, page rechargée : place retrouvée");
   }
-  if (x.cuts === 2 && x.round < 2) { await until(() => g(c).phase !== "show", "suite"); if (g(c).phase === "cut") { await c.click("#cut .book"); await shot(c, "40-journal-" + x.round, true); await c.click("#kclose"); } }
+  if (x.cycle === 1) { await until(() => g(c).phase !== "open", "suite"); if (g(c).phase === "scan") { await c.click("#board .book"); await shot(c, "40-journal"); await c.click("#kclose"); } }
 }
-await sleep(2300); await shot(a, "50-fin-petit", true); await shot(c, "50-fin", true); await shot(d, "50-fin-paysage", true); step(`fin : ${g(a).result}, tour ${g(a).round + 1}, ${g(a).live} actifs sur ${N}`);
-assert.equal((await a.textContent("#etitle")).replace(/\u00a0/g, " "), { stop: "Les techniciens gagnent !", temps: "Les saboteurs gagnent !", piege: "Les saboteurs gagnent !" }[g(a).result]);
+await sleep(2300); await shot(a, "50-fin-petit", true); await shot(c, "50-fin", true); await shot(d, "50-fin-paysage", true); step(`fin : ${g(a).result}, cycle ${g(a).cycle + 1}, ${g(a).code} fragments sur ${g(a).need}`);
+assert.equal((await a.textContent("#etitle")).replace(/\u00a0/g, " "), g(a).result === "code" ? "Les hackers gagnent !" : "Les taupes gagnent !");
+if (tainted) assert.match(await a.textContent("#etext"), /a infecté/);
 
-for (const [who, list] of frames) for (const x of list) { assert.ok(!JSON.stringify(x).includes('"token"')); if (x.g && x.g.phase !== "end") for (const k of ["roles", "deal", "pile", "st", "trap"]) assert.ok(!(k in x.g), `${who} : ${k}`); if (x.g?.phase === "look") assert.ok(!("claim" in x.g), who); }
+for (const [who, list] of frames) for (const x of list) {
+  assert.ok(!JSON.stringify(x).includes('"token"')); if (!x.g || x.g.phase === "end") continue;
+  for (const k of ["roles", "st", "result", "deck", "tips"]) assert.ok(!(k in x.g), `${who} : ${k}`);
+  if (!x.g.mole) assert.ok(!x.g.taint && !(x.g.mates || []).length, who); assert.ok(!(x.g.log || []).some(y => y.taint), who);
+  for (const f of (x.g.files || []).flat()) assert.ok(f.open || f.v === null, `${who} : fichier fermé dévoilé`);
+}
 step("aucun secret reçu avant l'heure");
 assert.deepEqual(await Promise.all(all.map(p => p.evaluate(() => (JSON.parse(localStorage.getItem("ng.log")) || []).length))), [1, 0, 0, 0, 0]); step("statistiques enregistrées une seule fois");
-await a.goto(`${SITE}/statistiques.html`); await a.waitForSelector("text=Coupe-circuit"); await a.goBack(); await a.waitForSelector("#end:not(.hide)");
+await a.goto(`${SITE}/statistiques.html`); await a.waitForSelector("text=Pare-feu"); await a.goBack(); await a.waitForSelector("#end:not(.hide)");
 await a.click("text=Rejouer"); await a.waitForSelector(`.salon .count:has-text("${N} joueurs")`); step("retour à la salle d'attente");
 bots.forEach(w => w.close()); await browser.close();
 if (bad.size) console.log("À revoir :\n" + [...bad].join("\n"));

@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Coupe-circuit, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -438,16 +438,16 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Essai complet** : `npm run test:echo` (quatre téléphones simulés et quatre joueurs automatiques, environ deux minutes).
 
 
-## Coupe-circuit (30 décembre 2026)
+## Pare-feu, à l'origine Coupe-circuit (30 décembre 2026)
 
-`coupecircuit.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : salle de contrôle d'un laboratoire des années 60, carrelage menthe, bakélite et voyants ambre, police Michroma. Aucun fichier dans `data/`. Sans rapport avec La Bombe (`bombe`).
+`coupecircuit.html`, 4 à 8 joueurs, uniquement à plusieurs téléphones. Univers : piratage informatique, terminal noir à phosphore vert, police VT323. L'adresse, le dossier, l'identifiant du salon et la clé de statistiques gardent l'ancien nom (`coupecircuit`). Aucun fichier dans `data/`.
 
-- **Règles** : `server/src/jeux/coupecircuit.js`. Phases `role`, puis à chaque tour `look` (ses câbles et son annonce), et pour chaque coupe `cut` puis `show`, enfin `end`. Autant de coupes par tour que de joueurs, quatre tours au plus. Chaque phase a une limite de temps ; pince immobile : elle coupe le câble visé, ou un câble au hasard.
-- **Camps** : `CAST` donne les cartes distribuées. À 4 et à 7 joueurs, une carte reste cachée, donc le nombre de saboteurs varie (`range`).
-- **Absents** : leurs câbles restent en jeu et se coupent comme les autres. La pince passe à quelqu'un d'autre après 20 secondes (`commun.js`). La partie s'arrête à moins de trois joueurs, ou si un camp entier est parti.
-- **Secrets** : `view` ne donne à un joueur que le nombre de câbles de chaque sorte chez lui, jamais leur place. Les annonces partent toutes ensemble, avec la phase `cut`. Le camp des autres n'arrive qu'à la phase `end`.
-- **Équilibrage** : `node test/coupecircuit.sim.mjs [parties] [attention]`. Avec des joueurs simulés, les techniciens gagnent dans 35 à 55 % des parties.
-- **Essai complet** : `npm run test:coupecircuit` (cinq téléphones simulés, environ une minute) ; `node test/coupecircuit.mjs "" 8` ajoute trois joueurs automatiques.
+- **Règles** : `server/src/jeux/coupecircuit.js`. Phases `role`, puis à chaque cycle `scan` (scanner un fichier d'un autre poste et publier un rapport), `vote` (vote secret) et `open` (ouverture), enfin `end`. Quatre fichiers fixes par poste, sept cycles au plus. Trois virus ouverts : les taupes gagnent. `CODE`, `STOCK` et `MOLES` règlent la difficulté selon le nombre de joueurs.
+- **Infection** : une fois par partie, une taupe change en virus le fichier sain qu'elle vient de scanner, à la fin de la phase `scan`. Tous les téléphones ont le même bouton « Console », pour ne pas trahir les taupes.
+- **Absents** : leurs fichiers restent en jeu. La phase continue sans eux après 20 secondes (`commun.js`). La partie s'arrête à moins de trois joueurs, ou si un camp entier est parti.
+- **Secrets** : `view` n'envoie que les fichiers ouverts, et à chacun le résultat de son propre scan. Rapports et votes partent tous ensemble. Les taupes connaissent les autres taupes ; les hackers n'apprennent les camps et les infections qu'à la phase `end`.
+- **Équilibrage** : `node test/coupecircuit.sim.mjs [parties] [attention]`. Avec des joueurs simulés attentifs à 60 %, les hackers gagnent dans 48 à 65 % des parties.
+- **Essai complet** : `npm run test:coupecircuit` (cinq téléphones simulés, environ deux minutes) ; `node test/coupecircuit.mjs "" 8` ajoute trois joueurs automatiques.
 
 
 ## Bal masqué (30 décembre 2026)

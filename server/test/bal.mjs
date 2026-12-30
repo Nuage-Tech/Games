@@ -12,7 +12,7 @@ const browser = await chromium.launch(), errors = [], frames = new Map(), bad = 
 const step = t => console.log("✓ " + t), sleep = ms => new Promise(r => setTimeout(r, ms)), st = p => frames.get(p.who).at(-1), g = p => st(p)?.g;
 async function phone(name, device) {
   const ctx = await browser.newContext({ ...devices[device], defaultBrowserType: undefined, locale: "fr-FR" });
-  await ctx.addInitScript(u => { localStorage.setItem("ng.salon.serveur", JSON.stringify(u)); localStorage.setItem("ng.sound", "false"); localStorage.setItem("ng.opt.bal.night", 4); }, API);
+  await ctx.addInitScript(([u, d]) => { localStorage.setItem("ng.salon.serveur", JSON.stringify(u)); localStorage.setItem("ng.sound", "false"); localStorage.setItem("ng.opt.bal.night", 4); localStorage.setItem("ng.opt.bal.dawn", d); }, [API, process.env.AUBE || 3]);
   const p = await ctx.newPage(); p.who = name; frames.set(name, []); p.setDefaultTimeout(12000);
   p.on("pageerror", e => errors.push(name + " : " + e.message));
   p.on("console", m => m.type() === "error" && !/ERR_INTERNET|WebSocket/.test(m.text()) && errors.push(name + " : " + m.text()));

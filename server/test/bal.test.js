@@ -30,7 +30,7 @@ test("les textes de la page correspondent aux règles", () => {
 });
 test("clans selon le nombre de joueurs, réglages vérifiés", () => {
   for (let n = 4; n <= 8; n++) { const g = B.start(n, B.options({}), 0), c = k => g.char.filter(x => B.GUESTS[x].clan === k).length; assert.deepEqual([c("L"), c("C"), c("S")], B.MIX[n]); assert.equal(new Set(g.char).size, n); }
-  assert.deepEqual(B.options({ pace: 99, night: "x" }), { pace: 1, night: 6 }); assert.deepEqual(B.options({ pace: 0.7, night: 8 }), { pace: 0.7, night: 8 });
+  assert.deepEqual(B.options({ pace: 99, night: "x" }), { pace: 1, night: 6, dawn: 3 }); assert.deepEqual(B.options({ pace: 0.7, night: 8 }), { pace: 0.7, night: 8, dawn: 3 }); assert.equal(B.options({ dawn: 0 }).dawn, 0); assert.equal(B.options({ dawn: 9 }).dawn, 3);
 });
 test("un tour : salle proposée seulement, puis duel au même étage", () => {
   const g = table(FOUR, [0, 5, 3, 1]); g.offer = [2, 3, 4];
@@ -93,6 +93,11 @@ test("minuit ne fêle que ceux qui sont encore masqués, puis l'aube désigne le
   const end = (cracks, broken = [0, 0, 0, 0]) => { const g = table(FOUR); g.open = g.open.map(() => true); g.cracks = cracks; g.broken = broken; g.round = 8; g.turn = 3; g.first = 0; g.phase = "rest"; B.tick(g, g.until); assert.equal(g.phase, "end"); assert.ok(B.view(g, 0).aube); return [g.over, g.winners]; };
   assert.deepEqual(end([2, 3, 0, 0]), ["L", [0, 2]]); assert.deepEqual(end([12, 9, 0, 9], [1, 0, 0, 0]), ["C", [1, 3]]); assert.deepEqual(end([1, 1, 0, 0]), ["0", []]);
   const h = table(SIX); h.open = h.open.map(() => true); skip(h, () => h.phase === "end"); assert.equal(h.phase, "end"); assert.ok(h.round <= 9, "tout le monde démasqué : la partie finit quand même");
+});
+test("aube réglable : 2, 5, ou jamais", () => {
+  const at = dawn => { const g = table(FOUR); g.opts = B.options({ dawn }); g.open = g.open.map(() => true); g.phase = "rest"; for (let k = 0; k < 3000 && g.phase !== "end" && g.round < 20; k++) { g.cracks = [0, 0, 0, 0]; B.tick(g, g.until); } return g; };
+  assert.equal(at(2).round, 8); assert.equal(at(5).round, 11); const g = at(0); assert.equal(g.round, 20); assert.notEqual(g.phase, "end"); assert.equal(B.view(g, 0).dawn, 0);
+  for (let k = 0; k < 200; k++) { const { g } = match(4 + k % 5, 6, null, 0); assert.ok(!g.dawn); assert.ok(["L", "C", "0", "voleuse"].includes(g.over)); }
 });
 test("victoires : clans, voleuse, revenant, entremetteuse, bretteur, horloger", () => {
   let g = table(SIX); g.broken[1] = 1; g.cracks[3] = 9; g.broken[5] = 2; run(g, 0, { t: "go", room: at("terrasse") }); run(g, 0, { t: "aim", b: 3 });

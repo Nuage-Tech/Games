@@ -1,6 +1,6 @@
 /*
  * Bal masqué : parties simulées, pour l'équilibrage.
- * Usage : node test/bal.sim.mjs [parties] [joueurs, tous par défaut] [tour de table de minuit]
+ * Usage : node test/bal.sim.mjs [parties] [joueurs, tous par défaut] [tour de table de minuit] [aube : 2, 3, 5 ou 0]
  * think(g, i) rend le geste d'un joueur simulé, qui ne se sert que de ce que view(g, i) lui montre.
  */
 import * as B from "../src/jeux/bal.js";
@@ -62,8 +62,8 @@ export function think(v, me) {
 export function aside(v, me) { return v.canOpen && v.char !== "revenant" && v.round >= v.night - 1 && Math.random() < (v.round >= v.night ? .3 : .08); }
 /** Joue une partie entière. Le temps simulé compte la réflexion moyenne d'un joueur. */
 const SPEND = { role: 40, move: 12, act: 14, letter: 8, duel: 12, clash: 9, loge: 7, hit: 6, rest: 4 };
-export function match(n, night = 6, each) {
-  let now = 1000; const g = B.start(n, B.options({ night }), now); let secs = 0, turns = 0;
+export function match(n, night = 6, each, dawn = 3) {
+  let now = 1000; const g = B.start(n, B.options({ night, dawn }), now); let secs = 0, turns = 0;
   for (let k = 0; g.phase !== "end"; k++) {
     if (k > 5000) throw new Error("partie sans fin");
     each?.(g); secs += g.phase === "rest" && g.fall ? 9 : SPEND[g.phase]; if (g.phase === "move") turns++;
@@ -75,11 +75,11 @@ export function match(n, night = 6, each) {
   return { g, secs, turns };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const N = +process.argv[2] || 2000, list = +process.argv[3] ? [+process.argv[3]] : [4, 5, 6, 7, 8], night = +process.argv[4] || 6;
+  const N = +process.argv[2] || 2000, list = +process.argv[3] ? [+process.argv[3]] : [4, 5, 6, 7, 8], night = +process.argv[4] || 6, dawn = +(process.argv[5] ?? 3);
   for (const n of list) {
     const over = {}, w = {}, rounds = [], mins = []; let first = 0;
     for (let k = 0; k < N; k++) {
-      const { g, secs } = match(n, night, g => { if (g.fallen && !g.t1) g.t1 = g.round; });
+      const { g, secs } = match(n, night, g => { if (g.fallen && !g.t1) g.t1 = g.round; }, dawn);
       over[g.over] = (over[g.over] || 0) + 1; if (g.dawn) over.aube = (over.aube || 0) + 1; rounds.push(g.round); mins.push(secs / 60); first += g.t1 || g.round;
       g.char.forEach((c, i) => { w[c] ??= [0, 0]; w[c][1]++; if (g.winners.includes(i)) w[c][0]++; });
     }

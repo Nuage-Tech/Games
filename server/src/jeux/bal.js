@@ -32,7 +32,7 @@ export const LETTERS = {
 };
 export const SURPRISES = ["lustre", "toast", "valse", "ronde", "tombola", "valet", "secours", "traine"];
 export const LOOT = 4, EARLY = 2;                                 /* objets à réunir par la voleuse ; le revenant doit être parmi les premiers brisés */
-export const PACES = [1.5, 1, 0.7], NIGHTS = [4, 6, 8], DAWN = 3; /* rythme ; tour de table où minuit sonne ; tours de table entre minuit et l'aube */
+export const PACES = [1.5, 1, 0.7], NIGHTS = [4, 6, 8], DAWNS = [2, 3, 5, 0]; /* rythme ; tour de table où minuit sonne ; tours de table entre minuit et l'aube, 0 : pas d'aube */
 const TIME = { role: 120, move: 40, act: 45, letter: 25, duel: 40, clash: 20, loge: 25 }, FIXED = { hit: 6, rest: 3.5 }, FALL = 9;
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -46,7 +46,7 @@ const power = (g, i, id) => g.char[i] === id && g.open[i] && !g.broken[i];
 const log = (g, k, o) => { g.log.push(Object.assign(o, { id: ++g.no, k })); if (g.log.length > 60) g.log.shift(); };
 const know = (g, i, o) => g.know[i].push({ round: g.round, ...o });
 
-export function options(o) { return { pace: PACES.includes(o?.pace) ? o.pace : 1, night: NIGHTS.includes(o?.night) ? o.night : 6 }; }
+export function options(o) { return { pace: PACES.includes(o?.pace) ? o.pace : 1, night: NIGHTS.includes(o?.night) ? o.night : 6, dawn: DAWNS.includes(o?.dawn) ? o.dawn : 3 }; }
 
 export function start(n, opts, now = Date.now()) {
   const g = { ...seats(n), opts, no: 0, step: 0, round: 0, log: [], over: null, why: "", winners: [] };
@@ -119,13 +119,14 @@ function finish(g, why) {
 }
 
 /* ---------- Tours ---------- */
-/** Fêlures de minuit, pour les seuls joueurs encore masqués : 1 au premier tour de table, 2 au suivant, puis 3. Ensuite l'aube arrête la partie, qui a donc toujours une fin. */
+/** Fêlures de minuit, pour les seuls joueurs encore masqués : 1 au premier tour de table, 2 au suivant, etc. L'aube arrête ensuite la partie, sauf si le réglage la supprime : on joue alors jusqu'à ce qu'un clan tombe ou que la voleuse ait son butin. */
+const dawnAfter = g => g.opts.dawn ?? 3;
 export const toll = g => Math.max(0, g.round - g.opts.night + 1);
 function next(g, now) {
   g.fall = false; g.offer = g.hand = g.mail = g.clash = null; g.late = [];
   for (let k = 0; k <= g.n; k++) {
     g.turn = g.turn < 0 ? g.first : (g.turn + 1) % g.n;
-    if (g.turn === g.first) { g.round++; if (toll(g) > DAWN) return dawn(g); log(g, "round", { n: g.round, d: toll(g), soon: g.round === g.opts.night - 1, last: toll(g) === DAWN }); }
+    if (g.turn === g.first) { g.round++; if (dawnAfter(g) && toll(g) > dawnAfter(g)) return dawn(g); log(g, "round", { n: g.round, d: toll(g), soon: g.round === g.opts.night - 1, last: toll(g) > 0 && toll(g) === dawnAfter(g) }); }
     const i = g.turn;
     if (g.gone[i]) continue;
     if (g.broken[i]) { if (g.off[i] < 0) continue; return go(g, "loge", now); }
@@ -330,7 +331,7 @@ export function drop(g, i, now = Date.now()) {
 export function view(g, i, now = Date.now()) {
   const me = isSeat(g, i), end = g.phase === "end", mine = me && g.turn === i, t = g.paused || now;
   const v = {
-    phase: g.phase, step: g.step, round: g.round, night: g.opts.night, toll: toll(g), dawn: g.opts.night + DAWN, turn: g.turn, paused: !!g.paused, left: g.until ? Math.max(0, g.until - t) : 0, span: g.span,
+    phase: g.phase, step: g.step, round: g.round, night: g.opts.night, toll: toll(g), dawn: dawnAfter(g) && g.opts.night + dawnAfter(g), turn: g.turn, paused: !!g.paused, left: g.until ? Math.max(0, g.until - t) : 0, span: g.span,
     rooms: g.rooms, pos: g.pos, cracks: g.cracks, items: g.items, broken: g.broken, gone: g.gone, guard: g.guard, mix: MIX[g.n],
     seen: range(g.n).map(j => end || g.open[j] || g.broken[j] ? g.char[j] : null), log: g.log, wait: awaited(g)
   };

@@ -29,6 +29,7 @@ SIL Open Font License 1.1 :
 - rakkas.woff2 : Copyright 2016 Zeynep Akay
 - londrina-solid.woff2 : Copyright 2011 The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface), Reserved Font Name "Londrina Solid"
 - elsie-swash-caps.woff2 : Copyright (c) 2010-2012, Alejandro Inler (alejandroinler@gmail.com), Reserved Font Name "Elsie"
+- fondamento.woff2 : Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Fondamento" and "Fondamento Italic"
 - saira-stencil-one.woff2 : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
 - finger-paint.woff2 : Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name "Finger Paint"
 - bangers.woff2 : Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)

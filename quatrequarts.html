@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a9dcb8">
+<title>Quatre-quarts</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/quatrequarts/quatrequarts.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Quatre-quarts</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Un mot pour relier deux mots <small>3 à 6 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="write" class="card hide">
+    <h2 id="wtitle"></h2>
+    <div class="duet" id="wpair" aria-live="polite"></div>
+    <form id="wform"><label for="wtext" id="wlabel"></label><div class="line"><input type="text" id="wtext" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="true" enterkeyhint="next" placeholder="Un seul mot"><button type="submit" id="wnext"></button></div><p class="serr" id="werr" role="alert"></p></form>
+    <div class="cake" id="wcake"></div>
+    <div class="actions"><button type="button" class="big-btn" id="wok">Mon gâteau est prêt</button></div>
+  </section>
+
+  <section id="wait" class="card hide">
+    <h2>Au four ! <small>On attend que tous les gâteaux soient prêts</small></h2>
+    <div id="crew"></div>
+    <div class="cake" id="ocake"></div>
+    <div class="actions"><button type="button" class="alt" id="wedit">Modifier mes étiquettes</button></div>
+  </section>
+
+  <section id="guess" class="card hide">
+    <h2 id="gtitle"></h2>
+    <p class="note" id="gnote"></p>
+    <div class="cake" id="gcake"></div>
+    <div class="tray" id="gtray"></div>
+    <div class="actions"><button type="button" class="big-btn" id="gok"></button></div>
+  </section>
+
+  <section id="result" class="card hide">
+    <h2 id="rtitle"></h2>
+    <div class="cake" id="rcake"></div>
+    <div class="tally" id="rpts"></div>
+    <div class="actions"><button type="button" class="big-btn" id="rok"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <div class="toques" id="etoques"></div>
+    <h2 id="etitle"></h2>
+    <p class="note" id="enote"></p>
+    <div class="book" id="ebook"></div>
+    <div class="actions duo"><button type="button" id="again" class="big-btn"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+<div class="pause hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La pâtisserie rouvre dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/quatrequarts/quatrequarts.js"></script>
+</body>
+</html>

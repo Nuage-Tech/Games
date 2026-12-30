@@ -46,6 +46,7 @@ const GAMES={
   casse:{name:"Le Casse",icon:"🔦",cols:[["Meilleur butin",m=>m["^butin"]||0,v=>v?nb(v)+" 000 €":"–"],["Coffres ouverts",m=>m.coffres||0,N0],["Nuits réussies",m=>m.sorties||0,(v,m)=>m.nuits?`${nb(v)} sur ${nb(m.nuits)}`:"–"]]},
   nuages:{name:"La Guerre des nuages",icon:"⚡",cols:[wins,["Éclairs par partie",per("eclairs","d"),N1],["Nuages pris",m=>m.pris||0,N0],["Soutiens aux autres",m=>m.aide||0,N0]]},
   quizeclair:{name:"Le Quiz éclair",icon:"💥",cols:[wins,["Bonnes réponses",rate,P100],["Points",m=>m.pts||0,N0],["Doubles réussis",per("dok","dbl"),P100],["Sabotages",m=>m.sab||0,N0]]},
+  quatrequarts:{name:"Quatre-quarts",icon:"🍰",cols:[["Points par gâteau",per("pts","gateaux"),N1],["Du premier coup",m=>m.parfaits||0,(v,m)=>m.gateaux?`${nb(v)} sur ${nb(m.gateaux)}`:"–"],["Meilleure partie",m=>m["^part"]||0,v=>v?nb(v)+" %":"–"]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
   pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}
 };

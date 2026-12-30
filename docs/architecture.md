@@ -543,3 +543,9 @@ Les joueurs signalent un bug, proposent une amélioration ou un nouveau jeu. Cha
 - **Abus** : 8 messages par heure et par connexion, 150 par jour en tout, comptés dans un Durable Object `Salon` nommé « avis » (une classe de plus demanderait une migration). L'adresse Internet n'est gardée que sous forme d'empreinte. Un champ invisible piège les robots.
 - **Données jointes, pour un bug seulement** : écran en cours, appareil, navigateur, taille de l'écran, dernières erreurs. Le joueur peut les lire avant d'envoyer.
 - **Essai complet** : `npm run test:avis` (voir l'en-tête de `test/avis.mjs`).
+
+## Mise en ligne (30 décembre 2026)
+
+- **Deux publications séparées** à chaque fusion sur `main` : le site par GitHub Pages (tâche « pages build and deployment » de l'onglet Actions), le serveur de salons par Cloudflare. L'une peut réussir sans l'autre.
+- **Vérifier** : la page du jeu doit répondre 200 sur le site, puis `SITE=<adresse du site> API=<adresse du serveur> node test/<jeu>.mjs` depuis `server/` joue une partie sur la vraie version.
+- **Publication du site bloquée** en file d'attente : une nouvelle fusion la remplace et contient tout ce qui précède. Relancer une publication annulée avant d'avoir démarré peut la figer : GitHub refuse alors de l'annuler (erreur 409).

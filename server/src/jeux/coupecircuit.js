@@ -4,8 +4,8 @@
  * Câbles : 1 actif (un par joueur), 2 piégé (un seul), 0 inerte. Cinq par joueur au départ, puis quatre, trois et deux.
  * La place de chacun garde ses câbles même si la personne est absente ou partie : ils se coupent comme les autres.
  */
-import { seats, presence, lapse, due, quit, fill, all, here, isSeat, shuffle, pick, rnd } from "./commun.js";
-export { presence, due };
+import { seats, presence as mark, lapse, due, quit, fill, all, here, isSeat, shuffle, pick, rnd } from "./commun.js";
+export { due };
 export const min = 4, max = 8;
 export const ROLE = 40_000, LOOK = 50_000, SHOW = 5_500, ROUNDS = 4, HAND = 5;
 /** Saboteurs possibles selon le nombre de joueurs : [cartes de technicien, cartes de saboteur]. Une carte de trop reste cachée, donc le nombre varie. */
@@ -88,6 +88,11 @@ export function act(g, i, m, now = Date.now()) {
     if (m.t === "cut") { snip(g, m.to, m.k, now); return true; }
   }
   return false;
+}
+/** Quelqu'un revient alors que la pince est restée chez une personne absente ou partie : elle change de mains tout de suite. */
+export function presence(g, i, on, now = Date.now()) {
+  mark(g, i, on, now);
+  if (on && g.phase === "cut" && !here(g).includes(g.who)) turn(g, now);
 }
 /** Passe à la suite si plus personne n'est attendu ; donne la pince à quelqu'un d'autre si la personne qui la tient est absente. */
 function settle(g, now) {

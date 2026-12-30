@@ -76,6 +76,11 @@ test("absents : la pince passe à quelqu'un d'autre, tout le monde absent met en
   seats(h).forEach(i => cc.presence(h, i, false, T + GRACE)); assert.equal(cc.due(h), 0); assert.equal(cc.tick(h, T + 9e6), false);
 });
 
+test("la pince ne reste pas chez une personne partie quand quelqu'un revient", () => {
+  const g = go(5), w = g.who, others = seats(g).filter(i => i !== w); others.forEach(i => cc.presence(g, i, false, T)); cc.tick(g, T + GRACE); cc.drop(g, w, T + GRACE);
+  cc.presence(g, others[0], true, T + 2 * GRACE); assert.equal(g.who, others[0]); assert.equal(g.phase, "cut"); assert.ok(cut(g, others[1], 0, T + 2 * GRACE));
+});
+
 test("départs : la partie continue tant qu'il reste trois joueurs et les deux camps", () => {
   const g = go(6), tech = seats(g).filter(i => !g.sab[i]); cc.drop(g, tech[0], T); assert.equal(g.phase, "cut"); assert.notEqual(g.who, tech[0]);
   seats(g).filter(i => g.sab[i]).forEach(i => cc.drop(g, i, T)); assert.equal(g.result, "arret");
@@ -104,7 +109,7 @@ test("coupures et départs au hasard : la partie avance toujours et se termine",
       if (g.paused) { const back = seats(g).find(x => !g.gone[x]); cc.presence(g, back, true, now += 5000); }
       if (g.phase === "role" && !g.off[i]) cc.act(g, i, { t: "ready" }, now);
       if (g.phase === "look" && !g.off[i]) say(g, i, 0, false, now);
-      if (g.phase === "cut") { assert.ok(!g.gone[g.who], "pince chez quelqu'un de parti"); if (!g.off[g.who] && Math.random() < .5) cut(g, ...(find(g, 0) || find(g, 1) || find(g, 2)), now); }
+      if (g.phase === "cut") { assert.ok(!g.gone[g.who] || seats(g).every(x => g.gone[x] || g.off[x]), "pince chez quelqu'un de parti"); if (!g.off[g.who] && Math.random() < .5) cut(g, ...(find(g, 0) || find(g, 1) || find(g, 2)), now); }
       if (Math.random() < .4 && g.phase !== "end") { const d = cc.due(g); assert.ok(d > 0, "aucune échéance"); now = Math.max(now, d); assert.equal(cc.tick(g, now), true, "réveil sans effet"); }
       seats(g).forEach(x => cc.view(g, x, now));
     }

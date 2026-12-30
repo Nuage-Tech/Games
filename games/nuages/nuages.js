@@ -311,7 +311,7 @@ room=NG.solo({
     return j.phase==="build"?{i:j.need.findIndex((x,i)=>x.n&&!j.ready[i])}:{};
   },
   open(v,j){v.cap=v.cap.map((c,i)=>j.gone[i]?-1:c)},
-  salon:{one:"2 ou 3 joueurs. On se passe le téléphone pour les ordres secrets.",
+  salon:{best:"salon",one:"2 ou 3 joueurs. On se passe le téléphone pour les ordres secrets.",
   game:"nuages",min:3,setup:$("setup"),show,options:opts,
   describe:o=>`${o.turns} tours, négociations de ${{90:"1 min 30",150:"2 min 30",240:"4 min"}[o.talk]}, au plus ${Math.round(TIME[o.talk]*o.turns/5)*5+5} minutes environ. 3 à 6 joueurs. Réglages : bouton « ? ».`,
   onState,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";sel=ask=null;picks=[];peer=-1;$("info").textContent="";$("title").textContent="La Guerre des toits";["mail","pause","toast"].forEach(i=>$(i).classList.add("hide"))}}

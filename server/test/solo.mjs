@@ -16,7 +16,7 @@ async function open(game, players, opts = {}) {
   await ctx.addInitScript(o => { localStorage.setItem("ng.sound", "false"); for (const k in o) localStorage.setItem("ng.opt." + k, JSON.stringify(o[k])); }, opts);
   const p = await ctx.newPage(); p.game = game; p.shot = new Set(); p.setDefaultTimeout(8000);
   p.on("pageerror", e => errors.push(`${game} : ${e.message}`)); p.on("console", m => m.type() === "error" && errors.push(`${game} : ${m.text()}`));
-  await p.goto(`${SITE}/${game}.html`);
+  await p.goto(`${SITE}/${game}.html`); await p.click("text=Un seul téléphone");
   for (const n of NAMES.slice(0, players)) { assert.ok(n === "Alice" || n === "Bruno" && game === "mousses" || !(await p.isDisabled("#start")) || players > 1); await p.fill("#name", n); await p.press("#name", "Enter"); }
   await look(p, "entree"); await p.click("#start"); await p.waitForFunction(() => document.querySelector("#setup").classList.contains("hide"));
   return p;

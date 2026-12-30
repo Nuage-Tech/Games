@@ -237,7 +237,7 @@ room=NG.solo({
   /* tout le monde autour du même écran : on choisit quel vaisseau agit, et le jour finit pour tous */
   turn:(j,{chosen})=>j.phase==="night"?{}:{i:chosen,all:range(j.n)},
   open(v,j){if(j.phase==="day"){v.sig=j.comets.map(({p,s,n})=>({p,s,n}));v.eyes=[]}},
-  salon:{one:"Tout l’équipage autour du même écran. Une tablette, c’est encore mieux.",
+  salon:{best:"salon",one:"Tout l’équipage autour du même écran. Une tablette, c’est encore mieux.",
   game:"mousses",min:2,setup:$("setup"),show,options:()=>({level:NG.opt("mousses.level",1),time:NG.opt("mousses.time",240)}),
   describe:o=>`Niveau ${LEVEL[o.level].toLowerCase()}, ${DAYS.find(d=>d[0]===o.time)[1]} au plus par jour. Environ 30 minutes, 2 à 5 joueurs. Réglages : bouton « ? ».`,
   onState,onLeave:()=>{timers.forEach(clearTimeout);timers=[];clearInterval(clock);s=g=null;seen="";toast("");$("info").textContent="";$("info").classList.remove("late");["morning","team","pause"].forEach(i=>$(i).classList.add("hide"))}}

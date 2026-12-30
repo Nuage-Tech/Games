@@ -146,7 +146,7 @@ room=NG.solo({
     if(!seen(`l${j.no}`))return {key:`l${j.no}`,gate:"lire"};
     const i=next(j.pins);return {i,key:`v${j.no}-${i}`,say:"Prends le téléphone et accroche tes pinces en secret."};
   },
-  salon:{one:"3 à 6 joueurs. On se passe le téléphone pour écrire, puis pour voter.",
+  salon:{best:"salon",one:"3 à 6 joueurs. On se passe le téléphone pour écrire, puis pour voter.",
   game:"motsenlair",min:3,setup:$("setup"),show,options:()=>({n:NG.opt("motsenlair.n",8),x:NG.opt("motsenlair.x",1)}),
   describe:o=>`${o.n} phrases, environ ${TIME[o.n]} minutes${o.x>1?", temps doublé":""}. 3 à 8 joueurs. Réglages : bouton « ? ».`,
   onState,onReply:m=>{if(m.t==="dit"&&g&&m.r===g.r){$("werr").textContent="Écris une réponse.";$("win").focus()}},

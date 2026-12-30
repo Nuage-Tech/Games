@@ -31,6 +31,8 @@
     const go = foot.querySelector('#start'), back = foot.querySelector('#resume'), err = foot.querySelector('.serr');
     const cover = el('section', 'card hide handoff', '<div></div><div><h2 class="who-big"></h2><p class="note"></p><div class="more"></div></div><div class="actions"><button type="button" class="big-btn"></button></div>');
     t.setup.after(cover);
+    const saved = function () { const x = NG.store.get(key, null); return x && Date.now() - x.t < KEEP ? x : null; };
+    if (saved()) t.first = 'un';      /* une partie à reprendre passe avant le mode conseillé */
     const net = NG.salon(t);
     NG.playerSetup({ players: names, min: o.min, max: o.max });
 
@@ -51,7 +53,6 @@
       NG.keepAwake(true); run();
     }
     function save() { NG.store.set(key, g.phase === 'end' ? null : { t: Date.now(), g: g, who: who, opts: opts, gid: gid, done: done, chosen: chosen, stop: stop }); }
-    const saved = function () { const x = NG.store.get(key, null); return x && Date.now() - x.t < KEEP ? x : null; };
     function offer() { back.classList.toggle('hide', !saved()); }
     function resume() {
       const x = saved(); if (!x) { offer(); return; }

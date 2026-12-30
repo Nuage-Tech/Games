@@ -163,7 +163,7 @@ room=NG.solo({
     if(j.phase!=="guess")return {};
     const who=names[j.now.i];return {all:names.map((_,i)=>i).filter(i=>i!==j.now.i),key:`r${j.past.length}`,timed:true,who:`Le gâteau ${NG.de(who)}`,say:`Posez le téléphone au milieu de la table et reconstituez-le ensemble. ${who} ne dit rien !`,go:"On commence"};
   },
-  salon:{one:"Chacun prépare un gâteau à son tour, les autres le reconstituent ensemble.",
+  salon:{best:"salon",one:"Chacun prépare un gâteau à son tour, les autres le reconstituent ensemble.",
   game:"quatrequarts",min:3,setup:$("setup"),show,options:opts,
   describe:o=>nb(`${o.rounds===2?"Deux gâteaux":"Un gâteau"} par personne, ${o.extra?"avec une part en trop":"sans part en trop"}, temps ${o.time==="long"?"long":"normal"}. 3 à 6 joueurs. Réglages : bouton « ? ».`),
   onState,onReply,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);clearTimeout(draft);s=g=null;seen="";sel=-1;$("info").textContent="";NAME.textContent="Quatre-quarts";NAME.className="";["toast","pause"].forEach(i=>$(i).classList.add("hide"))}}

@@ -146,7 +146,7 @@ room=NG.solo({
     if(j.phase==="check")return {all:rest,key:`c${j.no}`,who:`Tous, sauf ${who}`,say:"Regardez ensemble si des indices se ressemblent.",go:"On compare"};
     return j.phase==="guess"?{i:j.who,key:`g${j.no}`,say:"Les indices sont prêts. À toi de deviner !"}:{};
   },
-  salon:{one:"On se passe le téléphone pour écrire les indices.",
+  salon:{best:"salon",one:"On se passe le téléphone pour écrire les indices.",
   game:"echo",min:3,setup:$("setup"),show,options:()=>({n:NG.opt("echo.n",10),x:NG.opt("echo.x",1)}),
   describe:o=>`${o.n} salles, environ ${TIME[o.n]} minutes${o.x>1?", temps doublé":""}. 3 à 8 joueurs. Réglages : bouton « ? ».`,
   onState,onReply:m=>{if(m.t==="dit"&&g&&m.r===g.r){$("werr").textContent=NO[m.why];if(m.why!=="deux"&&!$("c0").value.trim())$("c0").focus()}},

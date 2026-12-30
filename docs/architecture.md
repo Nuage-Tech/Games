@@ -330,6 +330,10 @@ Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à u
 - **La Nuit la plus courte** : `mine`, `moves` et `now` restent sur le serveur jusqu'à la fin. Pendant la nuit, seul le nombre de joueurs prêts est montré.
 - **Essai complet** : `npm run test:simultanes` (cinq téléphones simulés, environ trois minutes).
 
+### Mode conseillé (30 décembre 2026)
+
+Dans les dix jeux qui ont les deux modes, `best: "un"` ou `best: "salon"` (option de `NuageGames.salon`) dit lequel est le plus adapté : la page s'ouvre dessus et son bouton porte la mention « Conseillé ». Aujourd'hui, « Un seul téléphone » pour L'Intrus, « Chacun son téléphone » pour les neuf autres. Une partie à reprendre passe avant : la page s'ouvre alors sur le mode de cette partie.
+
 ### Un seul téléphone pour un jeu de salon (30 décembre 2026)
 
 Un seul écho, Mots en l'air, Quatre-quarts, Les Mousses de l'espace et La Guerre des toits se jouent aussi à un seul téléphone. `shared/js/solo.js` charge dans la page les mêmes règles que le serveur (`server/src/jeux/<jeu>.js`, importées à la demande) et donne à `onState` le même état qu'en salon, avec `solo: true`. Aucune règle n'est écrite deux fois, et `server/` n'a pas changé.

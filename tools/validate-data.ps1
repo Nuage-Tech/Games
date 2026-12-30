@@ -41,6 +41,7 @@ $schemas = @{
   'scale'   = @{ list='items';   required=@('id','left','right') }
   'lexicon' = @{ list='items';   required=@('id','word','grammar','definition') }
   'choice'  = @{ list='items';   required=@('id','theme','question','answers','source') }
+  'prompts' = @{ list='items';   required=@('id','kind','text') }
   'timeline'= @{ list='items';   required=@('id','text','explanation') }
 }
 # Particularités de certains jeux (type "words" partagé) : champs obligatoires et contrôles de forme

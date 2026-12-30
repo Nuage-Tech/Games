@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7dc6f">
+<title>Mots en l’air</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/motsenlair/motsenlair.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Mots en l’air</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <div class="yard" aria-hidden="true"></div>
+    <h2>Complète la phrase, fais rire la cour <small>3 à 8 joueurs, un téléphone chacun</small></h2>
+  </section>
+
+  <section id="write" class="card hide">
+    <p class="step"></p>
+    <div class="ask"></div>
+    <form id="wform" autocomplete="off">
+      <div class="tag" id="wtag"></div>
+      <div class="lab"><label for="win">Ta réponse</label><button type="button" class="link" id="other">Changer de phrase</button></div>
+      <textarea id="win" maxlength="60" rows="2" enterkeyhint="send" placeholder="Le plus drôle possible"></textarea>
+      <p class="err"><span id="werr" role="alert"></span><span id="wcount"></span></p>
+      <div class="actions duo"><button type="submit" class="big-btn">Étendre</button><button type="button" class="alt" id="dry">Je sèche</button></div>
+    </form>
+  </section>
+
+  <section id="wait" class="card hide">
+    <p class="step"></p>
+    <div class="line one" id="vcloth"></div>
+    <h2 id="vtitle"></h2>
+    <p class="note" id="vnote"></p>
+    <div class="await" id="vcrew"></div>
+  </section>
+
+  <section id="vote" class="card hide">
+    <p class="step"></p>
+    <div class="ask"></div>
+    <div class="line" id="vlist"></div>
+    <div class="actions"><div class="tray"><span id="tray" role="status"></span><button type="button" class="link" id="undo">Reprendre</button></div><button type="button" class="big-btn" id="pin"></button></div>
+  </section>
+
+  <section id="show" class="card hide">
+    <p class="step"></p>
+    <div class="ask"></div>
+    <div class="line" id="slist"></div>
+    <div class="rows" id="srank"></div>
+    <div class="actions"><button type="button" class="big-btn" id="snext"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <div class="yard" aria-hidden="true"></div>
+    <h2 id="etitle"></h2>
+    <div class="rows" id="erank"></div>
+    <h3 id="btitle">Le plus beau linge</h3>
+    <div id="best"></div>
+    <div class="actions duo"><button type="button" class="big-btn" id="again"></button><button type="button" class="alt" id="menu">Quitter</button></div>
+  </section>
+</main>
+<div class="flash hide" id="pause"><h2>Pause</h2><p>Plus personne n’est connecté. La partie reprend dès que quelqu’un revient.</p></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="shared/js/icons.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/motsenlair/motsenlair.js"></script>
+</body>
+</html>

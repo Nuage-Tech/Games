@@ -36,7 +36,7 @@ try {
 
   Write-Host "`n[2] Jeux migrés (page + CSS + JS + données JSON)"
   # jeu = nombre d'éléments attendus dans data/<jeu>.json (liste "questions" pour pref, "items" pour les autres)
-  $migrated = [ordered]@{ pref=220; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=259; quiz=360; cheveux=125; alouche=18; dansordre=13; frise=463; longueur=80; baratin=72; telephone=60; pareil=80; quizeclair=260; quatrequarts=821; echo=300 }
+  $migrated = [ordered]@{ pref=220; quidenous=30; intrus=36; bombe=35; '10secondes'=32; motinterdit=35; lelien=24; personnagemystere=60; plusoumoins=259; quiz=360; cheveux=125; alouche=18; dansordre=13; frise=463; longueur=80; baratin=72; telephone=60; pareil=80; quizeclair=260; quatrequarts=821; echo=300; motsenlair=150 }
   foreach($g in $migrated.Keys){
     Write-Host "  -- $g"
     $p = Get-Http "$g.html"
@@ -58,7 +58,7 @@ try {
     Check 'aucune URL absolue' (($p.Content + $js.Content + $css.Content) -notmatch '(?:src|href|url)\(?=?["'']?/[^/]')
   }
   Write-Host "`n[3] Jeux sans fichier de données (page + CSS + JS)"
-  foreach($g in 'duel','bonbon','doigts','gobenuages','brasdefer','silence','palet','orage','galopade','menteurs','nuit','equipage','enquete','marche','casse','nuages','bal','mousses'){
+  foreach($g in 'duel','bonbon','doigts','gobenuages','brasdefer','silence','palet','orage','galopade','menteurs','nuit','equipage','enquete','marche','casse','nuages','bal','allumeciel','mousses'){
     $p = Get-Http "$g.html"
     Check "$g.html répond 200" ((Status $p) -eq 200)
     Check "$g.html sans <style> ni script inline" (($p.Content -notmatch '<style') -and ($p.Content -notmatch '<script>\s*\S'))

@@ -34,6 +34,8 @@
    * o.first           mode ouvert à la place du mode conseillé (facultatif)
    * o.one             phrase affichée sous « Un seul téléphone » (facultatif)
    * o.only            vrai si le jeu ne se joue qu'à plusieurs téléphones : pas de choix du mode
+   * o.table           jeu de plateau : { create, join, wait }, textes des boutons d'entrée et de l'attente. Les téléphones ne sont pas
+   *                   des joueurs : pas de prénom à l'entrée, le serveur nomme les places, et la salle d'attente compte des téléphones
    * o.options()       réglages choisis sur ce téléphone ; o.describe(réglages) : la phrase affichée dans la salle d'attente
    * o.show(section)   affiche une section du jeu, ou la salle d'attente
    * o.onState(état)   appelé à chaque changement pendant une partie ; état.g vient du serveur, état.fresh = premier état reçu
@@ -88,17 +90,18 @@
     function cancel() { if (me && !state) { drop(); me = null; busy = false; bar.classList.add('hide'); } }
     function draw() {
       codeRow.classList.toggle('hide', !joining);
-      go.textContent = busy ? 'Connexion…' : joining ? 'Rejoindre la partie' : 'Créer une partie'; go.disabled = busy;
-      swap.textContent = joining ? 'Créer une partie' : 'Rejoindre avec un code';
+      go.textContent = busy ? 'Connexion…' : joining ? 'Rejoindre la partie' : o.table ? o.table.create : 'Créer une partie'; go.disabled = busy;
+      swap.textContent = joining ? (o.table ? o.table.create : 'Créer une partie') : o.table ? o.table.join : 'Rejoindre avec un code';
     }
     nameIn.value = NG.store.get('moi', '');
     swap.onclick = function () { joining = !joining; err.textContent = ''; draw(); if (joining) codeIn.focus(); };
+    if (o.table) { nameIn.hidden = true; form.querySelector('[for=sname]').hidden = true; }
     form.onsubmit = function (e) {
       e.preventDefault(); if (busy) return;
-      const name = nameIn.value.trim(), code = codeIn.value.trim().toUpperCase();
-      if (!name) { err.textContent = WHY.prenom; nameIn.focus(); return; }
+      const name = o.table ? '' : nameIn.value.trim(), code = codeIn.value.trim().toUpperCase();
+      if (!name && !o.table) { err.textContent = WHY.prenom; nameIn.focus(); return; }
       if (joining && !/^[A-Z]{4}$/.test(code)) { err.textContent = 'Le code a 4 lettres.'; codeIn.focus(); return; }
-      NG.store.set('moi', name); err.textContent = ''; busy = true; draw();
+      if (name) NG.store.set('moi', name); err.textContent = ''; busy = true; draw();
       if (joining) { join(code, name); return; }
       fetch(NG.salonURL + '/salons?jeu=' + o.game, { method: 'POST' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (d) { join(d.code, name, true); }).catch(function () { stop('reseau'); });
@@ -192,11 +195,12 @@
     function lobby(m) {
       const boss = m.me === m.host, n = m.players.length, lead = m.players[m.host].name;
       qr(me.code); room.querySelector('.code').textContent = me.code;
-      room.querySelector('.count').innerHTML = n + (n > 1 ? ' joueurs' : ' joueur') + (boss ? '' : ' <small>On attend que ' + esc(lead) + ' lance la partie</small>');
+      room.querySelector('.count').innerHTML = o.table ? n + ' téléphone' + (n > 1 ? 's' : '') + ' sur ' + o.min + (boss ? '' : ' <small>' + o.table.wait + '</small>') :
+        n + (n > 1 ? ' joueurs' : ' joueur') + (boss ? '' : ' <small>On attend que ' + esc(lead) + ' lance la partie</small>');
       room.querySelector('.chips').innerHTML = m.players.map(function (p, i) {
         const kick = boss && i !== m.me;
-        return '<span class="' + (p.off ? 'away' : '') + '"' + (kick ? ' role="button" tabindex="0" data-i="' + i + '" aria-label="Retirer ' + esc(p.name) + '"' : '') + '>' + NG.avatar(p.name, i) + esc(p.name) +
-          (i === m.me ? ' (toi)' : p.off ? ' (absent)' : '') + (kick ? ' <i class="x" aria-hidden="true">✕</i>' : '') + '</span>';
+        return '<span class="' + (p.off ? 'away' : '') + '"' + (kick ? ' role="button" tabindex="0" data-i="' + i + '" aria-label="Retirer ' + esc(p.name) + '"' : '') + '>' + (o.table ? '' : NG.avatar(p.name, i)) + esc(p.name) +
+          (i === m.me ? (o.table ? ' (ce téléphone)' : ' (toi)') : p.off ? ' (absent)' : '') + (kick ? ' <i class="x" aria-hidden="true">✕</i>' : '') + '</span>';
       }).join('');
       room.querySelector('.note').textContent = o.describe(m.opts);
       const b = room.querySelector('.big-btn');

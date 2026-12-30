@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -517,6 +517,20 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Contenus** : métiers, cadeaux et météos ont leurs règles dans `mousses.js`, leurs textes et dessins dans `games/mousses/dessins.js`, sous le même identifiant et dans le même ordre (vérifié par `npm test`).
 - **Équilibrage** : `node test/mousses.sim.mjs [parties] [attention]`. À relancer si on change un nombre en tête de `mousses.js`.
 - **Essai complet** : `npm run test:mousses` (quatre téléphones simulés, environ deux minutes) ; `node test/mousses.mjs "" 2` ou `5` pour les autres nombres de joueurs.
+
+## Les Sorciers rivaux (30 décembre 2026)
+
+`sorciers.html`, 4 à 6 joueurs en deux équipes, trois téléphones dans la même pièce. Première tuile de l'étagère « Plateau » de l'accueil, réservée aux jeux joués autour d'un téléphone posé au milieu de la table. Univers : cour de pierre moussue et laiton, grimoires de parchemin, police Grenze Gotisch. Aucun fichier dans `data/`.
+
+- **Places** : les téléphones ne sont pas des joueurs. Un jeu qui exporte `names` donne un nom à chaque place du salon ; l'option `table` de `NuageGames.salon` retire le prénom à l'entrée. La place 0 est le plateau, les places 1 et 2 les équipes. Les prénoms sont saisis ensuite (phase `equipes`) et servent aux rôles et aux statistiques.
+- **Règles** : `server/src/jeux/sorciers.js`. Phases `equipes`, `pret`, `duel` (temps réel), puis `pret` ou `end`. Si un téléphone s'absente, tout se met en pause et les échéances sont décalées.
+- **Secrets** : `view` n'envoie jamais aux grimoires les sorts en vol, leur signe, ni l'état des tours. Le jeu repose là-dessus : il faut regarder le plateau pour se défendre.
+- **Sur le grimoire seulement** : le mélange et le tracé. Le serveur ne reçoit que le sort lancé et sa qualité (`cast`), le signe reconnu (`shield`) et la fin d'un effet (`clean`).
+- **Tracés** : `games/sorciers/traces.js`, sans dépendance ni page, donc testé par `npm test`. Compare le trait à des modèles, dans les deux sens. Seuils `NET` et `MOYEN` selon le niveau.
+- **Fichiers** : `dessins.js` (noms, dessins, sons fabriqués sur place), `plateau.js` (arène en canvas, lisible des deux côtés), `grimoire.js` (chaudron, page, effets reçus), `sorciers.js` (choix de l'écran). Sorts et ingrédients : mêmes numéros que le serveur.
+- **Tête en bas** : le grimoire est retourné en CSS ; `spot` et le lancer en tiennent compte.
+- **Équilibrage** : `node test/sorciers.sim.mjs [parties]`. À relancer si on change un nombre en tête de `sorciers.js`.
+- **Essai complet** : `npm run test:sorciers` (trois téléphones simulés, environ trois minutes) ; `node test/sorciers.mjs "" paysage` pour les écrans couchés.
 
 ## « Une idée, un bug ? » (30 décembre 2026)
 

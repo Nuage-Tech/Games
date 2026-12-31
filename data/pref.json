@@ -1,7 +1,7 @@
 {
   "schema": "nuage-games/pref@1",
   "game": "pref",
-  "title": "Tu préfères ?",
+  "title": "Cruel dilemme",
   "categories": ["normal", "adultes", "enfants"],
   "questions": [
     {"id": "pref-001", "category": "normal", "a": "Pouvoir voler", "b": "Être invisible"},

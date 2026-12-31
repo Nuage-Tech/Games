@@ -1,4 +1,4 @@
-/* Règles des quatre jeux où tout le monde joue en même temps : Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte. */
+/* Règles des quatre jeux où tout le monde joue en même temps : Téléphone dessiné, Mytho Dico, L'Intrus, La Nuit la plus courte. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as tel from "../src/jeux/telephone.js";

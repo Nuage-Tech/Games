@@ -17,10 +17,10 @@ Règles communes à tous les types :
 - les chemins de ressources (`image`, `sound`, `icon`) sont **relatifs à la racine du site** (ex. `assets/cheveux/messi.jpg`) et le fichier doit exister ;
 - aucun contenu n'est supprimé sans nécessité : pour retirer une question, ajouter `"disabled": true` plutôt que de la supprimer.
 
-## `pref@1` — Tu préfères ? (implémenté, `data/pref.json`)
+## `pref@1` — Cruel dilemme (implémenté, `data/pref.json`)
 
 ```json
-{ "schema": "nuage-games/pref@1", "game": "pref", "title": "Tu préfères ?",
+{ "schema": "nuage-games/pref@1", "game": "pref", "title": "Cruel dilemme",
   "categories": ["normal", "adultes", "enfants"],
   "questions": [ { "id": "pref-001", "category": "normal", "a": "Pouvoir voler", "b": "Être invisible" } ] }
 ```
@@ -110,7 +110,7 @@ Obligatoires : `id`, `theme` (une `key` de `themes`), `text`, `explanation`, `ye
 ```
 Obligatoires : `id`, `left`, `right` (différents). Une même paire ne doit apparaître qu'une fois, dans un sens ou dans l'autre. Textes courts : ils tiennent de chaque côté du cadran sur un petit écran.
 
-## `lexicon@1` : mots rares et définitions (implémenté : baratin, « Baratin »)
+## `lexicon@1` : mots rares et définitions (implémenté : baratin, « Mytho Dico »)
 
 ```json
 { "schema": "nuage-games/lexicon@1", "game": "baratin", "items": [

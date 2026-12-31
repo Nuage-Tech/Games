@@ -1,7 +1,7 @@
 {
   "schema": "nuage-games/lexicon@1",
   "game": "baratin",
-  "title": "Baratin",
+  "title": "Mytho Dico",
   "items": [
     {"id": "baratin-001", "word": "Callipyge", "grammar": "adjectif", "definition": "Qui a de belles fesses"},
     {"id": "baratin-002", "word": "Nycthémère", "grammar": "nom masculin", "definition": "Durée de vingt-quatre heures, soit un jour et une nuit"},

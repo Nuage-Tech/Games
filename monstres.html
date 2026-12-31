@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc61a">
+<title>Monstres en ville</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/monstres/monstres.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Monstres en ville</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Cette ville est trop petite pour deux monstres <small>4 à 6 joueurs en deux équipes, 3 téléphones dans la même pièce</small></h2>
+    <div class="hero"><img src="assets/monstres/croque.webp" alt="" width="360" height="360"><img src="assets/monstres/barba.webp" alt="" width="360" height="360"></div>
+    <p class="note">Le téléphone qui crée la partie devient la ville et se pose au milieu. Chaque équipe en prend un autre : une personne fait les jambes, l’autre les bras.</p>
+  </section>
+
+  <section id="team" class="card hide">
+    <h2>Votre monstre</h2>
+    <form id="tform">
+      <div class="mons" id="mons" role="radiogroup" aria-label="Votre monstre"></div>
+      <label for="n0">Vos prénoms</label>
+      <input type="text" id="n0" maxlength="14" autocomplete="off" placeholder="Premier prénom">
+      <input type="text" id="n1" maxlength="14" autocomplete="off" placeholder="Deuxième prénom" aria-label="Deuxième prénom">
+      <input type="text" id="n2" maxlength="14" autocomplete="off" placeholder="Troisième (facultatif)" aria-label="Troisième prénom, facultatif">
+      <p class="serr" id="terr" role="alert"></p>
+      <div class="actions"><button type="submit" class="big-btn" id="tgo"></button></div>
+    </form>
+    <div id="twait" class="hide"><p class="note" id="twtext"></p><div class="actions"><button type="button" class="alt" id="tundo">Modifier</button></div></div>
+  </section>
+
+  <section id="ready" class="card hide">
+    <div id="rlast"></div>
+    <h2 id="rtitle"></h2>
+    <div class="roles" id="rroles"></div>
+    <p class="note" id="rnote"></p>
+    <div class="actions duo"><button type="button" class="big-btn" id="rgo"></button><button type="button" class="alt leave"><span class="q1">Quitter</span><span class="q2">Vraiment ?</span></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <div id="eimg"></div>
+    <h2 id="etitle"></h2>
+    <p class="note" id="etext"></p>
+    <table class="duo-st" id="est"></table>
+    <div class="actions"><button type="button" class="alt" id="equit">Quitter</button></div>
+  </section>
+</main>
+
+<!-- La ville : posée à plat, lisible des deux côtés -->
+<div id="board" class="flat hide"><div id="stage"><canvas id="arena"></canvas><div id="flash"></div><div id="bams" aria-hidden="true"></div>
+  <div class="side s0"><div class="bar"><span class="nom"></span><div class="hp"><u></u><i></i></div><div class="rg"><i></i></div><div class="clock"></div></div><div class="msg" role="status"></div><div class="foot"></div></div>
+  <div class="side s1" aria-hidden="true"><div class="bar"><span class="nom"></span><div class="hp"><u></u><i></i></div><div class="rg"><i></i></div><div class="clock"></div></div><div class="msg"></div><div class="foot"></div></div>
+  <button type="button" class="quit" id="bquit" aria-label="Quitter la partie"><span class="q1">✕</span><span class="q2">Quitter ?</span></button>
+</div></div>
+
+<!-- La télécommande : un monstre par équipe -->
+<div id="ctl" class="flat hide"><canvas id="dos" aria-hidden="true"></canvas><div id="veil"></div>
+  <div id="arms"><div class="who" id="warms"></div><button type="button" class="act hold" id="hold1" aria-label="Souffle, côté bras : tenir"></button><p id="ahint" role="status"></p></div>
+  <div id="gauge" aria-hidden="true"><i id="rage"></i></div>
+  <div id="legs"><div class="who" id="wlegs"></div><div id="ring"><div id="knob"></div></div><button type="button" class="act hold" id="hold0" aria-label="Souffle, côté jambes : tenir"></button><button type="button" class="act" id="jump"><i></i></button></div>
+  <button type="button" class="quit" id="gquit" aria-label="Quitter la partie"><span class="q1">✕</span><span class="q2">Quitter ?</span></button>
+  <div id="down" class="hide"><b>À terre !</b><p>Tapez vite, tous ensemble</p><div id="dn"></div></div>
+</div><div id="count" class="hide" aria-hidden="true"></div>
+<div id="pause" class="hide" role="status"><div><h2>Pause</h2><p id="ptext"></p><button type="button" class="alt leave"><span class="q1">Quitter la partie</span><span class="q2">Vraiment ?</span></button></div></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/monstres/scene.js"></script>
+<script src="games/monstres/monde.js"></script>
+<script src="games/monstres/dessins.js"></script>
+<script src="games/monstres/plateau.js"></script>
+<script src="games/monstres/manette.js"></script>
+<script src="games/monstres/monstres.js"></script>
+</body>
+</html>

@@ -20,14 +20,16 @@ import * as allumeciel from "./jeux/allumeciel.js";
 import * as mousses from "./jeux/mousses.js";
 import * as sorciers from "./jeux/sorciers.js";
 import * as abordage from "./jeux/abordage.js";
+import * as monstres from "./jeux/monstres.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
  * Un jeu où les téléphones ne sont pas des joueurs (un plateau, des équipes) ajoute { names }, le nom de chaque place, voir jeux/sorciers.js.
+ * Un jeu qui bouge sans arrêt peut répondre "plateau" à tick (seule la place 0 est prévenue) et "muet" à act (personne ne l'est), voir jeux/monstres.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, abordage };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, abordage, monstres };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */
@@ -92,10 +94,10 @@ export class Salon extends DurableObject {
   }
   send(ws) { const id = ws.deserializeAttachment()?.id; if (id) try { ws.send(this.view(id)); } catch { /* en cours de fermeture */ } }
   /** Enregistre et prévient tous les téléphones. soft : simple geste de jeu, l'enregistrement peut attendre en temps réel. */
-  async commit(soft) {
+  async commit(soft, only) {
     this.arm();
     if (!(soft && GAMES[this.s.game].live?.(this.s.g) && Date.now() - this.saved < SAVE)) await this.save();
-    this.ctx.getWebSockets().forEach(w => this.send(w));
+    if (only === undefined) this.ctx.getWebSockets().forEach(w => this.send(w)); else this.socketsOf(this.s.players[only].id).forEach(w => this.send(w));
   }
 
   /** Jeux en temps réel : réveille le salon à la prochaine échéance. L'attente en cours empêche la mise en sommeil. */
@@ -107,7 +109,8 @@ export class Salon extends DurableObject {
   async beat() {
     const g = this.s?.g;
     if (!g) return;
-    if (GAMES[this.s.game].tick(g)) await this.commit(true); else this.arm();
+    const late = GAMES[this.s.game].tick(g);
+    if (late) await this.commit(true, late === "plateau" ? 0 : undefined); else this.arm();
   }
   presence(p, on) { const s = this.s; if (s.g) GAMES[s.game].presence?.(s.g, s.players.indexOf(p), on); }
 
@@ -144,6 +147,10 @@ export class Salon extends DurableObject {
       const late = game.tick?.(s.g);   /* une échéance vient de passer : elle compte avant ce geste */
       m.boss = boss;
       ok = game.act(s.g, i, m) || late;
+      if (ok === "muet" || ok === "plateau") {   /* geste accepté sans rien annoncer, ou refusé alors que seul le plateau a bougé */
+        if (ok === "muet") s.last = Date.now();
+        return late ? this.commit(true, late === "plateau" ? 0 : undefined) : undefined;
+      }
       if (typeof ok === "object") {
         /* { say } : réponse à ce seul téléphone ; { give, id } : fichier demandé ; { keep } : fichiers à ranger avec le nouvel état */
         const { say, give, id: file, keep } = ok;

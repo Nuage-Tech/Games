@@ -1,0 +1,123 @@
+/* Monstres en ville : affiche de film catastrophe, jaune vif et encre, sur une ville miniature. Croquebitume rouge, Barbanouk bleu. */
+:root{--bg:#ffc61a;--ink:#1c1a33;--display:"Gasoek One",sans-serif;--title:400;--paper:#fff8e6;--paper-ink:#1c1a33;--paper-lip:#1c1a33;
+  --btn:#f0371f;--btn-ink:#fff;--btn-lip:#8f1409;--alt:#1c1a33;--alt-ink:#fff8e6;--alt-lip:#000;--chip:rgba(28,26,51,.1);--hot:#ffc61a;--hot-ink:#1c1a33}
+/* la ligne des toits, en bas de page */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  linear-gradient(#1c1a33,#1c1a33) 4% 100%/11% 24% no-repeat,linear-gradient(#1c1a33,#1c1a33) 18% 100%/9% 36% no-repeat,linear-gradient(#1c1a33,#1c1a33) 33% 100%/14% 19% no-repeat,linear-gradient(#1c1a33,#1c1a33) 50% 100%/10% 31% no-repeat,linear-gradient(#1c1a33,#1c1a33) 68% 100%/15% 22% no-repeat,linear-gradient(#1c1a33,#1c1a33) 83% 100%/9% 41% no-repeat,linear-gradient(#1c1a33,#1c1a33) 98% 100%/12% 27% no-repeat,linear-gradient(#1c1a33,#1c1a33) 0 100%/100% 9% no-repeat,
+  repeating-conic-gradient(from 0deg at 50% 30%,#ffd447 0 9deg,#ffc61a 9deg 18deg)}
+header>div{font-size:clamp(1.2rem,5.700vw,1.6rem)}
+h2{font-size:1.75rem;line-height:1.1}
+h2 small{display:block;margin-top:9px;font:500 .95rem/1.35 Rubik,sans-serif}
+.back,.ng-fab{background:#1c1a33;color:#fff8e6}
+.hero{display:grid;grid-template-columns:1fr 1fr;margin:-4px 0 6px;pointer-events:none}
+.hero img{width:100%;height:auto;max-height:27vh;object-fit:contain}.hero img:last-child{transform:scaleX(-1)}
+#setup .door{margin-top:0}#setup .door .actions{padding-top:10px}
+#setup .door label[hidden],#setup .door input[hidden]{display:none}
+
+.mons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mons button{display:block;padding:6px 4px 10px;margin:0;background:linear-gradient(var(--c),var(--d));color:#fff;box-shadow:none;border:5px solid transparent;opacity:.62;font:400 1rem/1.1 var(--display)}
+.mons button:active:not(:disabled){transform:scale(.97);box-shadow:none}
+.mons button[aria-checked=true]{opacity:1;border-color:#1c1a33}
+.mons button:disabled{opacity:.25;filter:grayscale(1)}
+.mons img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain}
+#tform{flex:1;display:flex;flex-direction:column;text-align:left}
+#team:not(.hide)>#twait:not(.hide){flex:1;display:flex;flex-direction:column}
+#tform label{font-weight:700;margin-bottom:6px}#tform input{flex:none;margin-bottom:8px}
+#tform .serr{margin-top:2px}
+img.big{display:block;margin:0 auto 6px;width:min(220px,30vh);height:auto}img.lose{filter:none}
+
+.roles{display:grid;gap:10px;margin:4px 0 12px}
+.roles div{display:grid;grid-template-columns:54px 1fr;gap:0 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:18px;background:var(--chip)}
+.roles svg{grid-row:1/3;width:50px;height:50px}
+.roles b{font:400 1.150rem/1.1 var(--display)}.roles span{font-size:1rem;line-height:1.3}
+.last{padding:10px 14px;margin-bottom:14px;border-radius:16px;background:var(--c);color:#14122a;font-weight:700}
+.leave .q2,.leave.sure .q1{display:none}.leave.sure .q2{display:inline}
+.duo-st{width:100%;border-collapse:collapse;margin-top:12px;font-size:1.05rem}
+.duo-st td,.duo-st th{padding:8px 4px;border-bottom:2px solid rgba(28,26,51,.14);font-weight:700}
+.duo-st th{font:400 .82rem/1.05 var(--display);width:33%}
+.duo-st td:first-child{text-align:left;font-weight:500}.duo-st td:not(:first-child){font-size:1.25rem}
+
+/* ---------- La ville ---------- */
+#board{background:#0f5a74}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:390px;overflow:hidden}
+#arena{position:absolute;left:0;top:0;width:100%;height:100%}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+#bams{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bam{position:absolute;font-family:var(--display);font-weight:400;line-height:1;white-space:nowrap;color:var(--c);-webkit-text-stroke:9px #1c1a33;paint-order:stroke fill;text-shadow:0 5px 0 #1c1a33}
+.side{position:absolute;inset:0;pointer-events:none;text-align:center;color:#fff8e6}
+.side.s1{transform:rotate(180deg)}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;padding:7px 10px 8px 12px;border-radius:16px;background:#1c1a33}
+#board:not([data-p=duel]) .bar{display:none}
+.nom{font:400 .92rem/1 var(--display);text-align:left;color:var(--c)}
+.clock{grid-row:1/4;grid-column:2;font:400 1.5rem/1 var(--display);min-width:62px;font-variant-numeric:tabular-nums}
+.clock.hot{color:#ffc61a}
+.hp,.rg{position:relative;overflow:hidden;height:13px;border-radius:7px;background:rgba(255,248,230,.16)}.rg{height:7px}
+.hp i,.hp u,.rg i{position:absolute;inset:0;border-radius:inherit;transform-origin:0 50%}
+.hp u{background:#fff8e6}.hp i{background:var(--c)}.rg i{background:var(--b)}
+.full .rg i{animation:rage .36s linear infinite alternate}@keyframes rage{to{background:#fff}}
+.low .hp i{animation:low .4s linear infinite alternate}@keyframes low{to{background:#fff}}
+.side .msg{position:absolute;left:18px;right:18px;top:62%;display:grid;justify-items:center;gap:6px;width:max-content;max-width:342px;margin:0 auto;padding:12px 20px 14px;border-radius:20px;background:#1c1a33;border:4px solid var(--c)}
+.side .msg:empty{display:none}
+.side .msg>b{font:400 1.8rem/1.05 var(--display);text-wrap:balance}
+.side .msg>b.ko{font-size:3.4rem;color:#ffc61a}.side .msg:has(.ko){top:72%}
+.side .msg p{font-weight:600;font-size:1.05rem;line-height:1.3;text-wrap:balance}
+.side .msg .ok{padding:6px 16px;border-radius:99px;background:var(--c);color:#14122a;font-weight:800}
+.side .msg .pips{color:#ffc61a}
+.side .foot{position:absolute;left:0;right:0;bottom:22px;display:flex;gap:12px;justify-content:center;pointer-events:auto}
+.side .foot:empty{display:none}.side .foot button{margin:0;min-width:130px}
+#board .quit{position:absolute;left:6px;top:50%;margin-top:-24px;background:rgba(28,26,51,.62);color:#fff8e6;z-index:4}
+
+/* en plein combat, les annonces se rangent au bord pour ne pas cacher l'action */
+#board[data-p=duel] .msg{top:auto;bottom:78px;padding:7px 16px 9px;gap:2px;border-width:3px}#board[data-p=duel] .msg>b{font-size:1.35rem}#board[data-p=duel] .msg p{font-size:.95rem}
+
+/* ---------- La télécommande ---------- */
+#ctl{background:#87d1f0;color:#fff8e6;display:grid;grid-template-rows:minmax(0,57fr) auto minmax(0,43fr);--pad:max(10px,env(safe-area-inset-bottom))}
+#ctl.flat2d{background:linear-gradient(#87d1f0 57%,#3a3c52 57%)}
+#dos{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+#veil{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:3}
+#arms,#legs{position:relative;z-index:1;touch-action:none;min-width:0}
+#legs{background:rgba(28,26,51,.56)}
+.who{position:absolute;display:flex;align-items:center;gap:6px;max-width:calc(100% - 80px);padding:6px 12px 6px 8px;border-radius:99px;background:#1c1a33;font-weight:700;pointer-events:none;overflow-wrap:anywhere}
+.who svg{flex:none;width:22px;height:22px}.who span{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+#warms{left:10px;top:max(10px,env(safe-area-inset-top))}#wlegs{left:10px;top:10px}
+#ctl .quit{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));background:#1c1a33;color:#fff8e6;z-index:4}
+#ahint{position:absolute;left:3%;right:3%;bottom:10px;width:fit-content;margin:0 auto;padding:8px 16px;border-radius:14px;background:#1c1a33;font-weight:700;line-height:1.25;text-align:center;text-wrap:balance;pointer-events:none}
+#ahint.hot{background:#ffc61a;color:#1c1a33}
+#gauge{position:relative;height:16px;background:#1c1a33;z-index:1}
+#gauge i{position:absolute;inset:3px 0;background:var(--b);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}
+#ctl.full #gauge i{animation:rage .3s linear infinite alternate}
+#ring{position:absolute;left:50%;top:54%;width:176px;height:176px;margin:-88px;border-radius:50%;border:5px solid rgba(255,248,230,.5);background:rgba(28,26,51,.5);pointer-events:none}
+#ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:conic-gradient(from -14deg,rgba(255,248,230,.8) 28deg,transparent 0 90deg,rgba(255,248,230,.8) 0 118deg,transparent 0 180deg,rgba(255,248,230,.8) 0 208deg,transparent 0 270deg,rgba(255,248,230,.8) 0 298deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 88%,#000 89%);mask:radial-gradient(farthest-side,transparent 90%,#000 91%)}
+#ring.go{border-color:var(--c)}
+#knob{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#14122a;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#knob svg{width:52px;height:52px}
+#ctl button.act{position:absolute;overflow:hidden;display:grid;place-items:center;align-content:center;gap:1px;width:84px;height:84px;min-height:0;margin:0;padding:0;border-radius:50%;background:#fff8e6;color:#1c1a33;box-shadow:0 6px 0 #1c1a33;touch-action:none;font-size:.92rem}
+.act svg{width:34px;height:34px}.act i{position:absolute;inset:0;background:rgba(28,26,51,.7);transform-origin:50% 100%;transform:scaleY(0)}
+#jump{right:12px;bottom:calc(var(--pad) + 8px)}
+#ctl .hold{--q:0}#ctl button.hold{background:var(--b)}#ctl:not(.full) button.hold{display:none}
+#ctl.full .hold{animation:hold .5s ease-in-out infinite alternate}@keyframes hold{from{box-shadow:0 0 0 3px #1c1a33,0 0 0 5px var(--b)}to{box-shadow:0 0 0 3px #1c1a33,0 0 0 16px transparent}}
+.hold i{background:#fff!important;transform:scaleY(var(--q))!important}.hold svg,.hold b{position:relative}
+#ctl button.hold.in{background:#fff;transform:scale(1.08)}#ctl .hold.in i{background:var(--b)!important}
+#hold0{left:12px;bottom:calc(var(--pad) + 8px)}#hold1{left:12px;bottom:64px}
+#down{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:rgba(143,20,9,.72);touch-action:none}
+#down b{font:400 2.4rem/1 var(--display)}#down p{font-size:1.2rem;font-weight:700}#dn{font:400 6.500rem/1 var(--display);color:#ffc61a}
+#count,#pause{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(28,26,51,.82);color:#fff8e6;text-align:center}
+#count{pointer-events:none;font:400 8rem/1 var(--display);color:#ffc61a}#count.go{background:none;font-size:5rem;-webkit-text-stroke:10px #1c1a33;paint-order:stroke fill}
+#count p{font:400 1.7rem/1.1 var(--display);color:#fff8e6}#count img{width:240px;height:240px;margin:0 auto;display:block;animation:hop .5s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-12px) rotate(4deg)}}
+#pause{z-index:60;padding:20px}#pause p{max-width:340px;margin-bottom:18px}
+.rubble{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+@media (max-height:720px) and (orientation:portrait){.mons{margin-bottom:8px}.mons img{max-height:92px}.mons button{font-size:.92rem;padding-bottom:7px}#tform input{min-height:46px;margin-bottom:6px}
+  .roles{gap:7px}.roles div{padding:6px 10px;grid-template-columns:42px 1fr}.roles svg{width:40px;height:40px}.roles span{font-size:.95rem;line-height:1.2}
+  #ring{width:148px;height:148px;margin:-74px}#knob{width:76px;height:76px;margin:-38px}#ctl button.act{width:74px;height:74px}.hero img{max-height:20vh}h2{font-size:1.5rem}}
+/* téléphone couché : les jambes à gauche, les bras à droite */
+@media (orientation:landscape){
+  #ctl{grid-template-columns:minmax(0,42fr) 16px minmax(0,58fr);grid-template-rows:1fr}
+  #legs{order:-1}#arms{order:1}#gauge{height:auto}#gauge i{inset:0 3px;transform-origin:50% 100%}
+  #hold1{bottom:auto;top:64px;left:12px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .mons img{max-height:74px}.hero{display:none}#wlegs{top:max(10px,env(safe-area-inset-top))}
+  #legs{padding-left:env(safe-area-inset-left)}
+  #count img{width:150px;height:150px}img.big{width:110px}
+}
+#setup .hero,#setup>.note{order:1}#setup .door{order:2}

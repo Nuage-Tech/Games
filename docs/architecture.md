@@ -548,6 +548,21 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Équilibrage** : `node test/abordage.sim.mjs [parties]`. À relancer si on change un nombre en tête de `abordage.js` ou de `mer.js`.
 - **Essai complet** : `npm run test:abordage` (trois téléphones simulés, environ quatre minutes) ; `node test/abordage.mjs "" paysage une` pour les écrans couchés, en une manche, niveau Capitaines.
 
+## Monstres en ville (31 décembre 2026)
+
+`monstres.html`, 4 à 6 joueurs en deux équipes, trois téléphones dans la même pièce. Étagère « Plateau ». Univers : affiche de film catastrophe, ville miniature en 3D, police Gasoek One. Aucun fichier dans `data/`. Places et prénoms comme Les Sorciers rivaux : la place 0 est la ville, les places 1 et 2 les monstres.
+
+- **Règles** : `server/src/jeux/monstres.js`. Le serveur calcule tout le combat (pas de 40 ms, un envoi toutes les 80 ms) : positions, bâtiments, projectiles, hélicoptères. Les téléphones d'équipe n'envoient que des gestes (`go`, `hit`, `guard`, `grab`, `throw`, `jump`, `charge`, `beam`, `swat`, `up`).
+- **Moins de messages** : `tick` répond `"plateau"` quand rien n'a changé pour les équipes, et `act` répond `"muet"` pour un déplacement. `salon.js` ne prévient alors que la place 0, ou personne.
+- **Secrets** : `view` n'envoie aux équipes ni positions, ni énergie, ni gestes adverses. Il faut regarder la ville.
+- **Côtés** : le côté 0 est en bas de la ville. « En haut » sur la télécommande éloigne toujours le monstre de son équipe.
+- **Moteur 3D** : `games/monstres/scene.js`, WebGL 2 sans bibliothèque. Cinq formes instanciées, une ombre portée, des halos. La taille de l'image baisse seule si le téléphone peine. Sans WebGL 2, la ville demande un autre téléphone ; la télécommande reste jouable sans décor.
+- **Fichiers** : `monde.js` (monstres, bâtiments, véhicules), `plateau.js` (mise en scène, caméra, débris), `manette.js` (gestes et monstre vu de dos), `dessins.js` (noms, icônes, sons), `monstres.js` (choix de l'écran).
+- **Portraits** : `assets/monstres/*.webp` sont rendus par le moteur. Après un changement dans `monde.js` : `node test/monstres-images.mjs`.
+- **Clavier** : flèches ou ZQSD, F et J (poings), E (bloquer), G (arracher), T (lancer), B (bond), R (souffle), H (hélicoptère).
+- **Équilibrage** : `node test/monstres.sim.mjs [parties]`. À relancer si on change un nombre en tête de `monstres.js`.
+- **Essai complet** : `npm run test:monstres` (trois téléphones simulés, environ quatre minutes) ; `node test/monstres.mjs "" paysage` pour les écrans couchés.
+
 ## « Une idée, un bug ? » (30 décembre 2026)
 
 Les joueurs signalent un bug, proposent une amélioration ou un nouveau jeu. Chaque message devient un ticket dans un dépôt GitHub **privé** ; rien n'est visible sur le site.

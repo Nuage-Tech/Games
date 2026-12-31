@@ -55,7 +55,7 @@ const foe = t => () => [mon(1 - t).x, mon(1 - t).y];
 async function take(p, t) {
   for (let k = 0; k < 8; k++) {
     const m = mon(t), l = [...g(city).lots].map((v, i) => +v > 1 ? [Math.hypot(lotX(i) - m.x, lotY(i) - m.y), i] : null).filter(Boolean).sort((a, b) => a[0] - b[0])[0]; if (!l) return false;
-    await goTo(p, t, () => [lotX(l[1]), lotY(l[1])], 1.6, 60); if (k === 0) await shot(p, "10-a-portee"); await swipe(p, 1, .3, .8); for (let i = 0; i < 20 && !mon(t).c; i++) await sleep(50); if (mon(t).c) return true; console.log(`  essai ${k + 1} manqué : immeuble à ${Math.hypot(lotX(l[1]) - mon(t).x, lotY(l[1]) - mon(t).y).toFixed(2)}`);
+    await goTo(p, t, () => [lotX(l[1]), lotY(l[1])], 1.6, 60); await goTo(p, t, () => [lotX(l[1]), lotY(l[1])], .3, 6); /* se tourner vers lui : on n'arrache pas dans son dos */ if (k === 0) await shot(p, "10-a-portee"); await swipe(p, 1, .3, .8); for (let i = 0; i < 20 && !mon(t).c; i++) await sleep(50); if (mon(t).c) return true; console.log(`  essai ${k + 1} manqué : immeuble à ${Math.hypot(lotX(l[1]) - mon(t).x, lotY(l[1]) - mon(t).y).toFixed(2)}`);
   } return false;
 }
 const x0 = mon(ia).y; await shot(a, "09-debut"); assert.ok(await take(a, ia), "immeuble arraché"); assert.ok(Math.abs(mon(ia).y - x0) + Math.abs(mon(ia).x) > .5, "il a marché"); step("marcher, puis arracher un immeuble"); await sleep(500); await shot(city, "11-porte"); await shot(a, "11-porte");

@@ -19,6 +19,7 @@ import * as motsenlair from "./jeux/motsenlair.js";
 import * as allumeciel from "./jeux/allumeciel.js";
 import * as mousses from "./jeux/mousses.js";
 import * as sorciers from "./jeux/sorciers.js";
+import * as abordage from "./jeux/abordage.js";
 import * as monstres from "./jeux/monstres.js";
 
 /*
@@ -28,7 +29,7 @@ import * as monstres from "./jeux/monstres.js";
  * Un jeu qui bouge sans arrêt peut répondre "plateau" à tick (seule la place 0 est prévenue) et "muet" à act (personne ne l'est), voir jeux/monstres.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, monstres };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, abordage, monstres };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */

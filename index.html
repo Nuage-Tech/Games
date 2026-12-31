@@ -24,7 +24,10 @@
   .tools button{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:16px;background:#fff;color:#1b1b3a;font:800 1rem Rubik,sans-serif;box-shadow:0 5px 0 #bcd4ee;cursor:pointer}
   .tools button svg{width:24px;height:24px}
   .tools button:active{transform:translateY(4px);box-shadow:0 1px 0 #bcd4ee}
-  @media (max-width:560px){.tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stats{padding:8px 13px}}
+  /* écran étroit : les trois boutons passent sous le titre, à parts égales, sans perdre leur nom */
+  @media (max-width:820px){.top{flex-wrap:wrap}.tools{width:100%}.tools>*{flex:auto;justify-content:center;white-space:nowrap}}
+  @media (max-width:440px){.tools{gap:6px}.tools>*,.tools button{gap:6px;padding:8px 6px;font-size:.95rem}.tools svg,.tools button svg{width:19px;height:19px}}
+  @media (max-width:374px){.tools svg{display:none}}
   /* nombre de joueurs : reste accroché en haut, les jeux qui ne conviennent pas disparaissent */
   .count{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:8px 16px 10px;background:#eaf4ff;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
   .count>span{font-weight:700}
@@ -50,7 +53,6 @@
   .new::after{content:"Nouveau";position:absolute;right:7px;top:7px;padding:2px 8px;border-radius:99px;background:#fff;color:#1b1b3a;font-size:.8rem;font-weight:800}
   /* tuile d'un tiers : la durée laisse la place, et le dessin passe sous la pastille « Nouveau » */
   @media (max-width:699px){.shelf .game:not(.h,.w3) .n svg:nth-of-type(2),.shelf .game:not(.h,.w3) .n i{display:none}.shelf .new:not(.h,.w3)>svg{top:26px;height:70px}}
-  .donnees{display:inline-block;margin:22px 0 0;padding:12px 4px;color:#1b1b3a;font:600 1rem Rubik,sans-serif}
   /* bugs et idées des joueurs (shared/js/avis.js) */
   .avis{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;min-height:52px;margin:16px 0 0;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#1b1b3a;font:500 1rem Rubik,sans-serif;text-align:left;box-shadow:0 5px 0 #bcd4ee;cursor:pointer}
   .avis svg{flex:none;width:26px;height:26px}.avis b{font-weight:800}.avis span{margin-left:auto;color:#2b2bd6;font-weight:700}
@@ -137,7 +139,8 @@
   <div class="top">
     <h1><svg viewBox="0 0 68 48" aria-hidden="true"><path d="M18 44a14 14 0 01-2-28 18 18 0 0134-3 15 15 0 012 31z" fill="#2b2bd6"/><circle cx="27" cy="27" r="3.600" fill="#fff"/><circle cx="43" cy="27" r="3.600" fill="#fff"/><path d="M29 34q6 5 12 0" stroke="#fff" stroke-width="3.200" fill="none" stroke-linecap="round"/></svg>Nuage Games</h1>
     <div class="tools"><button type="button" id="dice" aria-label="Lancer un jeu au hasard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="2.500" width="19" height="19" rx="5" fill="#2b2bd6"/><g fill="#fff"><circle cx="8" cy="8" r="1.900"/><circle cx="16" cy="8" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="8" cy="16" r="1.900"/><circle cx="16" cy="16" r="1.900"/></g></svg><span>Au hasard</span></button>
-    <a class="stats" href="statistiques.html" aria-label="Joueurs et statistiques"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5v9H1zM8.500 5h5v16h-5zM16 9h5v12h-5z" fill="#2b2bd6"/></svg><span>Stats</span></a></div>
+    <a class="stats" href="statistiques.html" aria-label="Joueurs et statistiques"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5v9H1zM8.500 5h5v16h-5zM16 9h5v12h-5z" fill="#2b2bd6"/></svg><span>Stats</span></a>
+    <a class="stats" href="donnees.html" aria-label="Tes données"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l8.500 3v6c0 5.200-3.400 9.200-8.500 11C5.900 19.200 2.500 15.200 2.500 10V4z" fill="#2b2bd6"/><path d="M7 10.800l2.900 2.900 5.200-5.400" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tes données</span></a></div>
   </div>
   <div class="count" id="count" role="group" aria-label="Combien de joueurs ?">
     <span>Combien êtes-vous ?</span>
@@ -419,7 +422,6 @@
     </a>
   </div>
   </section>
-  <a class="donnees" href="donnees.html">Tes données</a>
 </main>
 <script src="shared/js/avis.js"></script>
 <script>

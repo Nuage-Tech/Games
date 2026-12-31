@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf4ff">
+<title>Tes données</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/statistiques/statistiques.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Tes données</div><small></small></header>
+<main>
+  <div class="codebox"><h3>Sans code joueur</h3>
+    <p>Les prénoms et les parties restent sur ce téléphone. Personne d’autre ne les voit.</p>
+    <p>Nous comptons seulement, pour chaque jeu et chaque jour : les parties lancées, les parties terminées, le nombre de joueurs et la durée. Et, si tu notes un jeu, le nombre de votes par étoile. Rien ne dit qui joue.</p>
+    <label class="sw"><span>Participer au comptage</span><input type="checkbox" id="mesure"></label></div>
+  <div class="codebox"><h3>Avec un code joueur</h3>
+    <p>Le code est facultatif. Si tu en crées un, notre serveur garde :</p>
+    <ul><li>ton pseudo et la couleur de ton visage ;</li><li>tes parties : le jeu, la date, tes points et tes résultats ;</li><li>la date de ta dernière activité ;</li><li>une empreinte du code, jamais le code lui-même.</li></ul>
+    <p>Il ne garde ni e-mail, ni prénom des autres joueurs. Tout s’efface tout seul après 24 mois sans jouer.</p></div>
+  <div class="codebox"><h3>Contre les abus</h3>
+    <p>Une empreinte de ta connexion à Internet reste en mémoire une heure au plus. Le serveur est hébergé par Cloudflare. Rien n’est vendu ni transmis à d’autres, et il n’y a pas de publicité.</p></div>
+  <div class="codebox" id="efface"></div>
+  <div class="codebox"><h3>Une question sur tes données&nbsp;?</h3>
+    <p>Écris-nous avec le bouton «&nbsp;Une idée, un bug&nbsp;?&nbsp;» en choisissant «&nbsp;Le site en général&nbsp;». Tes parties peuvent aussi être enregistrées dans un fichier, depuis la page <a class="lien" href="statistiques.html">Statistiques</a>, onglet Gérer. En cas de désaccord, tu peux t’adresser à la CNIL.</p></div>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/mesures.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="shared/js/icons.js"></script>
+<script src="shared/js/codes.js"></script>
+<script src="games/statistiques/donnees.js"></script>
+</body>
+</html>

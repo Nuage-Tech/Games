@@ -202,7 +202,7 @@ function end(fresh){
   $("esec").innerHTML=g.truth.map((x,i)=>`<li>${face(i)}<span>${tx(x.t)}<small>${i===w?"Le voleur aussi avait un secret":x.out?"Dévoilé":"Bien gardé"}</small></span></li>`).join("");
   show("end");
   if(!s.fresh){NG.fx($("ewho"),[{transform:"scale(.4) rotate(-12deg)",opacity:0},{transform:"scale(1.08)",opacity:1,offset:.7},{transform:"none"}],700);if(!stop&&!g.free)NG.confetti(["#2450d8","#f3bd4e","#fff3ea","#c43d6b"])}
-  if(!stop&&s.rec&&NG.store.get("salon.rec","")!==s.gid){NG.store.set("salon.rec",s.gid);save()}
+  if(!stop&&room.once(s.gid)){save()}
 }
 function save(){
   NG.saveGame("enquete",Object.fromEntries(P.map((p,i)=>[p,g.pts[i]])),Object.fromEntries(P.map((p,i)=>[p,i===g.who?{voleur:1,vvol:g.free?1:0}:{accuse:1,juste:g.acc[i]&&g.acc[i].who===g.who?1:0,garde:g.truth[i].out?0:1}])));

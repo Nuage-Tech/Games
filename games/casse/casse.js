@@ -238,7 +238,7 @@ function end(fresh){
   $("etext").textContent=nb(stop?"Il ne reste pas assez de monde pour continuer.":up?`Encore ${euros(up[0]-g.total)} et vous deveniez « ${up[1]} ».`:"Personne ne vous oubliera.");
   $("enights").innerHTML=g.haul.map((h,i)=>`<div class="rw"><span class="ng-ico">${i+1}</span><span class="n">${LIEUX[i]}<small>${h.why==="sorti"?h.open?"Coffre ouvert":"Coffre fermé":nb(WHY[h.why][0])}</small></span><span class="v">${euros(h.bag)}</span></div>`).join("");
   show("end");if(!s.fresh&&g.total>=160)NG.confetti(["#ffc21a","#fff6e0","#1a1410"]);
-  if(!stop&&s.rec&&NG.store.get("salon.rec","")!==s.gid){NG.store.set("salon.rec",s.gid);const f=v=>Object.fromEntries(P.map((p,i)=>[p,v(i)]));
+  if(!stop&&room.once(s.gid)){const f=v=>Object.fromEntries(P.map((p,i)=>[p,v(i)]));
     NG.saveGame("casse",f(()=>g.total),f(()=>({m:1,"^butin":g.total,coffres:g.haul.filter(h=>h.why==="sorti"&&h.open).length,nuits:g.haul.length,sorties:g.haul.filter(h=>h.why==="sorti").length})))}
 }
 $("again").onclick=()=>room.send({t:"again"});$("menu").onclick=()=>room.leave();

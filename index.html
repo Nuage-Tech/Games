@@ -50,6 +50,7 @@
   .new::after{content:"Nouveau";position:absolute;right:7px;top:7px;padding:2px 8px;border-radius:99px;background:#fff;color:#1b1b3a;font-size:.8rem;font-weight:800}
   /* tuile d'un tiers : la durée laisse la place, et le dessin passe sous la pastille « Nouveau » */
   @media (max-width:699px){.shelf .game:not(.h,.w3) .n svg:nth-of-type(2),.shelf .game:not(.h,.w3) .n i{display:none}.shelf .new:not(.h,.w3)>svg{top:26px;height:70px}}
+  .donnees{display:inline-block;margin:22px 0 0;padding:12px 4px;color:#1b1b3a;font:600 1rem Rubik,sans-serif}
   /* bugs et idées des joueurs (shared/js/avis.js) */
   .avis{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;min-height:52px;margin:16px 0 0;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#1b1b3a;font:500 1rem Rubik,sans-serif;text-align:left;box-shadow:0 5px 0 #bcd4ee;cursor:pointer}
   .avis svg{flex:none;width:26px;height:26px}.avis b{font-weight:800}.avis span{margin-left:auto;color:#2b2bd6;font-weight:700}
@@ -418,6 +419,7 @@
     </a>
   </div>
   </section>
+  <a class="donnees" href="donnees.html">Tes données</a>
 </main>
 <script src="shared/js/avis.js"></script>
 <script>

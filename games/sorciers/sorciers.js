@@ -8,7 +8,7 @@ function onState(st){
   g=st.g;const id=g.phase+g.round,fresh=id!==phase,was=phase;phase=id;
   const away=g.off.findIndex(Boolean),p=$("pause");p.classList.toggle("hide",!g.paused);
   if(g.paused)$("ptext").textContent=(away===0?"Le téléphone du plateau":away===g.team+1?"Votre téléphone":g.names[away-1]?`Le téléphone de l’équipe ${g.names[away-1].join(", ")}`:"Un téléphone")+" n’est plus connecté. La partie reprend dès qu’il revient.";
-  if(st.me===0){if(g.phase==="end"&&!g.gone)record();Plateau.state(st);if(fresh&&g.phase==="end"&&was&&!g.gone)NG.confetti([S_TOWER[g.tower[g.winner]].c,"#ffd64a","#fff"],60);return}
+  if(st.me===0){if(fresh&&g.phase==="duel")NG.mesure.debut();if(g.phase==="end"&&!g.gone){record();if(fresh)NG.mesure.fin()}Plateau.state(st);if(fresh&&g.phase==="end"&&was&&!g.gone)NG.confetti([S_TOWER[g.tower[g.winner]].c,"#ffd64a","#fff"],60);return}
   if(g.phase==="duel"){show("ready");Grimoire.state(st);return}
   Grimoire.stop();
   if(fresh&&was.startsWith("duel")&&g.last&&g.last.w!==g.team&&g.last.how==="chute")Grimoire.rubble();

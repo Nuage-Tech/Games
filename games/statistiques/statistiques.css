@@ -91,3 +91,25 @@ td .ng-av{margin-right:8px}
   .person>b{flex:1 1 65%}.person>button{flex:1}
   td .ng-av{display:block;margin:0 0 2px}
 }
+
+/* Code joueur, « Tes données » et tableau de bord */
+.codebox{background:#fff;border-radius:22px;padding:16px;margin-top:16px}
+.codebox h3{margin:0 0 6px;color:#2b2bd6}.codebox p+p{margin-top:8px}
+.codebox button{display:block;width:100%;margin:12px 0 6px;background:#2b2bd6;color:#fff;box-shadow:0 6px 0 #17178a}
+.codebox button.soft{background:#dbe8f7;color:#1b1b3a;box-shadow:0 5px 0 #a9c5e4}
+.codebox button.danger{background:#c4142a;box-shadow:0 6px 0 #7d0716}
+.codebox label{display:block;font-weight:700;margin:6px 0}
+.codebox input:not([type=checkbox]){width:100%;min-height:54px;padding:10px 16px;border:2.5px solid #1b1b3a;border-radius:16px;background:#fff;color:#1b1b3a;font:700 1.15rem Rubik,sans-serif}
+#code{text-transform:uppercase;letter-spacing:.04em}
+.codebox ul{padding-left:20px;margin:6px 0}.codebox li{margin:4px 0}
+.lecode{margin:12px 0 4px;padding:14px 4px;border:3px dashed #2b2bd6;border-radius:18px;background:#eaf4ff;text-align:center;font:800 clamp(1.15rem,6vw,1.6rem)/1.2 Rubik,sans-serif;white-space:nowrap;user-select:all}
+.codebox .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:12px}
+.sw input{flex:none;width:28px;height:28px;accent-color:#2b2bd6}
+.cmsg{font-weight:700;color:#2b2bd6}.cmsg:empty{display:none}.cmsg.bad{color:#c4142a}
+.lien{padding:10px 0;color:#2b2bd6;font-weight:700}
+.dash{--w:1100px}.dash .scroll{margin-top:14px}.codebox form label{margin-top:16px}
+.dash th button{min-height:44px;margin:0;padding:4px 0;background:none;color:inherit;box-shadow:none;font:inherit;transform:none}
+.dash th[aria-sort=descending] button,.dash th[aria-sort=ascending] button{color:#2b2bd6;font-weight:800}
+.dash td.l,.dash th.l{text-align:left}
+.barre{display:inline-block;height:12px;margin-right:8px;border-radius:0 4px 4px 0;background:#2b2bd6;vertical-align:middle}
+@media (min-width:900px){.dash .figs div{grid-column:span 1}}

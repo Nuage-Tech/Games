@@ -140,7 +140,7 @@ function onState(s){
     if(again&&was)return;
     stopTimers();stats=Object.fromEntries(P.map((p,i)=>[p,g.st[i]]));podium(g.rank);
     /* une seule sauvegarde par partie, sur le téléphone qui l'a créée */
-    if(s.rec&&NG.store.get("salon.rec","")!==s.gid){NG.store.set("salon.rec",s.gid);save()}
+    if(room.once(s.gid)){save()}
   }
 }
 /* réglages et joueurs de ce téléphone, remis en place en quittant le salon */

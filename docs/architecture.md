@@ -575,6 +575,20 @@ Les joueurs signalent un bug, proposent une amélioration ou un nouveau jeu. Cha
 - **Données jointes, pour un bug seulement** : écran en cours, appareil, navigateur, taille de l'écran, dernières erreurs. Le joueur peut les lire avant d'envoyer.
 - **Essai complet** : `npm run test:avis` (voir l'en-tête de `test/avis.mjs`).
 
+## Statistiques centrales, code joueur et notes (31 décembre 2026)
+
+Trois choses séparées : un comptage anonyme pour l'auteur, une note par jeu, et un code facultatif pour retrouver ses statistiques sur un autre téléphone.
+
+- **`shared/js/mesures.js`**, chargé par chaque page juste après `common.js` (`npm test` le vérifie). Il lit le début et la fin d'une partie sur les écrans : `#setup` ou `#home` = départ, `#end`, `#over` ou `#win` = fin, le reste = en cours. Un jeu sans écran de fin figure dans `SANS_FIN` (terminée après tant de manches) ; un jeu aux écrans différents appelle `NG.mesure.debut(n)` et `NG.mesure.fin()` (Matriochka, Le Grand Défi). Dans un salon, seul le téléphone du créateur compte.
+- **File d'attente** `ng.envoi` : gardée sans connexion, puis envoyée. Chaque envoi a un numéro au hasard, à usage unique, pour qu'une répétition ne compte pas deux fois. En local, rien ne part sans `ng.salon.serveur`, et un navigateur piloté n'envoie jamais rien au vrai serveur.
+- **La note** : cinq étoiles sur l'écran de fin, trois demandes au plus par jeu et par téléphone, puis toujours dans « ? ». Le serveur ne garde que le nombre de votes par étoile. Seul l'auteur voit la moyenne (choix de David).
+- **Code joueur**, `shared/js/codes.js` : 12 signes, tirés par le serveur, qui n'en garde que l'empreinte SHA-256. Les téléphones échangent les parties du joueur, sans le nom des autres. Un joueur qui a un code sur son téléphone y garde aussi son résultat des salons créés par quelqu'un d'autre (`once` dans `salon.js`), avec le même identifiant de partie, donc sans doublon.
+- **Serveur** : `server/src/registre-regles.js` (règles, tables SQL, limites) et `registre.js` (Durable Object `Registre`, un seul objet, séparé des salons). `POST /mesures`, `/joueurs`, `/joueurs/lire`, `/joueurs/effacer`, `/tableau`. Un code sans activité depuis 24 mois est effacé chaque semaine.
+- **Limites** : 300 requêtes et 10 000 lignes par heure et par connexion, 60 000 lignes par jour en tout. L'offre gratuite de Cloudflare en permet 100 000 par jour, salons compris : au-delà, le comptage attend le lendemain et les salons continuent.
+- **`tableau.html`** : tableau de bord de l'auteur, fermé tant que le secret `TABLEAU_CLE` (12 caractères au moins) n'est pas renseigné dans Cloudflare.
+- **`donnees.html`** : ce qui est gardé, refus du comptage, effacement d'un code. **Toute donnée ajoutée au serveur doit y être écrite.**
+- **Essai complet** : `npm run test:registre` (voir l'en-tête de `test/registre.mjs`).
+
 ## Mise en ligne (30 décembre 2026)
 
 - **Deux publications séparées** à chaque fusion sur `main` : le site par GitHub Pages (tâche « pages build and deployment » de l'onglet Actions), le serveur de salons par Cloudflare. L'une peut réussir sans l'autre.

@@ -43,7 +43,7 @@
    * o.onLeave()       le téléphone a quitté le salon
    * o.players         liste des joueurs du jeu : remplacée par ceux du salon pendant la partie, puis remise en place
    * Renvoie null si aucun serveur n'est renseigné, sinon { send, leave, state, sync, once }.
-   * once(clé) : vrai une seule fois par clé, sur le téléphone du créateur seulement ; sert à enregistrer les statistiques.
+   * once(clé) : vrai une seule fois par clé, sur le téléphone du créateur ou d'un joueur qui a un code joueur ; sert à enregistrer les statistiques.
    */
   /** « de Tom », « d’Alice » */
   NG.de = function (n) { return (/^[aeiouyhàâéèêëîïôöùûü]/i.test(n) ? 'd’' : 'de ') + n; };
@@ -157,6 +157,7 @@
       if (first) { NG.store.set('salon', Object.assign({ game: o.game, t: Date.now() }, me)); history.replaceState(null, '', link()); NG.keepAwake(true); }
       if (first && mine) send({ t: 'opts', opts: o.options() });
       mine = false; m.fresh = fresh;
+      if (NG.mesure && m.g) { NG.mesure.salon({ id: m.gid, rec: m.rec }); if (!o.table) NG.mesure.joueurs(m.players.length); }
       if (m.g) { fresh = false; seat(m.players.map(function (p) { return p.name; })); o.onState(m); } else { fresh = true; lobby(m); }
     }
     let table = null;
@@ -166,7 +167,15 @@
       if (names || table) o.players.splice.apply(o.players, [0, o.players.length].concat(names || table));
       if (!names) table = null;
     }
-    function once(k) { if (!state || !state.rec || NG.store.get('salon.rec', '') === k) return false; NG.store.set('salon.rec', k); return true; }
+    /* Le téléphone du créateur enregistre tout le monde. Les autres n'enregistrent que leur joueur, s'il a un code joueur ici. */
+    function once(k) {
+      if (!state || NG.store.get('salon.rec', '') === k) return false;
+      const me = state.players[state.me], seul = state.rec || o.table || !me ? '' : Object.keys(NG.store.get('codes', {})).find(function (n) { return n.toLowerCase() === me.name.toLowerCase(); });
+      if (!state.rec && !seul) return false;
+      NG.store.set('salon.rec', k); NG.partage = { id: k, seul: seul };
+      setTimeout(function () { NG.partage = null; }, 0);
+      return true;
+    }
     function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
     /** Fin de la connexion : retour à l'entrée, avec la raison. */
     function stop(why) {
@@ -175,6 +184,7 @@
       if (!why || FINAL.includes(why)) NG.store.set('salon', null);
       history.replaceState(null, '', location.pathname);
       seat(null);
+      if (NG.mesure) NG.mesure.salon(null);
       if (o.onLeave) o.onLeave();
       /* la partie d'hier n'existe plus : on revient simplement au choix de départ */
       if (quiet && FINAL.includes(why)) { pick(first === 'salon'); return; }

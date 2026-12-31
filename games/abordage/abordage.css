@@ -1,0 +1,129 @@
+/* Abordage ! : mer d'un bleu pétrole sous la brume, toile de voile écrue, entrepont peint à la couleur du navire. La Murène vermillon, Le Narval safran. */
+:root{--bg:#0e4350;--ink:#fff6e2;--display:"Trade Winds",serif;--title:400;--paper:#fff6e2;--paper-ink:#0b2730;--paper-lip:#b3a586;
+  --btn:#f4553d;--btn-ink:#1d0803;--btn-lip:#98220f;--alt:#cfe6e2;--alt-ink:#0b2730;--alt-lip:#6f9c98;--chip:rgba(11,39,48,.1);--hot:#ffc53a;--hot-ink:#0b2730}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='44'%3E%3Cpath d='M-30 14Q-15 2 0 14t30 0 30 0 30 0 30 0 30 0M-15 36Q0 24 15 36t30 0 30 0 30 0 30 0' fill='none' stroke='%231c6470' stroke-width='3'/%3E%3C/svg%3E"),radial-gradient(circle at 50% 0,#2a7d84,#0e4350 62%)}
+header>div{font-size:clamp(1.25rem,6vw,1.7rem)}
+h2{font-size:1.72rem}h2 small{line-height:1.3;margin-top:8px}
+.back,.ng-fab{background:#0a3340}
+.card{border:3px solid #0b2730}
+.plan{flex:1;display:grid;align-items:center}
+.plan svg{display:block;width:100%;max-height:300px;margin:0 auto 8px}
+#setup .door{margin-top:6px;flex:none}#setup .door .actions{padding-top:10px}
+#setup .door label[hidden],#setup .door input[hidden]{display:none}
+
+/* équipages */
+.ships{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ships button{display:block;padding:6px 6px 10px;margin:0;background:#cfe6e2;color:#0b2730;box-shadow:none;border:4px solid transparent;opacity:.75}
+.ships button:active:not(:disabled){transform:scale(.97);box-shadow:none}
+.ships button[aria-checked=true]{opacity:1;border-color:#0b2730;background:var(--c)}
+.ships button:disabled{opacity:.3}
+.ships svg{display:block;width:100%;height:112px;margin:0 auto 4px}
+#tform{flex:1;display:flex;flex-direction:column;text-align:left}
+#team:not(.hide)>#twait:not(.hide){flex:1;display:flex;flex-direction:column}
+#tform label{font-weight:700;margin-bottom:6px}#tform input{flex:none;margin-bottom:8px}#tform .serr{margin-top:2px}
+.roles{display:grid;gap:10px;margin:4px 0 12px}
+.roles div{display:grid;grid-template-columns:50px 1fr;gap:0 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:18px;background:var(--chip)}
+.roles svg{grid-row:1/3;width:50px;height:50px}
+.roles b{font:400 1.2rem/1.15 var(--display)}.roles span{font-size:1rem;line-height:1.3}.roles strong{font-family:Rubik,sans-serif}
+.last{padding:10px 14px;margin-bottom:14px;border-radius:16px;background:var(--c);color:#0b2730;font-weight:700}
+.leave .q2,.leave.sure .q1{display:none}.leave.sure .q2{display:inline}
+.duo-st{width:100%;border-collapse:collapse;margin-top:16px;font-size:1.05rem}
+.duo-st td,.duo-st th{padding:10px 6px;border-bottom:2px solid rgba(11,39,48,.16);font-weight:700}
+.duo-st th{font:400 1.05rem/1.05 var(--display);width:30%}
+.duo-st td:first-child{text-align:left;font-weight:500}.duo-st td:not(:first-child){font-size:1.3rem}
+
+/* ---------- La mer ---------- */
+#board{background:#0a3340}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#sea{position:absolute;inset:0;width:100%;height:100%}
+.side{position:absolute;inset:0;pointer-events:none;text-align:center;color:#fff6e2}
+.side.s1{transform:rotate(180deg)}
+.side .hud{position:absolute;right:14px;bottom:12px;display:none;justify-items:end;gap:6px}
+#board.play .hud{display:grid}
+.side .clock{font:400 1.4rem/1 var(--display);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0b2730}
+.side .clock.hot{color:#ffc53a}
+.side .tank{display:block;width:92px;height:14px;border:3px solid #0b2730;border-radius:9px;background:rgba(255,246,226,.85);overflow:hidden}
+.side .tank i{display:block;height:100%;background:#1f8792;transform-origin:0 0;transform:scaleX(0)}
+.side .msg{position:absolute;left:18px;right:18px;top:55%;display:grid;justify-items:center;gap:5px;width:max-content;max-width:330px;margin:0 auto;padding:10px 20px 12px;border-radius:20px;background:rgba(7,36,46,.84)}
+/* en pleine bataille, le texte se range près du bord pour ne pas cacher les navires */
+#board.play .msg{top:auto;bottom:52px;max-width:min(330px,72%);padding:7px 16px 9px;background:rgba(7,36,46,.72)}#board.play .msg>b{font-size:1.45rem}#board.play .msg p{font-size:.98rem}
+.side .msg:empty{display:none}
+.side .msg>b{font:400 1.8rem/1.08 var(--display);text-wrap:balance}
+.side .msg p{font-weight:600;font-size:1.05rem;line-height:1.3;text-wrap:balance}
+.side .msg .ok{padding:6px 16px;border-radius:99px;background:#ffc53a;color:#0b2730;font-weight:800}
+.side .foot{position:absolute;left:0;right:0;bottom:22px;display:flex;gap:12px;justify-content:center;pointer-events:auto}
+.side .foot:empty{display:none}.side .foot button{margin:0;min-width:130px}
+#board .quit{position:absolute;left:8px;top:50%;margin-top:-24px;background:rgba(7,36,46,.5);color:#fff6e2;z-index:4}
+
+/* ---------- L'intérieur du navire ---------- */
+#hull{background:var(--w2);padding:max(6px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
+#deck{position:relative;height:100%;max-width:600px;margin:0 auto;padding:0 10px 10px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,.86fr);gap:8px;color:#fff6e2;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0 3px,transparent 3px 56px),linear-gradient(90deg,rgba(0,0,0,.3),transparent 14% 86%,rgba(0,0,0,.3)),var(--w)}
+#bar{display:flex;align-items:center;gap:10px;min-height:48px;position:relative;z-index:8}
+#bar b{flex:1;font:400 1.25rem/1 var(--display);text-align:left}
+#wtxt{padding:7px 14px;border-radius:99px;background:rgba(7,36,46,.8);font-weight:800;font-variant-numeric:tabular-nums}
+#wtxt.hot{background:#fff;color:#a3140a;animation:hot .5s infinite alternate}@keyframes hot{to{transform:scale(1.07)}}
+#sname2{white-space:nowrap;line-height:1.3!important}
+#hull .quit{background:rgba(7,36,46,.7);color:#fff6e2}
+#guns{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.gun{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px;min-height:0}
+.port{position:relative;border:7px solid #0b2730;outline:4px solid var(--c);outline-offset:-4px;border-radius:12px;overflow:hidden;background:#1f7480;touch-action:none;cursor:ns-resize}
+.port canvas{position:absolute;inset:0;width:100%;height:100%}
+.port span{position:absolute;left:0;right:0;top:4px;text-align:center;font-weight:800;font-size:.95rem;color:#0b2730;pointer-events:none}
+.gun .load{position:relative;overflow:hidden;margin:0 0 5px;min-height:62px;padding:6px;font-size:1.2rem;background:#fff6e2;color:#0b2730;box-shadow:0 5px 0 rgba(0,0,0,.45);touch-action:none}
+.gun .load::before{content:"";position:absolute;inset:0;background:#ffc53a;opacity:.65;transform:scaleX(var(--p,0));transform-origin:0 0;z-index:-1}
+.gun .load{isolation:isolate}
+.gun .load.fire{background:#ff3d22;color:#fff;font:400 1.5rem/1 var(--display);border:3px solid #fff}
+.gun .load.wait{opacity:.55;font-size:1rem}
+#ammo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ammo button{display:grid;grid-template-columns:32px auto auto;align-items:center;justify-content:center;gap:4px;margin:0;min-height:50px;padding:3px 2px;border-radius:14px;background:rgba(7,36,46,.62);color:#fff6e2;box-shadow:none;border:3px solid transparent;font-size:.95rem;letter-spacing:-.01em}
+#ammo button:active{transform:none;box-shadow:none}
+#ammo svg{width:32px;height:32px;background:#cfe6e2;border-radius:9px}
+#ammo b{font-size:1.05rem}
+#ammo [aria-checked=true]{border-color:#ffc53a;background:rgba(7,36,46,.9)}#ammo .none{opacity:.5}
+#helm{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;min-height:0}
+#wheel{margin:0 auto;padding:0;height:100%;max-width:100%;aspect-ratio:1;min-height:0;border-radius:50%;background:none;box-shadow:none;touch-action:none;cursor:grab}
+#wheel:active:not(:disabled){transform:none;box-shadow:none}
+#wheel svg{display:block;width:100%;height:100%;will-change:transform}
+#pump{position:relative;align-self:end;height:min(100%,176px);margin:0;padding:0 4px 8px;display:flex;align-items:flex-end;justify-content:center;background:rgba(7,36,46,.62);color:#fff6e2;box-shadow:none;border-radius:18px;touch-action:none;font-size:1.02rem;overflow:hidden}
+#pump:active:not(:disabled){transform:none;box-shadow:none}
+#pump .arm{position:absolute;left:50%;bottom:40px;width:12px;height:calc(100% - 66px);margin-left:-6px;border-radius:8px;background:#e6ac68;border:3px solid #0b2730;transform:rotate(-16deg);transform-origin:50% 100%}
+#pump .arm::before{content:"";position:absolute;left:50%;top:-10px;width:46px;height:18px;margin-left:-23px;border-radius:9px;background:#ffc53a;border:3px solid #0b2730}
+#water{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#holes,#mess{position:absolute;inset:0;z-index:7;pointer-events:none}#mess{z-index:6}
+.hole{position:absolute;width:124px;height:124px;min-height:0;margin:0;padding:0;border-radius:50%;background:none;box-shadow:none;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
+.hole:active:not(:disabled){transform:translate(-50%,-50%);box-shadow:none}
+.hole:disabled{opacity:1}
+.hole svg{width:100%;height:100%;overflow:visible}
+.hole .jet{animation:jet .22s infinite alternate;transform-origin:0 0}@keyframes jet{from{transform:scale(.8)}to{transform:scale(1.5)}}
+.hole .plank,.hole .ring,.hole .ringb{display:none}
+.hole.held .jet{display:none}.hole.held .ring,.hole.held .ringb{display:block}.hole.held .ring{animation:plug 2.2s linear forwards}@keyframes plug{to{stroke-dashoffset:0}}
+.hole.fixed{pointer-events:none;animation:bye .9s forwards}.hole.fixed .plank{display:block}.hole.fixed .jet,.hole.fixed .ring,.hole.fixed .ringb{display:none}@keyframes bye{0%,70%{opacity:1}to{opacity:0}}
+.chip{position:absolute;z-index:9;border-radius:2px;pointer-events:none}
+.flash,.abyss{position:fixed;inset:0;z-index:40;pointer-events:none}
+.chaines{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:auto;touch-action:none}
+.chaines button{position:absolute;left:-4%;width:108%;height:34px;min-height:0;margin:0;padding:0;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='34'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cellipse cx='14' cy='17' rx='14' ry='10' stroke='%230b2730' stroke-width='11'/%3E%3Cellipse cx='14' cy='17' rx='14' ry='10' stroke='%23dfe9e6' stroke-width='5'/%3E%3Cpath d='M22 17h24' stroke='%230b2730' stroke-width='13'/%3E%3Cpath d='M22 17h24' stroke='%23a9bcbb' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") repeat-x;pointer-events:none}
+.chaines button.cut{transition:transform .3s ease-in,opacity .3s;transform:translateY(130px) rotate(24deg)!important;opacity:0}
+.poulpe{position:absolute;left:0;right:0;top:48px;height:42%}
+.poulpe button{width:100%;height:100%;min-height:0;margin:0;padding:0;background:none;box-shadow:none;pointer-events:auto;touch-action:none}.poulpe button:active:not(:disabled){transform:none;box-shadow:none}
+.poulpe svg{width:100%;height:100%;overflow:visible;animation:ooze .9s ease-in-out infinite alternate}@keyframes ooze{from{transform:scale(1,1.05)}to{transform:scale(1.05,.96)}}
+#fight{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;padding:52px 10px 10px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 3px,transparent 3px 62px),#c98a4b;color:#0b2730;text-align:center}
+#fight h2{font-size:2rem;margin:4px 0 2px}#ftxt{font-weight:800;font-size:1.1rem}
+#fbar{width:100%;height:20px;margin:8px 0;border:4px solid #0b2730;border-radius:12px;background:var(--c);overflow:hidden}#fbar i{display:block;height:100%;background:#0b2730;transform-origin:0 0;transition:transform .2s}
+#men{position:relative;flex:1;width:100%}
+.man{position:absolute;width:92px;height:102px;min-height:0;margin:0;padding:0;background:none;box-shadow:none;touch-action:none;transition:left .7s ease-in-out,top .7s ease-in-out}
+.man:active:not(:disabled){transform:none;box-shadow:none}.man svg{width:100%;height:100%}
+#tell{position:absolute;left:50%;bottom:14px;z-index:22;transform:translateX(-50%);width:max-content;max-width:88%;display:none;padding:10px 18px;border-radius:16px;background:#0b2730;color:#fff6e2;border:3px solid #fff6e2;font-weight:800;text-align:center;pointer-events:none;text-wrap:balance}
+#tell.on{display:block}
+#count,#pause{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(7,36,46,.82);color:#fff6e2;text-align:center}
+#count{pointer-events:none;font:400 8rem/1 var(--display)}
+#pause{z-index:60;padding:20px}#pause p{max-width:340px;margin-bottom:18px}
+@media (max-height:720px) and (orientation:portrait){.ships{margin-bottom:8px}.ships svg{height:70px}#tform input{min-height:46px;margin-bottom:6px}.roles{gap:7px}.roles div{padding:6px 10px;grid-template-columns:40px 1fr}.roles svg{width:40px;height:40px}.roles span{font-size:.95rem;line-height:1.2}
+  .gun .load{min-height:52px}#ammo button{min-height:44px;grid-template-columns:24px auto auto;gap:2px;padding:2px 0;border-width:2px;font-size:.88rem}#ammo svg{width:24px;height:24px}.hole{width:108px;height:108px}}
+/* téléphone couché : les canons à gauche, la barre à droite */
+@media (orientation:landscape) and (max-height:520px){
+  #deck{max-width:none;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #bar{grid-column:1/3;min-height:44px}#guns{grid-row:2/4}#ammo{grid-column:2}#helm{grid-column:2}
+  .gun .load{min-height:48px}.chaines{left:52%;height:66%}.poulpe{right:46%;height:80%}#ammo button{grid-template-columns:32px auto}#ammo span{display:none}.ships{gap:8px;margin-bottom:6px}.ships button{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px}.ships svg{width:70px;height:44px;margin:0}#tform .big-btn{min-height:48px}.plan svg{max-height:120px}.roles{grid-template-columns:repeat(3,1fr)}.roles div{grid-template-columns:1fr;justify-items:center;text-align:center;padding:6px 8px;gap:2px}.roles svg{grid-row:auto;width:30px;height:30px}.roles span{font-size:.95rem;line-height:1.2}#tform{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px}#tform .ships,#tform label,#tform .serr,#tform .actions{grid-column:1/-1}#tform input{min-height:44px;margin:0}#tform label{margin:0}#tform .serr{min-height:0}
+  #fight{padding-top:6px}#fight h2{font-size:1.5rem}#fbar{margin:4px 0}.hole{width:104px;height:104px}
+}

@@ -19,6 +19,7 @@ import * as motsenlair from "./jeux/motsenlair.js";
 import * as allumeciel from "./jeux/allumeciel.js";
 import * as mousses from "./jeux/mousses.js";
 import * as sorciers from "./jeux/sorciers.js";
+import * as abordage from "./jeux/abordage.js";
 
 /*
  * Un jeu = { min, max, options, start, act, waitsFor, drop, view }, voir jeux/menteurs.js.
@@ -26,7 +27,7 @@ import * as sorciers from "./jeux/sorciers.js";
  * Un jeu où les téléphones ne sont pas des joueurs (un plateau, des équipes) ajoute { names }, le nom de chaque place, voir jeux/sorciers.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
-export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers };
+export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, abordage };
 
 const SEEN = 35_000;            /* sans signe de vie depuis ce délai, un téléphone est considéré comme absent */
 const CHECK = 15_000;           /* rythme de cette vérification */

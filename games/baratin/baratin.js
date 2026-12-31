@@ -90,7 +90,7 @@ function finish(){
 }
 function podium(){
   const r=P.slice().sort((a,b)=>score[b]-score[a]),top=score[r[0]],w=r.filter(p=>score[p]===top);
-  $("etitle").textContent=w.length>1?"Égalité entre beaux parleurs":`${w[0]} baratine comme personne`;
+  $("etitle").textContent=w.length>1?"Égalité entre beaux parleurs":`${w[0]} ment comme personne`;
   $("rank").innerHTML=r.map(p=>`<div class="rw ${score[p]===top?"top":""}">${face(p)}<span class="n">${esc(p)}<small>${(stats[p]||{}).pieges||0} piégé${(stats[p]||{}).pieges>1?"s":""}, ${(stats[p]||{}).trouve||0} bonne${(stats[p]||{}).trouve>1?"s":""} réponse${(stats[p]||{}).trouve>1?"s":""}</small></span><span class="v">${score[p]} pt${score[p]>1?"s":""}</span></div>`).join("");
   $("info").textContent="";show("end");NG.confetti(["#1a1a1a","#e6ff3d","#c8102e","#fff"]);
 }

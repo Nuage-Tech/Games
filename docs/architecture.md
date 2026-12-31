@@ -8,7 +8,7 @@ Statut : **migration progressive**. Migrés : le pilote `pref.html`, le **lot B*
 | Jeu | Fichier | Taille | Données intégrées au HTML | Volume |
 |---|---|---|---|---|
 | Haircut | `cheveux.html` | 27 Ko, 2 scripts | `PEOPLE` (nom, alias, 6 thèmes) | 100 personnes |
-| Tu préfères ? | `pref.html` | 17 Ko | `Q` | 100 questions (paires A/B) |
+| Cruel dilemme | `pref.html` | 17 Ko | `Q` | 100 questions (paires A/B) |
 | Qui de nous ? | `quidenous.html` | 6 Ko | `S` | 30 affirmations |
 | L'Intrus | `intrus.html` | 5 Ko | `W` | 36 mots |
 | La Bombe | `bombe.html` | 6 Ko | `C` | 35 catégories |
@@ -217,7 +217,7 @@ Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suiv
 
 ## Choix du mode de jeu
 
-`NuageGames.modes(conteneur, {id, label, def, choices:[[valeur, libellé, explication]], keep, onChange})` affiche les modes ou thèmes d'un jeu sous forme de boutons radio et rend `{value()}`. Le dernier choix est mémorisé sur l'appareil (`opt`), sauf si `keep(valeur)` rend `false`, comme pour le thème Adultes de Tu préfères. Utilisé par Tu préfères, Mot interdit et À la louche.
+`NuageGames.modes(conteneur, {id, label, def, choices:[[valeur, libellé, explication]], keep, onChange})` affiche les modes ou thèmes d'un jeu sous forme de boutons radio et rend `{value()}`. Le dernier choix est mémorisé sur l'appareil (`opt`), sauf si `keep(valeur)` rend `false`, comme pour le thème Adultes de Cruel dilemme. Utilisé par Cruel dilemme, Mot interdit et À la louche.
 
 ## Joueurs enregistrés et statistiques
 
@@ -225,7 +225,7 @@ Tout est dans `localStorage`, sur l'appareil : `ng.players` (joueurs connus), `n
 (une entrée par partie, 3 000 au plus). Rien n'est envoyé sur Internet. Le format est décrit dans `shared/js/common.js`.
 
 - `NuageGames.playerSetup` enregistre les joueurs et propose ceux déjà connus. `NuageGames.who(conteneurs, {label, keep, many, onChange})` affiche un choix de joueur dans les jeux qui n'ont pas de liste ; avec `many`, on choisit plusieurs joueurs (`names()`), repris de `ng.group`.
-- **Tu préfères ?** : la personne qui répond est tirée au sort à chaque question (`draw` dans `pref.js`). Tout le monde passe une fois avant un nouveau tour ; à trois joueurs ou plus, jamais deux fois de suite la même personne.
+- **Cruel dilemme** : la personne qui répond est tirée au sort à chaque question (`draw` dans `pref.js`). Tout le monde passe une fois avant un nouveau tour ; à trois joueurs ou plus, jamais deux fois de suite la même personne.
 - `NuageGames.saveGame(jeu, scores, mesures)` enregistre une partie terminée et désigne les gagnants. `NuageGames.session(jeu)` sert aux jeux qui s'enchaînent en manches : `add(nom, mesures)` puis `end()`.
 - Une mesure est un nombre additionné d'une partie à l'autre ; le préfixe `^` garde le maximum, et `ok@Thème` / `ko@Thème` donnent la réussite par thème.
 - `statistiques.html` (`games/statistiques/`) lit ces données. Pour un nouveau jeu, ajouter une ligne à `GAMES` dans `statistiques.js`. La page permet aussi de renommer ou supprimer un joueur, et d'enregistrer ou de rouvrir une sauvegarde.
@@ -263,7 +263,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 | Matriochka (ancien Gobe-nuages) | `gobenuages.html` | 2 | aucune | laque russe et poupées peintes, Ruslan Display |
 | Bras de fer | `brasdefer.html` | 2 | aucune | affiche de cirque, Alfa Slab One |
 | Même longueur d'onde | `longueur.html` | 2 à 12 | `data/longueur.json` (`scale@1`) | radio des années 70, Righteous |
-| Baratin | `baratin.html` | 3 à 8 | `data/baratin.json` (`lexicon@1`) | dictionnaire surligné, Abril Fatface |
+| Mytho Dico | `baratin.html` | 3 à 8 | `data/baratin.json` (`lexicon@1`) | dictionnaire surligné, Abril Fatface |
 | Silence radio | `silence.html` | 2 à 5 | aucune | nuit, Sora |
 
 - **`playerSetup({duo: true})`** : pour les jeux à deux. La paire est mémorisée dans `ng.duo`, sans toucher au dernier groupe (`ng.group`).
@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux, Abordage !. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Mytho Dico, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux, Abordage !. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -319,7 +319,7 @@ Essais : dans `server/`, `npm install`, `npm test` (règles), puis `npm run dev`
 
 ### Quatre jeux où tout le monde joue en même temps
 
-Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte se jouent à un seul téléphone (inchangé) ou chacun le sien. Règles : `server/src/jeux/{telephone,baratin,intrus,nuit}.js` ; affichage : `onState` dans `games/<jeu>/<jeu>.js`, où `net` est l'état du salon (`null` à un seul téléphone).
+Téléphone dessiné, Mytho Dico, L'Intrus et La Nuit la plus courte se jouent à un seul téléphone (inchangé) ou chacun le sien. Règles : `server/src/jeux/{telephone,baratin,intrus,nuit}.js` ; affichage : `onState` dans `games/<jeu>/<jeu>.js`, où `net` est l'état du salon (`null` à un seul téléphone).
 
 - **Mots** : le serveur importe `data/<jeu>.json`, donc un seul fichier à modifier. La pioche (`deck`) continue d'une partie à l'autre dans un même salon.
 - **Absents** (`server/src/jeux/commun.js`) : attendus 20 secondes, puis la partie continue sans eux ; ils reprennent leur place en revenant. Si plus personne n'est connecté, tout se met en pause.

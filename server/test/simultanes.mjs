@@ -1,5 +1,5 @@
 /*
- * Essai complet de Téléphone dessiné, Baratin, L'Intrus et La Nuit la plus courte avec cinq téléphones simulés.
+ * Essai complet de Téléphone dessiné, Mytho Dico, L'Intrus et La Nuit la plus courte avec cinq téléphones simulés.
  * Lance d'abord « npm run dev » dans server/, et le site sur http://localhost:8080. Demande Playwright et Chromium.
  * Usage : node test/simultanes.mjs [dossier de captures] [jeu…]
  */
@@ -99,7 +99,7 @@ async function baratin() {
   }
   for (const p of all) await p.waitForSelector("#end:not(.hide)"); await shot(a, "5-fin"); assert.deepEqual(await logs(all), [1, 0, 0, 0]);
   for (const p of all) for (const m of frames.get(p.who)) if (m.g && /write|vote/.test(m.g.phase)) assert.ok(!JSON.stringify(m.g).match(/"by"|definition/));
-  step("Baratin"); await close(all);
+  step("Mytho Dico"); await close(all);
 }
 
 async function intrus() {

@@ -1,5 +1,5 @@
 /*
- * Baratin, chacun son téléphone. Phases : "write" (chacun invente), "vote", "truth" (la vraie définition, et les pièges), "end".
+ * Mytho Dico, chacun son téléphone. Phases : "write" (chacun invente), "vote", "truth" (la vraie définition, et les pièges), "end".
  * Même barème que sur un seul téléphone (games/baratin/baratin.js) : 2 points la vraie définition, 1 point par joueur piégé.
  */
 import data from "../../../data/baratin.json" with { type: "json" };

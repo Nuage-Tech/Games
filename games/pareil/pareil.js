@@ -68,7 +68,16 @@ function finish(){
 function newGame(){no=0;rounds=NG.opt("pareil.n",5);score=Object.fromEntries(P.map(p=>[p,0]));stats={};NG.shuffle(P);round()}
 $("start").onclick=newGame;$("again").onclick=newGame;$("menu").onclick=()=>show("setup");
 NG.panel({
-  rules:"Un thème s’affiche. Chacun écrit une réponse en secret, en essayant d’écrire la même chose que les autres, sans se concerter.\nSi vous êtes exactement deux à avoir la même réponse, vous gagnez 3 points chacun. À trois ou plus, 1 point chacun. Tout seul, rien. Le groupe peut réunir deux réponses qui veulent dire la même chose.",
+  rules:{
+    but:"Écrire la même chose que les autres, sans se concerter.",
+    pas:[
+      ["","Un thème s’affiche. Chacun écrit une réponse en secret."],
+      ["","Si vous êtes exactement deux à avoir la même réponse, vous gagnez 3 points chacun. À trois ou plus, 1 point chacun. Tout seul, rien."]
+    ],
+    plus:[
+      ["Presque pareil ?","Le groupe peut réunir deux réponses qui veulent dire la même chose."]
+    ]
+  },
   options:[{id:"pareil.n",label:"Nombre de thèmes",def:5,choices:[[3,"3 thèmes"],[5,"5 thèmes"],[8,"8 thèmes"]]}]
 });
 NG.boot("data/pareil.json",d=>{D=d.items});

@@ -36,7 +36,14 @@ function finish(){
   $("res").textContent=ok?"Objectif atteint !":"Raté !";$("res").className="big "+(ok?"win":"lose");
   $("nb").textContent=n;$("detail").textContent=(n>1?"éléments cités":"élément cité")+" sur "+tg()+" demandés";show("end");if(ok)NuageGames.confetti(["#c6ff3d","#ff6b4a","#f2fff9"])}
 NuageGames.panel({
-  rules:'Une catégorie, un objectif, puis le décompte « 3, 2, 1 » : l\u2019arbitre touche +1 à chaque élément cité à voix haute pendant les 10 secondes.\nRéussi si le total atteint l\u2019objectif.',
+  rules:{
+    but:"Citer assez d’éléments en 10 secondes pour atteindre l’objectif.",
+    pas:[
+      ["","Une catégorie, un objectif, puis le décompte « 3, 2, 1 »."],
+      ["","L’arbitre touche +1 à chaque élément cité à voix haute pendant les 10 secondes."],
+      ["","Réussi si le total atteint l’objectif."]
+    ]
+  },
   options:[{id:'diff',label:'Difficulté (objectif)',def:'normal',choices:[['facile','Facile (−30 %)'],['normal','Normal'],['difficile','Difficile (+30 %)']]}],
   onChange:function(){ if(cur&&!$('home').classList.contains('hide')) $('tgt').textContent=tg(); }
 });

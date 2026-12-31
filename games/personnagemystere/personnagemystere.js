@@ -45,7 +45,17 @@ window.addEventListener("deviceorientation",e=>{
   if(g>=120){lock=true;mark(true)}else if(g<=45){lock=true;mark(false)}
 });
 NuageGames.panel({
-  rules:'Le joueur place le téléphone sur son front, écran tourné vers les autres, et pose des questions auxquelles on répond oui ou non. Les autres valident (Trouvé) ou passent. Sur téléphone, incliner vers le bas valide, vers le haut passe (autorisation demandée sur iPhone).',
+  rules:{
+    but:"Deviner le personnage affiché sur ton front.",
+    pas:[
+      ["","Le joueur place le téléphone sur son front, écran tourné vers les autres."],
+      ["","Il pose des questions auxquelles on répond oui ou non."],
+      ["","Les autres valident (Trouvé) ou passent."]
+    ],
+    plus:[
+      ["Sans toucher l’écran","Sur téléphone, incliner vers le bas valide, vers le haut passe (autorisation demandée sur iPhone)."]
+    ]
+  },
   options:[{id:'duree',label:'Durée du tour',def:60,choices:[[45,'45 secondes'],[60,'60 secondes'],[90,'90 secondes']]}],
   onChange:function(id,v){ $('dur').textContent=v; }
 });

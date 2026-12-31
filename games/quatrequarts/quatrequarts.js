@@ -169,7 +169,19 @@ room=NG.solo({
   onState,onReply,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);clearTimeout(draft);s=g=null;seen="";sel=-1;$("info").textContent="";NAME.textContent="Quatre-quarts";NAME.className="";["toast","pause"].forEach(i=>$(i).classList.add("hide"))}}
 });
 NG.panel({
-  rules:"Vous jouez tous ensemble, pour le meilleur total.\nChacun reçoit un gâteau coupé en quatre parts. Sur chaque côté, deux mots se touchent : trouve un seul mot qui les relie, et écris-le sur l’étiquette. Quatre côtés, quatre étiquettes.\nLes mots déjà sur ton gâteau, et ceux de la même famille, sont interdits.\nEnsuite, les gâteaux passent un par un. Les parts sont mélangées et tournées, avec une part en trop. Les autres se parlent et remettent tout en place, chacun depuis son téléphone. L’auteur se tait.\nAvec un seul téléphone, une seule personne prépare son gâteau à la fois, puis les autres le reconstituent ensemble autour de l’écran.\nDès que plus de la moitié touche « On goûte ! », le gâteau est jugé. Si le temps est écoulé, il est jugé tel quel.\nTout juste du premier coup : 6 points. Sinon, les bonnes parts reçoivent une cerise et vous avez un second essai : 1 point par part juste.",
+  rules:{
+    but:"Vous jouez tous ensemble, pour le meilleur total.",
+    pas:[
+      ["Prépare ton gâteau","Il est coupé en quatre parts. Sur chaque côté, deux mots se touchent : trouve un seul mot qui les relie, et écris-le sur l’étiquette. Quatre côtés, quatre étiquettes."],
+      ["Reconstituez","Les gâteaux passent un par un. Les parts sont mélangées et tournées, avec une part en trop. Les autres se parlent et remettent tout en place, chacun depuis son téléphone. L’auteur se tait."],
+      ["On goûte !","Dès que plus de la moitié touche « On goûte ! », le gâteau est jugé. Si le temps est écoulé, il est jugé tel quel."]
+    ],
+    plus:[
+      ["Les points","Tout juste du premier coup : 6 points. Sinon, les bonnes parts reçoivent une cerise et vous avez un second essai : 1 point par part juste."],
+      ["Les mots interdits","Les mots déjà sur ton gâteau, et ceux de la même famille."],
+      ["Avec un seul téléphone","Une seule personne prépare son gâteau à la fois, puis les autres le reconstituent ensemble autour de l’écran."]
+    ]
+  },
   options:[{id:"quatrequarts.rounds",label:"Gâteaux par personne",def:1,choices:[[1,"Un"],[2,"Deux"]]},{id:"quatrequarts.extra",label:"Part en trop",def:"oui",choices:[["oui","Avec"],["non","Sans, plus facile"]]},{id:"quatrequarts.time",label:"Temps",def:"normal",choices:[["normal","Normal"],["long","Long"]]}],
   onChange:()=>{if(room)room.sync()}
 });

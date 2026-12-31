@@ -1,6 +1,15 @@
 /* Haircut : logique du jeu. Les personnages viennent de data/cheveux.json (schéma people@1) et leurs photos,
    choisies pour la coiffure et déjà recadrées, de assets/cheveux/ (sources et licences dans le JSON). */
-NuageGames.panel({rules:'Des photos de personnes célèbres apparaissent avec le visage masqué : devine qui se cache derrière la coupe de cheveux, puis saisis le nom. Les photos viennent de Wikimedia Commons ; leurs auteurs sont crédités après chaque réponse et en bas de la page des thèmes.'});
+NuageGames.panel({rules:{
+    but:"Deviner qui se cache derrière la coupe de cheveux.",
+    pas:[
+      ["","Des photos de personnes célèbres apparaissent avec le visage masqué."],
+      ["","Devine qui c’est, puis saisis le nom."]
+    ],
+    plus:[
+      ["Les photos","Elles viennent de Wikimedia Commons ; leurs auteurs sont crédités après chaque réponse et en bas de la page des thèmes."]
+    ]
+  }});
 NuageGames.boot('data/cheveux.json', function (D) {
 const PEOPLE = D.items;
 /* [catégorie, icône] */

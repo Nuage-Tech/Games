@@ -74,7 +74,19 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Deux équipes de sorciers se font face. Le premier téléphone, posé au milieu, montre la bataille. Chaque équipe tient un grimoire.\nPour attaquer : mettez deux ingrédients dans le chaudron, dessinez le symbole d’un seul trait, puis balayez l’écran vers le plateau. Un tracé net frappe deux fois plus fort qu’un tracé moyen. Un sort lancé se repose 10 secondes.\nSi le sort touche, la tour perd des pierres et le grimoire adverse brûle, gèle, s’enfume, se retourne ou se remplit de crapauds. La Réparation, elle, rend des pierres à votre tour.\nPour vous défendre : chaque sort en vol porte un signe, visible seulement sur le plateau. Touchez « Bouclier » et redessinez-le avant l’impact. Tant que son anneau est doré, le sort est renvoyé à l’expéditeur.\nDeux fois par manche, une étoile tombe : la première équipe qui touche la sienne sur le plateau double son prochain sort.\nUne tour sans pierre perd la manche. Après 3 minutes, la tour la plus haute gagne.",
+  rules:{
+    but:"Détruire la tour d’en face. Une tour sans pierre perd la manche.",
+    pas:[
+      ["Installez-vous","Le premier téléphone, posé au milieu, montre la bataille. Chaque équipe tient un grimoire."],
+      ["Attaquez","Mettez deux ingrédients dans le chaudron, dessinez le symbole d’un seul trait, puis balayez l’écran vers le plateau. Un tracé net frappe deux fois plus fort qu’un tracé moyen."],
+      ["Défendez-vous","Chaque sort en vol porte un signe, visible seulement sur le plateau. Touchez « Bouclier » et redessinez-le avant l’impact. Tant que son anneau est doré, le sort est renvoyé à l’expéditeur."]
+    ],
+    plus:[
+      ["Quand un sort touche","La tour perd des pierres et le grimoire adverse brûle, gèle, s’enfume, se retourne ou se remplit de crapauds. La Réparation, elle, rend des pierres à votre tour. Un sort lancé se repose 10 secondes."],
+      ["L’étoile qui tombe","Deux fois par manche, une étoile tombe : la première équipe qui touche la sienne sur le plateau double son prochain sort."],
+      ["Après 3 minutes","La tour la plus haute gagne."]
+    ]
+  },
   options:[{id:"sorciers.level",label:"Niveau",def:0,choices:LEVEL.map((l,i)=>[i,l])},{id:"sorciers.wins",label:"Manches à gagner",def:2,choices:[[1,"Une"],[2,"Deux"]]}],
   onChange:()=>{if(room)room.sync()}
 });

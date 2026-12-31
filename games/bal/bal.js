@@ -193,7 +193,7 @@ function mine(){
   open_("mine","Ma carte",idCard(g.char,"div")+`<p class="note">${g.broken[s.me]?"Ton masque est brisé. Tu joues depuis la loge.":`Il reste ${plural(n,"éclat")} à ton masque. ${g.seen[s.me]?"Tout le monde connaît ton identité.":"Personne ne connaît ton identité."}${g.canUse&&!w?" Tu pourras utiliser ton pouvoir à ton tour.":""}`}</p>
     ${g.items[s.me].length?`<h3>Mes objets</h3><div class="lot">${g.items[s.me].map(k=>itemRow(k)).join("")}</div>`:""}
     ${g.know.length?`<h3>Ce que je sais</h3><div class="known">${g.know.slice().reverse().map(k=>`<p>${fact(k)}</p>`).join("")}</div>`:""}
-    <h3>Tous les invités possibles</h3>${cast(Object.keys(GUESTS))}<h3>Tout ce qui s’est passé</h3><div class="known">${g.log.slice().reverse().map(tell).filter(Boolean).map(t=>`<p>${t}</p>`).join("")||"<p>Le bal commence à peine.</p>"}</div><button type="button" class="alt leave" data-k="quit"><span class="q1">Quitter le bal</span><span class="q2">Vraiment quitter ?</span></button>`,
+    <h3>Tous les invités possibles</h3>${cast(Object.keys(GUESTS))}${btn("tout","Voir leurs buts et leurs pouvoirs","alt")}<h3>Tout ce qui s’est passé</h3><div class="known">${g.log.slice().reverse().map(tell).filter(Boolean).map(t=>`<p>${t}</p>`).join("")||"<p>Le bal commence à peine.</p>"}</div><button type="button" class="alt leave" data-k="quit"><span class="q1">Quitter le bal</span><span class="q2">Vraiment quitter ?</span></button>`,
     act?`<div class="pair wide">${act}${btn("close","Fermer","alt")}</div>`:btn("close","Fermer","alt"));
 }
 const cast=l=>`<div class="cast">${l.map(k=>`<span class="${GUESTS[k].c}">${crest(GUESTS[k].c)}${GUESTS[k].n}<em>${GUESTS[k].hp}</em></span>`).join("")}</div>`;
@@ -219,7 +219,7 @@ $("sheet").onclick=e=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");setTimeout(()=>b.classList.remove("sure"),2600);return}
     close();if(d.k==="quit")room.leave();else send({t:"open"});return;
   }
-  ({close,pass:()=>{send({t:"pass"});close()},read:()=>{send({t:"read"});close()},yes:()=>{send({t:"read",v:true});close()},no:()=>{send({t:"read",v:false});close()},
+  ({close,tout:()=>aide.open("roles"),pass:()=>{send({t:"pass"});close()},read:()=>{send({t:"read"});close()},yes:()=>{send({t:"read",v:true});close()},no:()=>{send({t:"read",v:false});close()},
     use:()=>{close();if(g.char==="dogaresse"||g.char==="apothicaire"){mode="power";sel=null;play()}else send({t:"power"})}})[d.k]?.();
 };
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!g)return;if(showing)hush(true);else if(!$("sheet").classList.contains("hide")){if($("sheet").dataset.k!=="letter")close()}else if(sel!==null||mode){sel=null;mode="";play()}});
@@ -318,8 +318,31 @@ room=NG.salon({
   onState,onLeave:()=>{clearInterval(clock);hush();close();s=g=null;seen="";sel=null;mode=card="";$("info").textContent="";$("title").textContent="Bal masqué";["duel","pause"].forEach(i=>$(i).classList.add("hide"))}
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
-NG.panel({
-  rules:"Les Lions veulent briser les masques de tous les Corbeaux, et l’inverse. Chaque solitaire a son propre but. Un clan gagne ensemble, même ceux dont le masque est brisé.\nÀ ton tour : va dans une des salles proposées, profite d’elle, puis défie si tu veux quelqu’un du même étage.\nDuel : l’attaquant choisit un geste (feinte 1, estocade 2, botte secrète 3), l’autre essaie de le deviner. Deviné, le geste est contré et l’attaquant se fêle de 1. Sinon, le masque attaqué se fêle d’autant.\nBillets du Boudoir : le jeu répond à la place du destinataire, qui ne peut pas mentir. Seul le Faussaire répond ce qu’il veut, tant qu’il est masqué. Les autres voient l’effet, pas la question.\nTomber le masque : quand tu veux, même pendant le tour d’un autre, avec le bouton « Me révéler ». Ton pouvoir s’active et minuit ne te fêle plus, mais tout le monde sait qui tu es.\nMasque brisé : ton identité est dévoilée, et tes objets vont à celui qui l’a brisé. À chaque tour, tu lances depuis la loge une rose (répare 1) ou un citron (fêle de 1).\nMinuit : à partir du tour choisi, chaque invité encore masqué se fêle de 1 au début de son tour, puis de 2, et ainsi de suite. Ceux qui se sont révélés ne craignent rien.\nAube : deux, trois ou cinq tours de table après minuit, selon le réglage, le bal s’arrête. Le clan qui a le plus de masques entiers gagne ; à égalité, celui dont les masques sont les moins fêlés. Sans aube, on joue jusqu’à ce qu’un clan entier ait ses masques brisés ou que la Voleuse ait quatre objets.\nToucher un invité ouvre sa fiche et ton carnet de soupçons.",
+const aide=NG.panel({
+  rules:{
+    but:"Les Lions veulent briser les masques de tous les Corbeaux, et l’inverse. Chaque solitaire a son propre but.",
+    pas:[
+      ["Choisis une salle","À ton tour, va dans une des salles proposées et profite d’elle."],
+      ["Défie, si tu veux","Tu peux défier quelqu’un du même étage. L’attaquant choisit un geste (feinte 1, estocade 2, botte secrète 3), l’autre essaie de le deviner."],
+      ["Le masque se fêle","Deviné, le geste est contré et l’attaquant se fêle de 1. Sinon, le masque attaqué se fêle d’autant."],
+      ["Enquête","Toucher un invité ouvre sa fiche et ton carnet de soupçons."]
+    ],
+    plus:[
+      ["Qui gagne ?","Un clan gagne ensemble, même ceux dont le masque est brisé. À l’aube, le clan qui a le plus de masques entiers gagne ; à égalité, celui dont les masques sont les moins fêlés."],
+      ["Les billets du Boudoir","Le jeu répond à la place du destinataire, qui ne peut pas mentir. Seul le Faussaire répond ce qu’il veut, tant qu’il est masqué. Les autres voient l’effet, pas la question."],
+      ["Tomber le masque","Quand tu veux, même pendant le tour d’un autre, avec le bouton « Me révéler ». Ton pouvoir s’active et minuit ne te fêle plus, mais tout le monde sait qui tu es."],
+      ["Un masque brisé","Ton identité est dévoilée, et tes objets vont à celui qui l’a brisé. À chaque tour, tu lances depuis la loge une rose (répare 1) ou un citron (fêle de 1)."],
+      ["Minuit","À partir du tour choisi, chaque invité encore masqué se fêle de 1 au début de son tour, puis de 2, et ainsi de suite. Ceux qui se sont révélés ne craignent rien."],
+      ["L’aube","Deux, trois ou cinq tours de table après minuit, selon le réglage, le bal s’arrête. Sans aube, on joue jusqu’à ce qu’un clan entier ait ses masques brisés ou que la Voleuse ait quatre objets."]
+    ]
+  },
+  /* la même liste pour tous, jamais son propre personnage : un voisin peut voir l'écran */
+  roles:{label:"Invités, salles et objets",title:"Tout ce qui existe",faces:[crest("L"),crest("C"),crest("S")],tabs:[
+    ["Invités",()=>[{note:"Lions, Corbeaux et solitaires : 2, 2 et 0 à quatre joueurs ; 2, 2 et 1 à cinq ; 2, 2 et 2 à six ; 3, 3 et 1 à sept ; 3, 3 et 2 à huit."},
+      ...["L","C","S"].flatMap(c=>[{h:CLAN[c].n,t:CLAN[c].goal||"Chacun a son propre but."},...Object.values(GUESTS).filter(x=>x.c===c).map(x=>({a:crest(c),n:x.n,tag:`${x.hp} éclats`,t:(x.goal?`But : ${x.goal}\n`:"")+x.p}))])]],
+    ["Salles",()=>[...Object.keys(ROOM).map(k=>({a:scene(k),n:ROOM[k].n,t:ROOM[k].d+"."})),{h:"Les surprises de la Salle de bal"},...Object.values(SURPRISE).map(x=>({h:x.n,t:x.d}))]],
+    ["Objets",()=>Object.keys(ITEM).map(k=>({a:art(k),n:ITEM[k].n,t:ITEM[k].d}))]
+  ]},
   options:[{id:"bal.night",label:"Minuit sonne",def:6,choices:[[4,"Au tour 4, plus court"],[6,"Au tour 6"],[8,"Au tour 8, plus long"]]},{id:"bal.dawn",label:"Aube, après minuit",def:3,choices:[[2,"2 tours"],[3,"3 tours"],[5,"5 tours"],[0,"Sans aube"]]},{id:"bal.pace",label:"Temps pour réfléchir",def:1,choices:[[1.5,"Tranquille"],[1,"Normal"],[.7,"Vif"]]}],
   onChange:()=>{if(room)room.sync()}
 });

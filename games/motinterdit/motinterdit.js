@@ -96,7 +96,17 @@ setMode(NuageGames.modes($("mode"),{id:"motmode",def:"libre",onChange:setMode,ch
   ["equipe","Équipe","Chacun fait deviner à son équipe, à tour de rôle. L’équipe qui trouve le plus de mots gagne."]
 ]}).value());
 NuageGames.panel({
-  rules:'Fais deviner le mot affiché sans prononcer ni ce mot ni les mots interdits. Les autres devinent ; toi, tu valides avec « Trouvé ! » ou tu passes.\nMode Libre : une seule personne fait deviner, puis la partie est finie. Mode Équipe : les deux équipes passent en alternance, et chacune joue le même nombre de tours.',
+  rules:{
+    but:"Faire deviner le mot affiché sans prononcer ni ce mot ni les mots interdits.",
+    pas:[
+      ["","Les autres devinent."],
+      ["","Toi, tu valides avec « Trouvé ! » ou tu passes."]
+    ],
+    plus:[
+      ["Mode Libre","Une seule personne fait deviner, puis la partie est finie."],
+      ["Mode Équipe","Les deux équipes passent en alternance, et chacune joue le même nombre de tours."]
+    ]
+  },
   options:[{id:'duree',label:'Durée du tour',def:30,choices:[[20,'20 secondes'],[30,'30 secondes'],[45,'45 secondes'],[60,'60 secondes']]},
     {id:'passages',label:'Passages par joueur (Équipe)',def:1,choices:[[1,'1'],[2,'2'],[3,'3']]}],
   onChange:function(id,v){ if(id==='duree')$('dur').textContent=v; }

@@ -73,7 +73,21 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Deux navires se cherchent dans la brume. Le premier téléphone, posé au milieu, montre la mer vue du ciel. Chaque équipage tient l’intérieur de son navire.\nLa barre : tournez la roue du doigt. Lâchée, elle revient au milieu et le navire file tout droit.\nLes canons : un de chaque côté. Touchez le bouton pour la poudre, le boulet, puis trois fois pour tasser. Glissez le doigt sur le sabord, vers le haut pour tirer plus loin, et faites feu quand l’ennemi est en face.\nUn boulet au but perce votre écran, et l’eau monte. Gardez le doigt sur la brèche deux secondes pour la boucher, puis pompez. À 100 % d’eau, le navire coule.\nLes caisses qui flottent cachent des chaînes, qui emmêlent la barre, un poulpe, qui s’accroche aux canons, ou un charpentier, qui répare tout.\nSi les navires se touchent, c’est l’abordage : pendant 10 secondes, rejetez les marins adverses. À chaque marin rejeté, un des vôtres saute chez eux. L’équipage débordé reçoit deux brèches.\nAttention aux rochers. Après 3 minutes, une tempête fait couler tout le monde : le dernier à flot gagne.\nNiveau Capitaines : brume plus épaisse, un rocher de plus, brèches plus fortes, et la mer ne montre plus où vous visez.",
+  rules:{
+    but:"Couler le navire d’en face. Le dernier à flot gagne.",
+    pas:[
+      ["Installez-vous","Le premier téléphone, posé au milieu, montre la mer vue du ciel. Chaque équipage tient l’intérieur de son navire."],
+      ["La barre","Tournez la roue du doigt. Lâchée, elle revient au milieu et le navire file tout droit."],
+      ["Les canons","Un de chaque côté. Touchez le bouton pour la poudre, le boulet, puis trois fois pour tasser. Glissez le doigt sur le sabord, vers le haut pour tirer plus loin, et faites feu quand l’ennemi est en face."],
+      ["La cale","Un boulet au but perce votre écran, et l’eau monte. Gardez le doigt sur la brèche deux secondes pour la boucher, puis pompez. À 100 % d’eau, le navire coule."]
+    ],
+    plus:[
+      ["Les caisses qui flottent","Elles cachent des chaînes, qui emmêlent la barre, un poulpe, qui s’accroche aux canons, ou un charpentier, qui répare tout."],
+      ["L’abordage","Si les navires se touchent, c’est l’abordage : pendant 10 secondes, rejetez les marins adverses. À chaque marin rejeté, un des vôtres saute chez eux. L’équipage débordé reçoit deux brèches."],
+      ["Rochers et tempête","Attention aux rochers. Après 3 minutes, une tempête fait couler tout le monde : le dernier à flot gagne."],
+      ["Niveau Capitaines","Brume plus épaisse, un rocher de plus, brèches plus fortes, et la mer ne montre plus où vous visez."]
+    ]
+  },
   options:[{id:"abordage.level",label:"Niveau",def:0,choices:LEVEL.map((l,i)=>[i,l])},{id:"abordage.wins",label:"Manches à gagner",def:2,choices:[[1,"Une"],[2,"Deux"]]}],
   onChange:()=>{if(room)room.sync()}
 });

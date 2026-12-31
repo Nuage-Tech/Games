@@ -17,7 +17,7 @@ const voice=()=>mode.value()==="voix";
 /* ---------- Rôles, en papier découpé ---------- */
 const S='stroke="#1b2450" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const R={
-  loup:{n:"Loup",c:"#c9d2ea",t:"Reste caché jusqu’au vote",d:`<path d="M22 20l12 18h32l12-18 4 34q-4 24-32 38Q22 78 18 54z" fill="#5b6796" ${S}/><path d="M34 92q-2-24 16-30 18 6 16 30L50 98z" fill="#e8ecf8" ${S}/><path d="M32 50l10 5M68 50l-10 5" stroke="#f0b93a" stroke-width="7" stroke-linecap="round"/><path d="M44 74h12l-6 8z" fill="#1b2450"/><path d="M42 88l4 6 4-5 4 5 4-6" fill="none" ${S}/>`},
+  loup:{n:"Loup",c:"#c9d2ea",t:"Reste caché jusqu’au vote. S’il est seul, il regarde une carte du centre",d:`<path d="M22 20l12 18h32l12-18 4 34q-4 24-32 38Q22 78 18 54z" fill="#5b6796" ${S}/><path d="M34 92q-2-24 16-30 18 6 16 30L50 98z" fill="#e8ecf8" ${S}/><path d="M32 50l10 5M68 50l-10 5" stroke="#f0b93a" stroke-width="7" stroke-linecap="round"/><path d="M44 74h12l-6 8z" fill="#1b2450"/><path d="M42 88l4 6 4-5 4 5 4-6" fill="none" ${S}/>`},
   voyante:{n:"Voyante",c:"#e6d3f2",t:"Regarde une carte d’un joueur, ou deux du centre",d:`<path d="M26 84h48l6 12H20z" fill="#8d5bb5" ${S}/><circle cx="50" cy="52" r="32" fill="#bfe3f2" ${S}/><path d="M28 52q22-22 44 0-22 22-44 0z" fill="#fff" ${S}/><circle cx="50" cy="52" r="8" fill="#8d5bb5" ${S}/><path d="M16 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM86 10l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f0b93a"/>`},
   pie:{n:"Pie voleuse",c:"#f7d58a",t:"Échange sa carte avec un joueur et regarde la nouvelle",d:`<path d="M10 78q14-8 22-26 6-22 26-24 18 0 20 16l12 5-12 5q-4 26-34 28-12 10-32 12z" fill="#1b2450" ${S}/><path d="M36 66q8-20 26-16 2 20-14 26-8 0-12-10z" fill="#fff" ${S}/><circle cx="66" cy="42" r="4.500" fill="#fff"/><path d="M84 54v10" stroke="#1b2450" stroke-width="3"/><path d="M76 66h16l-3 10H79z" fill="#d9472b" ${S}/>`},
   lutin:{n:"Lutin farceur",c:"#bfe3bd",t:"Échange les cartes de deux autres joueurs",d:`<path d="M22 46Q30 8 74 6q-6 14 6 40z" fill="#d9472b" ${S}/><circle cx="76" cy="9" r="7" fill="#f0b93a" ${S}/><path d="M18 52l-12-8 4 20zM84 52l12-8-4 20z" fill="#f3c9a0" ${S}/><circle cx="51" cy="62" r="29" fill="#f3c9a0" ${S}/><path d="M18 48h66" stroke="#f0b93a" stroke-width="11" stroke-linecap="round"/><circle cx="41" cy="62" r="4" fill="#1b2450"/><circle cx="61" cy="62" r="4" fill="#1b2450"/><path d="M36 74q15 14 30 0" fill="none" ${S}/>`},
@@ -107,7 +107,8 @@ function power(el,k,me,done){
 const NIGHT=[["loup","Les loups"],["voyante","La voyante"],["pie","La pie voleuse"],["lutin","Le lutin farceur"],["insomniaque","L’insomniaque"]];
 const DO={loup:"cherchez-vous du regard. Un loup seul peut regarder une carte du centre.",voyante:"regarde la carte d’un joueur, ou deux cartes du centre.",pie:"échange ta carte avec celle d’un joueur, et regarde-la.",lutin:"échange les cartes de deux autres joueurs.",insomniaque:"regarde ta carte."};
 const list=()=>{const c={};pool.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c)};
-const castHtml=()=>{const c={};pool.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>`<span>${art(k)}${R[k].n}${c[k]>1?" × "+c[k]:""}</span>`).join("")};
+const castHtml=()=>{const c={};pool.forEach(k=>c[k]=(c[k]||0)+1);return '<button type="button" class="castb">Que font-ils ?</button>'+Object.keys(c).map(k=>`<span>${art(k)}${R[k].n}${c[k]>1?" × "+c[k]:""}</span>`).join("")};
+document.addEventListener("click",e=>{if(e.target.closest(".castb"))aide.open("roles")});
 function dusk(){$("cast").innerHTML=`<span class="cast">${castHtml()}</span><br>Trois de ces cartes dorment au centre, personne ne les a.`;show("dusk")}
 /* la voix, ou à défaut un simple délai ; la promesse aboutit toujours */
 function speak(t,min){
@@ -256,8 +257,26 @@ room=NG.salon({
   onLeave(){net=null;key="";$("role").classList.remove("net");clearInterval(iv);peek(false);hold(false);NG.keepAwake(false);acting=false;$("dhold").classList.add("hide");$("tarot").parentNode.classList.remove("hide");$("again").disabled=$("tovote").disabled=false;$("again").textContent="Rejouer";$("menu").textContent="Changer les joueurs";$("tovote").textContent="Passer au vote"}
 });
 addEventListener("pagehide",stop_);if(talk)speechSynthesis.getVoices();
-NG.panel({
-  rules:"Chacun reçoit un rôle secret, et trois cartes restent au centre. La nuit, certains rôles agissent : regarder une carte, en échanger deux… Ta carte peut donc changer sans que tu le saches. Seule compte celle que tu as à la fin.\nLe jour, débattez, bluffez, accusez, puis votez tous en secret. Le village gagne si un loup est éliminé. S’il n’y a aucun loup parmi vous, il gagne si personne n’est éliminé, c’est-à-dire si personne n’a plus d’une voix. L’épouvantail, à partir de 7 joueurs, gagne seul s’il est éliminé.\nChacun son téléphone : pas besoin de fermer les yeux, tout le monde joue sa nuit en même temps sur son écran.",
+const aide=NG.panel({
+  rules:{
+    but:"Le village gagne si un loup est éliminé. Seule compte la carte que tu as à la fin.",
+    pas:[
+      ["Au départ","Chacun reçoit un rôle secret, et trois cartes restent au centre."],
+      ["La nuit","Certains rôles agissent : regarder une carte, en échanger deux… Ta carte peut donc changer sans que tu le saches."],
+      ["Le jour","Débattez, bluffez, accusez, puis votez tous en secret."]
+    ],
+    plus:[
+      ["S’il n’y a aucun loup parmi vous","Le village gagne si personne n’est éliminé, c’est-à-dire si personne n’a plus d’une voix."],
+      ["Un seul loup","Il regarde une carte du centre pendant la nuit."],
+      ["L’épouvantail","À partir de 7 joueurs. Il gagne seul s’il est éliminé."],
+      ["Chacun son téléphone","Pas besoin de fermer les yeux, tout le monde joue sa nuit en même temps sur son écran."]
+    ]
+  },
+  /* la même liste pour tous, jamais « ton rôle » : un voisin peut voir l'écran */
+  roles:{label:"Voir les 7 rôles",faces:["loup","voyante","pie","lutin"].map(art),tabs:[["Rôles",()=>[
+    {note:"Il y a toujours trois cartes de plus que de joueurs : elles restent au centre."},
+    ...Object.keys(R).map(k=>({a:art(k),c:R[k].c,n:R[k].n,t:R[k].t+".",tag:{loup:"2, ou 3 dès 8 joueurs",insomniaque:"sauf « De main en main »",epouvantail:"dès 7 joueurs"}[k]}))
+  ]]]},
   options:[{id:"nuit.min",label:"Durée du débat",def:5,choices:[[3,"3 minutes"],[5,"5 minutes"],[8,"8 minutes"]]},{id:"nuit.sec",label:"Temps par rôle la nuit",def:10,choices:[[7,"7 secondes"],[10,"10 secondes"],[15,"15 secondes"]]}],
   onChange:()=>{if(room)room.sync()}
 });

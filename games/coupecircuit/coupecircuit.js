@@ -53,7 +53,7 @@ const waiting=()=>{const on=present();return `On attend les autres (${on.filter(
 const camp=v=>v?"Taupe":"Hacker",names=l=>l.map(i=>i===s.me?"toi":esc(P[i])).join(", ").replace(/, ([^,]*)$/," et $1");
 
 /* ---------- Secrets : visibles seulement pendant l'appui ---------- */
-const badge=()=>`<svg class="badge" viewBox="0 0 80 80" aria-hidden="true">${g.mole?'<path d="M10 62q0-40 30-44 30 4 30 44z" fill="#ff4a67"/><circle cx="29" cy="40" r="4" fill="#06120c"/><circle cx="51" cy="40" r="4" fill="#06120c"/><ellipse cx="40" cy="49" rx="8" ry="6" fill="#ffd0d8"/><path d="M4 64q8-12 16 0M60 64q8-12 16 0" fill="#ffd0d8"/><path d="M4 66h72" stroke="#ff4a67" stroke-width="5" stroke-linecap="round"/>':'<path d="M14 18h52v36H14z" fill="none" stroke="#4dff9a" stroke-width="6" stroke-linejoin="round"/><path d="M24 30l8 7-8 7M38 45h14M30 68h20M40 55v12" fill="none" stroke="#4dff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
+const badge=(mole=g.mole)=>`<svg class="badge" viewBox="0 0 80 80" aria-hidden="true">${mole?'<path d="M10 62q0-40 30-44 30 4 30 44z" fill="#ff4a67"/><circle cx="29" cy="40" r="4" fill="#06120c"/><circle cx="51" cy="40" r="4" fill="#06120c"/><ellipse cx="40" cy="49" rx="8" ry="6" fill="#ffd0d8"/><path d="M4 64q8-12 16 0M60 64q8-12 16 0" fill="#ffd0d8"/><path d="M4 66h72" stroke="#ff4a67" stroke-width="5" stroke-linecap="round"/>':'<path d="M14 18h52v36H14z" fill="none" stroke="#4dff9a" stroke-width="6" stroke-linejoin="round"/><path d="M24 30l8 7-8 7M38 45h14M30 68h20M40 55v12" fill="none" stroke="#4dff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
 const canHit=()=>g.canTaint&&g.scan&&g.scan.v!==2&&g.said===null;
 const HOLD={
   rhold:()=>`${badge()}<b>${camp(g.mole)}</b>${g.mole?`${g.mates.length?`Avec toi : ${names(g.mates)}. `:"Tu es seule. "}Fais ouvrir des virus. Tes rapports peuvent mentir, et une fois dans la partie, tu peux infecter un fichier.`:`Trouvez et ouvrez ${g.need} fragments. Tes rapports sont ta meilleure arme : dis ce que tu vois, et cherche qui ment.`}`,
@@ -199,7 +199,23 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Un virus a pénétré votre réseau. Les hackers doivent ouvrir assez de fragments du code d’arrêt : 5, ou 4 à cinq et à huit joueurs. Les taupes, cachées parmi eux, font tout pour les tromper. Entre elles, elles se connaissent.\nChaque poste a quatre fichiers, qui ne changent jamais de place : fragments, virus ou vides. Tu ne connais pas les tiens.\nÀ chaque cycle, scanne en secret un fichier d’un autre poste, puis publie un rapport à ton nom. Il peut être vrai ou faux. Tous les rapports s’affichent ensemble.\nDébattez, puis votez en secret. Le fichier le plus demandé s’ouvre. En cas d’égalité, le hasard choisit. Les votes sont ensuite montrés à tous.\nUn fragment complète le code. Un virus détruit une couche du pare-feu. Un fichier vide fait perdre le cycle.\nUne fois dans la partie, une taupe peut infecter le fichier qu’elle vient de scanner, avec le bouton « Console » : il devient un virus. Un rapport démenti n’est donc pas toujours un mensonge.\nLes taupes gagnent si trois virus sont ouverts, ou si le code n’est pas complet après sept cycles.",
+  rules:{
+    but:"Les hackers doivent ouvrir assez de fragments du code d’arrêt : 5, ou 4 à cinq et à huit joueurs. Les taupes, cachées parmi eux, font tout pour les tromper.",
+    pas:[
+      ["Les fichiers","Un virus a pénétré votre réseau. Chaque poste a quatre fichiers, qui ne changent jamais de place : fragments, virus ou vides. Tu ne connais pas les tiens."],
+      ["Scanne et publie","À chaque cycle, scanne en secret un fichier d’un autre poste, puis publie un rapport à ton nom. Il peut être vrai ou faux. Tous les rapports s’affichent ensemble."],
+      ["Débattez, votez","Le vote est secret. Le fichier le plus demandé s’ouvre. En cas d’égalité, le hasard choisit. Les votes sont ensuite montrés à tous."]
+    ],
+    plus:[
+      ["Ce qu’un fichier ouvert change","Un fragment complète le code. Un virus détruit une couche du pare-feu. Un fichier vide fait perdre le cycle."],
+      ["Les taupes","Entre elles, elles se connaissent. Une fois dans la partie, une taupe peut infecter le fichier qu’elle vient de scanner, avec le bouton « Console » : il devient un virus. Un rapport démenti n’est donc pas toujours un mensonge."],
+      ["Quand les taupes gagnent","Si trois virus sont ouverts, ou si le code n’est pas complet après sept cycles."]
+    ]
+  },
+  roles:{label:"Voir les 2 camps",title:"Les deux camps",faces:[badge(false),badge(true)],tabs:[["Camps",()=>[
+    {a:badge(false),n:"Hacker",t:"Trouve et ouvre les fragments du code. Ses rapports sont sa meilleure arme : dire ce qu’il voit, et chercher qui ment."},
+    {a:badge(true),n:"Taupe",t:"Fait ouvrir des virus. Ses rapports peuvent mentir, et une fois dans la partie, elle peut infecter le fichier qu’elle vient de scanner. Les taupes se connaissent entre elles."}
+  ]]]},
   options:[{id:"coupecircuit.time",label:"Temps de débat",def:75,choices:[[45,"Court, 45 s"],[75,"Normal, 1 min 15"],[120,"Long, 2 min"]]}],
   onChange:()=>{if(room)room.sync()}
 });

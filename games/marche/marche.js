@@ -199,7 +199,19 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Vous êtes marchands dans un port, pendant six jours. Le plus riche à la fin gagne.\nChaque matin, une nouvelle va changer le prix de chaque marchandise, de 1 à 3 pièces. Tu n’en connais qu’une, toujours vraie : à toi de la dire, de la vendre, de la cacher ou de mentir.\nEnsuite, on négocie à voix haute. Un échange compte seulement quand les deux joueurs l’acceptent sur leur téléphone. Les promesses n’engagent à rien.\nPuis chacun donne ses ordres en secret : acheter ou vendre trois marchandises au plus. Chaque achat fait monter le prix d’une pièce, chaque vente le fait baisser (à cinq joueurs ou plus, il en faut deux). Tout se paie au nouveau prix, entre 1 et 12.\nUn prix très bas a plus de chances de remonter, un prix très haut de redescendre.\nDix marchandises au plus par joueur : le soir, le surplus passe par-dessus bord, en commençant par le moins cher.\nÀ la fin, on additionne ses pièces, ses marchandises au dernier prix et 15 pièces par objectif réussi.",
+  rules:{
+    but:"Vous êtes marchands dans un port, pendant six jours. Le plus riche à la fin gagne.",
+    pas:[
+      ["La nouvelle du matin","Chaque matin, une nouvelle va changer le prix de chaque marchandise, de 1 à 3 pièces. Tu n’en connais qu’une, toujours vraie : à toi de la dire, de la vendre, de la cacher ou de mentir."],
+      ["On négocie","À voix haute. Un échange compte seulement quand les deux joueurs l’acceptent sur leur téléphone. Les promesses n’engagent à rien."],
+      ["Tes ordres secrets","Acheter ou vendre trois marchandises au plus. Tout se paie au nouveau prix, entre 1 et 12."]
+    ],
+    plus:[
+      ["Comment les prix bougent","Chaque achat fait monter le prix d’une pièce, chaque vente le fait baisser (à cinq joueurs ou plus, il en faut deux). Un prix très bas a plus de chances de remonter, un prix très haut de redescendre."],
+      ["Dix marchandises au plus","Le soir, le surplus passe par-dessus bord, en commençant par le moins cher."],
+      ["À la fin","On additionne ses pièces, ses marchandises au dernier prix et 15 pièces par objectif réussi."]
+    ]
+  },
   options:[{id:"marche.talk",label:"Négociation",def:3,choices:[[2,"Courte, 2 min"],[3,"Normale, 3 min"],[4,"Longue, 4 min"]]}],
   onChange:()=>{if(room)room.sync()}
 });

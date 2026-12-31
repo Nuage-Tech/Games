@@ -242,7 +242,22 @@ room=NG.solo({
   onState,onLeave:()=>{timers.forEach(clearTimeout);timers=[];clearInterval(clock);s=g=null;seen="";toast("");$("info").textContent="";$("info").classList.remove("late");["morning","team","pause"].forEach(i=>$(i).classList.add("hide"))}}
 });
 NG.panel({
-  rules:"Les Mousses se sont échappées de Douillette, et elles mangent les planètes. Ramenez les trois familles au complet. Vous gagnez ou perdez ensemble.\nChaque jour, tout l’équipage joue en même temps. Un saut vers une planète voisine, une prise ou une part de cuisine coûte une énergie. Touche une planète pour voir ce que tu peux y faire.\nLa soute contient trois Mousses. Elles descendent dès que tu arrives à Douillette. Deux vaisseaux au même endroit peuvent s’échanger leur soute gratuitement.\nLa nuit, chaque Mousse mange une part, et une planète sans parts est dévorée. Puis chaque paire de la même espèce fait un petit : ne laissez qu’une Mousse, et elle n’en fera pas.\nLes Goulues mangent deux parts. Les petits des Bondissantes naissent sur la planète suivante de l’orbite, dans le sens des aiguilles d’une montre. Les Collantes s’attrapent une par une.\nDes comètes amènent d’autres Mousses. Chacun ne voit que celles de son radar : parlez-vous !\nAvec un seul téléphone, tout l’équipage joue autour du même écran : touche un visage pour prendre son vaisseau. Les comètes sont visibles par tous, et il n’y a pas de limite de temps.\nEnfin, l’orbite du centre et celle du bord tournent d’un quart de tour, en sens contraires. Les routes entre orbites changent donc chaque jour.\nToutes les cinq Mousses ramenées, un cadeau. Quand une famille est au complet, ses dernières Mousses rentrent toutes seules.\nC’est perdu si trop de planètes sont dévorées, ou si Douillette se referme après le dernier jour.",
+  rules:{
+    but:"Les Mousses se sont échappées de Douillette, et elles mangent les planètes. Ramenez les trois familles au complet, tous ensemble.",
+    pas:[
+      ["Le jour","Tout l’équipage joue en même temps. Un saut vers une planète voisine, une prise ou une part de cuisine coûte une énergie. Touche une planète pour voir ce que tu peux y faire."],
+      ["La soute","Elle contient trois Mousses. Elles descendent dès que tu arrives à Douillette. Deux vaisseaux au même endroit peuvent s’échanger leur soute gratuitement."],
+      ["La nuit","Chaque Mousse mange une part, et une planète sans parts est dévorée. Puis chaque paire de la même espèce fait un petit : ne laissez qu’une Mousse, et elle n’en fera pas."]
+    ],
+    plus:[
+      ["Quand c’est perdu","Si trop de planètes sont dévorées, ou si Douillette se referme après le dernier jour. Vous gagnez ou perdez ensemble."],
+      ["Les trois espèces","Les Goulues mangent deux parts. Les petits des Bondissantes naissent sur la planète suivante de l’orbite, dans le sens des aiguilles d’une montre. Les Collantes s’attrapent une par une."],
+      ["Les comètes","Des comètes amènent d’autres Mousses. Chacun ne voit que celles de son radar : parlez-vous !"],
+      ["Les orbites tournent","À la fin de la nuit, l’orbite du centre et celle du bord tournent d’un quart de tour, en sens contraires. Les routes entre orbites changent donc chaque jour."],
+      ["Cadeaux et familles","Toutes les cinq Mousses ramenées, un cadeau. Quand une famille est au complet, ses dernières Mousses rentrent toutes seules."],
+      ["Avec un seul téléphone","Tout l’équipage joue autour du même écran : touche un visage pour prendre son vaisseau. Les comètes sont visibles par tous, et il n’y a pas de limite de temps."]
+    ]
+  },
   options:[{id:"mousses.level",label:"Niveau",def:1,choices:LEVEL.map((l,i)=>[i,l])},{id:"mousses.time",label:"Temps par jour",def:240,choices:DAYS}],
   onChange:()=>{if(room)room.sync()}
 });

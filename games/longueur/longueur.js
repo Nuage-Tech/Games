@@ -119,7 +119,17 @@ function newGame(){
 $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{$("info").textContent="";document.body.dataset.side="";show("setup");drawTeams()};
 NG.panel({
-  rules:"Une échelle va d’un extrême à l’autre, par exemple de « Froid » à « Chaud ». Une personne voit la cible et donne un seul indice à voix haute. Les autres débattent et placent l’aiguille là où ils imaginent la cible.\nZone rouge : 4 points, turquoise : 3, jaune : 2. En équipes, les adversaires peuvent voler 1 point en devinant de quel côté de l’aiguille se trouve la cible.",
+  rules:{
+    but:"Placer l’aiguille le plus près possible de la cible.",
+    pas:[
+      ["L’indice","Une échelle va d’un extrême à l’autre, par exemple de « Froid » à « Chaud ». Une personne voit la cible et donne un seul indice à voix haute."],
+      ["L’aiguille","Les autres débattent et placent l’aiguille là où ils imaginent la cible."],
+      ["Les points","Zone rouge : 4 points, turquoise : 3, jaune : 2."]
+    ],
+    plus:[
+      ["En équipes","Les adversaires peuvent voler 1 point en devinant de quel côté de l’aiguille se trouve la cible."]
+    ]
+  },
   options:[{id:"longueur.n",label:"Manches (ensemble)",def:6,choices:[[4,"4 manches"],[6,"6 manches"],[10,"10 manches"]]},{id:"longueur.w",label:"Taille de la cible",def:7,choices:[[10,"Large"],[7,"Normale"],[5,"Étroite"]]}]
 });
 NG.boot("data/longueur.json",d=>{D=d.items;drawTeams()});

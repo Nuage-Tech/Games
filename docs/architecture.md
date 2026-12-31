@@ -199,7 +199,7 @@ Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suiv
 
 `shared/js/common.js` fournit désormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :
 
-- `NuageGames.panel({rules, options, onChange})` : bouton « ? » flottant ouvrant « Aide et réglages » (règles du jeu, réglages propres au jeu, son et vibration, grands caractères). Les réglages sont enregistrés dans `localStorage` (clés `ng.*`) ; `NuageGames.opt(id, défaut)` lit un réglage de jeu.
+- `NuageGames.panel({rules, roles, options, onChange})` : les deux boutons de l'en-tête, « ? » (règles) et curseurs (réglages). Voir « Règles, réglages et rôles ».
 - `NuageGames.signal(texte)` : signal de fin de chrono (bandeau, annonce pour lecteur d'écran, bips, vibration) ; `NuageGames.beep`, `NuageGames.announce`, `NuageGames.soundOn`.
 - `NuageGames.keepAwake(true|false)` : empêche la mise en veille pendant une manche (Wake Lock, repli silencieux).
 - `playerSetup` rend les pastilles de joueurs accessibles au clavier et étiquette le champ « Prénom ».
@@ -208,7 +208,7 @@ Trois modes : **Standard** ; **Revanche** (la date reste cachée, le joueur suiv
 
 `shared/js/common.js` fournit désormais, en plus de `loadJSON`, `boot`, `esc`, `shuffle`, `playerSetup` et `showError` :
 
-- `NuageGames.panel({rules, options, onChange})` : bouton « ? » flottant ouvrant « Aide et réglages » (règles du jeu, réglages propres au jeu, son et vibration, grands caractères). Les réglages sont enregistrés dans `localStorage` (clés `ng.*`) ; `NuageGames.opt(id, défaut)` lit un réglage de jeu.
+- `NuageGames.panel({rules, roles, options, onChange})` : les deux boutons de l'en-tête, « ? » (règles) et curseurs (réglages). Voir « Règles, réglages et rôles ».
 - `NuageGames.signal(texte)` : signal de fin de chrono (bandeau, annonce pour lecteur d'écran, bips, vibration) ; `NuageGames.beep`, `NuageGames.announce`, `NuageGames.soundOn`.
 - `NuageGames.keepAwake(true|false)` : empêche la mise en veille pendant une manche (Wake Lock, repli silencieux).
 - `playerSetup` rend les pastilles de joueurs accessibles au clavier et étiquette le champ « Prénom ».
@@ -236,7 +236,7 @@ Tout est dans `localStorage`, sur l'appareil : `ng.players` (joueurs connus), `n
 Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun. Les règles, les données et les clés `localStorage` n'ont pas changé.
 
 - **Polices** : `shared/css/fonts.css` déclare toutes les polices, servies depuis `assets/fonts/` (WOFF2, licences dans `LICENCES.txt`). Le navigateur ne télécharge que celles utilisées par la page. La feuille est liée avant `base.css` sur toutes les pages.
-- **Thème d'un jeu** : `shared/css/base.css` lit des variables déclarées dans le `:root` du CSS du jeu : `--bg`, `--ink`, `--display` et `--title` (titres), `--paper`, `--paper-ink`, `--paper-lip` (cartes), `--btn`, `--btn-ink`, `--btn-lip` et leurs équivalents `--alt…` (boutons), `--chip`, `--hot`, `--hot-ink` (accent), `--w` (largeur maximale). Le panneau « Aide et réglages » les reprend.
+- **Thème d'un jeu** : `shared/css/base.css` lit des variables déclarées dans le `:root` du CSS du jeu : `--bg`, `--ink`, `--display` et `--title` (titres), `--paper`, `--paper-ink`, `--paper-lip` (cartes), `--btn`, `--btn-ink`, `--btn-lip` et leurs équivalents `--alt…` (boutons), `--chip`, `--hot`, `--hot-ink` (accent), `--w` (largeur maximale). Les panneaux « Règles » et « Réglages » les reprennent.
 - **Blocs communs** : `.actions` (bouton principal collé en bas de l'écran, `.two` et `.duo` pour deux boutons), `.fill` (occupe la hauteur libre), `.handoff` et `.who-big` (passage du téléphone), `.rows` et `.rw` (classements).
 - **Joueurs** : `NuageGames.avatar(nom)` et `NuageGames.color(nom)` donnent à chacun la même couleur dans tous les jeux. Son numéro `c` est enregistré dans `ng.players`.
 - **Animations** : `NuageGames.fx` (Web Animations), `tap` (vibration), `confetti` et `roll` (nombre qui défile). `NuageGames.calm` est vrai quand l'appareil demande moins d'animations ; ces fonctions s'y adaptent. Animer de préférence `transform` et `opacity`.
@@ -605,3 +605,13 @@ Règles à garder en ajoutant un jeu ou une animation :
 - **Deux publications séparées** à chaque fusion sur `main` : le site par GitHub Pages (tâche « pages build and deployment » de l'onglet Actions), le serveur de salons par Cloudflare. L'une peut réussir sans l'autre.
 - **Vérifier** : la page du jeu doit répondre 200 sur le site, puis `SITE=<adresse du site> API=<adresse du serveur> node test/<jeu>.mjs` depuis `server/` joue une partie sur la vraie version.
 - **Publication du site bloquée** en file d'attente : une nouvelle fusion la remplace et contient tout ce qui précède. Relancer une publication annulée avant d'avoir démarré peut la figer : GitHub refuse alors de l'annuler (erreur 409).
+
+## Règles, réglages et rôles (31 décembre 2026)
+
+`NuageGames.panel` (`shared/js/common.js`) construit un seul panneau à trois vues.
+
+- **Règles** (bouton « ? ») : `rules: {but, pas, plus}`. `but` est une phrase, `pas` la liste des étapes numérotées `[titre, texte]` (titre vide permis), `plus` les cas particuliers. Au-delà de 110 mots en tout, `plus` se replie. Le panneau s'ouvre toujours en haut.
+- **Réglages** (bouton aux curseurs, `.ng-gear`) : `options` du jeu, son, grands caractères, note, « Une idée, un bug ? », statistiques. Le bouton n'est visible qu'avant la partie (`#setup`, `#home` ou salle d'attente), et jamais à côté d'un score sur un écran étroit ; un bouton « Réglages » apparaît alors au bas des règles.
+- **Rôles** : `roles: {label, title, faces, tabs}`, dans La Nuit la plus courte, Bal masqué, Le Casse, L'Équipage et Pare-feu. Les textes viennent des constantes du jeu. La liste est la même pour tous et ne signale jamais le rôle de celui qui regarde : un voisin peut voir l'écran. `panel` renvoie `{open}` ; `open("roles")` l'ouvre depuis le jeu.
+- Le Grand Défi garde ses propres paramètres.
+- Essai : `npm run test:aide` (dans `server/`, site servi sur le port 8080).

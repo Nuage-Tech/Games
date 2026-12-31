@@ -153,7 +153,21 @@ room=NG.solo({
   onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";pins=[];$("info").textContent="";$("pause").classList.add("hide")}}
 });
 NG.panel({
-  rules:"Tout le monde reçoit la même phrase, réplique ou annonce à compléter. Écris la réponse la plus drôle, en 60 caractères au plus.\nTu reçois aussi un mot à placer, connu de toi seul. Si ta réponse le contient et qu’elle reçoit au moins une pince, tu gagnes 2 points de plus. Rien ne t’y oblige.\nLa phrase ne vous inspire pas ? N’importe qui peut la changer pour tout le monde, une seule fois et avant la première réponse.\nPas d’idée ? Touche « Je sèche » : tu n’écris rien, mais tu votes quand même.\nLes réponses sèchent sur la corde, sans le nom de leur auteur. Lisez-les à voix haute !\nAccroche tes 3 pinces à tes réponses préférées, 2 au plus sur la même. Jamais sur la tienne.\nChaque pince rapporte 1 point à l’auteur. À la dernière phrase, le grand vent se lève : tous les points sont doublés.\nAvec un seul téléphone, chacun écrit à son tour, vous lisez les réponses à voix haute, puis chacun vote en secret. Il n’y a pas de limite de temps.",
+  rules:{
+    but:"Écrire la réponse la plus drôle, et récolter le plus de pinces.",
+    pas:[
+      ["Écris","Tout le monde reçoit la même phrase, réplique ou annonce à compléter, en 60 caractères au plus."],
+      ["Lisez","Les réponses sèchent sur la corde, sans le nom de leur auteur. Lisez-les à voix haute !"],
+      ["Vote","Accroche tes 3 pinces à tes réponses préférées, 2 au plus sur la même. Jamais sur la tienne. Chaque pince rapporte 1 point à l’auteur."]
+    ],
+    plus:[
+      ["Le mot à placer","Tu reçois aussi un mot à placer, connu de toi seul. Si ta réponse le contient et qu’elle reçoit au moins une pince, tu gagnes 2 points de plus. Rien ne t’y oblige."],
+      ["La phrase ne vous inspire pas ?","N’importe qui peut la changer pour tout le monde, une seule fois et avant la première réponse."],
+      ["Pas d’idée ?","Touche « Je sèche » : tu n’écris rien, mais tu votes quand même."],
+      ["La dernière phrase","Le grand vent se lève : tous les points sont doublés."],
+      ["Avec un seul téléphone","Chacun écrit à son tour, vous lisez les réponses à voix haute, puis chacun vote en secret. Il n’y a pas de limite de temps."]
+    ]
+  },
   options:[{id:"motsenlair.n",label:"Phrases",def:8,choices:[[5,"5, partie courte"],[8,"8, normale"],[12,"12, longue"]]},{id:"motsenlair.x",label:"Temps",def:1,choices:[[1,"Normal"],[2,"Doublé"]]}],
   onChange:()=>{if(room)room.sync()}
 });

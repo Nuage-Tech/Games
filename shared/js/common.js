@@ -476,46 +476,121 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') takeLock(); });
 
   /* ------------------------------------------------------------------ */
-  /* Panneau « Aide et réglages » (bouton ? de l'en-tête)                    */
+  /* Règles (bouton ?) et réglages (bouton aux curseurs) de l'en-tête       */
   /* ------------------------------------------------------------------ */
   /**
-   * o.rules   : texte des règles (quelques lignes)
+   * o.rules   : { but, pas: [[titre, texte], …], plus: [[titre, texte], …] }
+   *             but : une phrase. pas : les étapes, numérotées (titre facultatif). plus : les cas particuliers,
+   *             repliés quand les règles sont longues. Dans un texte, \n va à la ligne.
+   * o.roles   : { label, title, faces: [dessins], tabs: [[nom, fonction]] } liste de tout ce qui existe. Chaque fonction rend
+   *             des lignes { a: dessin, c: fond, n: nom, tag, t: texte }, des titres { h, t } ou des remarques { note }.
+   *             Toujours la même liste pour tous : ne jamais signaler le rôle de celui qui regarde.
    * o.options : [{ id, label, choices: [[valeur, libellé], …], def }] réglages propres au jeu
    * o.onChange: appelé après un changement de réglage (id, valeur)
+   * Renvoie { open(vue) } : 'regles', 'reglages' ou 'roles'.
    */
   NG.panel = function (o) {
     o = o || {};
     const css = document.createElement('style');
     css.textContent =
       '.ng-ov{position:fixed;inset:0;z-index:96;background:rgba(8,6,20,.72);display:flex;align-items:flex-end;justify-content:center}' +
-      '.ng-ov[hidden]{display:none}' +
-      '.ng-box{max-width:560px;width:100%;max-height:92vh;overflow:auto;background:#fff;color:#1b1b3a;border-radius:28px 28px 0 0;padding:24px 20px 26px;' +
-      'font:500 16px/1.5 Rubik,system-ui,sans-serif;text-align:left;animation:ng-up .22s ease-out}' +
+      '.ng-ov[hidden],.ng-ov [hidden]{display:none!important}' +
+      '.ng-box{max-width:560px;width:100%;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);color:var(--paper-ink);border-radius:28px 28px 0 0;' +
+      'font:500 1rem/1.42 Rubik,system-ui,sans-serif;text-align:left;animation:ng-up .22s ease-out;--line:color-mix(in srgb,currentColor 20%,transparent);--soft:color-mix(in srgb,currentColor 10%,transparent)}' +
       '@keyframes ng-up{from{transform:translateY(60px);opacity:0}}' +
       '@media (min-width:700px) and (min-height:521px){.ng-ov{align-items:center}.ng-box{border-radius:28px}}' +
-      '.ng-box h2{font:400 1.6rem/1.1 "Bagel Fat One",Rubik,sans-serif;margin:0 0 12px;color:#2b2bd6}.ng-box p{margin:0 0 14px;white-space:pre-line}' +
-      '.ng-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;min-height:48px;font-weight:700}' +
-      '.ng-row select{font:600 1rem Rubik,sans-serif;padding:8px 10px;border-radius:12px;background:#eaf4ff;color:#1b1b3a;border:2px solid #1b1b3a;min-height:48px;max-width:58%}' +
-      '.ng-row input[type=checkbox]{width:28px;height:28px;accent-color:#2b2bd6}' +
-      '.ng-box a{color:#2b2bd6;font-weight:700;display:inline-block;padding:12px 0}' +
-      '.ng-box :focus-visible{outline:3px solid #1b1b3a;outline-offset:2px}' +
-      '.ng-say{display:block;width:100%;margin:0;padding:10px;min-height:52px;border:3px solid #2b2bd6;border-radius:18px;background:#fff;color:#2b2bd6;font:800 1.05rem Rubik,sans-serif;cursor:pointer;box-shadow:none}' +
-      '.ng-close{display:block;width:100%;margin:10px 0 0;padding:12px;min-height:60px;border:0;border-radius:18px;background:#2b2bd6;color:#fff;font:800 1.1rem Rubik,sans-serif;cursor:pointer;box-shadow:0 6px 0 #17178a}' +
-      '.ng-close:active{transform:translateY(5px);box-shadow:0 1px 0 #17178a}' +
+      '.ng-box *{box-sizing:border-box}.ng-box p,.ng-box h2,.ng-box h3{margin:0;padding:0;color:inherit;text-align:left}.ng-box p{white-space:pre-line;font-size:1rem;overflow-wrap:break-word}' +
+      '.ng-head{flex:none;display:flex;align-items:center;gap:10px;padding:14px 16px 10px 20px}' +
+      '.ng-head h2{flex:1;min-width:0;font:var(--title) 1.65rem/1.1 var(--display);outline:0}' +
+      '.ng-box .ng-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:14px;background:var(--soft);color:inherit;box-shadow:none;cursor:pointer}' +
+      '.ng-ic svg,.ng-gear svg,.ng-line:not(.faces) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
+      '.ng-in{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 20px 24px}.ng-v{display:grid;gap:14px}' +
+      '.ng-goal{padding:13px 16px;border-radius:20px;background:var(--hot);color:var(--hot-ink,#1b1b3a)}.ng-goal h3{font:800 .9rem/1.2 Rubik,sans-serif;margin-bottom:4px}.ng-goal p{font-size:1.12rem;line-height:1.35;font-weight:600}' +
+      '.ng-steps{display:grid;gap:14px}.ng-steps>div{display:grid;grid-template-columns:2.4rem 1fr;gap:12px;align-items:start}' +
+      '.ng-steps i{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:12px;background:var(--paper-ink);color:var(--paper);font:800 1.1rem/1 Rubik,sans-serif}' +
+      '.ng-steps>div>div{padding-top:.35rem}.ng-box h3{font:800 1.05rem/1.3 Rubik,sans-serif}' +
+      '.ng-more details{border-top:1.5px solid var(--line)}.ng-more summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700;cursor:pointer;list-style:none}.ng-more summary::-webkit-details-marker{display:none}' +
+      '.ng-more summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 4px 0;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.ng-more details[open] summary::after{transform:translateY(4px) rotate(225deg)}.ng-more details p{padding:0 0 14px}' +
+      '.ng-more.ng-flat{display:grid;gap:12px}' +
+      '.ng-box .ng-line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0;padding:8px 14px;border:2.5px solid;border-radius:17px;background:none;color:inherit;font:800 1.05rem/1.2 Rubik,sans-serif;box-shadow:none;cursor:pointer}' +
+      '.ng-line.faces{justify-content:flex-start;flex-wrap:wrap;gap:5px;text-align:left}.ng-line.faces svg{flex:none;width:2.5rem;height:2.5rem}.ng-line.faces b{flex:1 1 7rem;padding-left:8px}' +
+      '.ng-tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.ng-box .ng-tabs button{flex:1;min-width:0;min-height:44px;margin:0;padding:6px 4px;border:0;border-radius:12px;background:none;color:inherit;box-shadow:none;font:800 1rem/1.1 Rubik,sans-serif;cursor:pointer}.ng-box .ng-tabs [aria-selected=true]{background:var(--paper-ink);color:var(--paper)}' +
+      '.ng-list{display:grid;gap:13px}.ng-role{display:grid;grid-template-columns:3.6rem 1fr;gap:13px;align-items:center}.ng-role>span{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:16px;background:var(--soft)}.ng-role>span svg{display:block;width:3rem;height:3rem}' +
+      '.ng-role em{display:inline-block;font:700 .85rem/1.3 Rubik,sans-serif;margin-left:7px;padding:2px 8px;border-radius:9px;background:var(--soft)}.ng-role p{line-height:1.32}.ng-box .ng-note{padding:10px 14px;border-radius:14px;background:var(--soft)}' +
+      '.ng-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:6px 0 0;font-weight:600;cursor:pointer}' +
+      '.ng-box .ng-row select{font:700 1rem Rubik,sans-serif;padding:8px 10px;border-radius:12px;background:var(--paper);color:var(--paper-ink);border:2px solid;min-height:48px;max-width:100%}' +
+      '.ng-box .ng-row input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:54px;height:32px;min-height:0;margin:0;padding:0;border:2px solid;border-radius:16px;background:none;color:inherit;cursor:pointer}.ng-row input::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:currentColor;transition:transform .12s}' +
+      '.ng-box .ng-row input:checked{background:var(--paper-ink)}.ng-row input:checked::after{transform:translateX(22px);background:var(--paper)}' +
+      '.ng-box a{justify-self:center;color:inherit;font-weight:700;text-decoration:underline;padding:12px}' +
+      '.ng-box :focus-visible{outline:3px solid;outline-offset:2px}.ng-head h2:focus-visible{outline:0}' +
+      /* pendant la partie, les réglages s'ouvrent depuis les règles : la place manque dans l'en-tête */
+      'body:has(#setup.hide,#home.hide,#home.screen:not(.on)):not(:has(.salon:not(.hide))) .ng-gear{display:none}' +
+      '@media (max-width:379px){header:has(small:not(:empty)) .ng-gear{display:none}}@media (max-width:340px){html.ng-big .ng-gear{display:none}}html.ng-big header:has(small:not(:empty)) .ng-gear{display:none}' +
       'html.ng-big{font-size:125%}';
     document.head.appendChild(css);
 
-    const ov = document.createElement('div');
-    ov.className = 'ng-ov'; ov.hidden = true;
-    ov.innerHTML = '<div class="ng-box" role="dialog" aria-modal="true" aria-labelledby="ng-t"><h2 id="ng-t">Aide et réglages</h2><p id="ng-rules"></p><div id="ng-opts"></div></div>';
-    const box = ov.firstChild;
-    box.querySelector('#ng-rules').textContent = o.rules || '';
-    const opts = box.querySelector('#ng-opts');
-    function row(label, control) {
-      const r = document.createElement('label'); r.className = 'ng-row';
-      const s = document.createElement('span'); s.textContent = label;
-      r.appendChild(s); r.appendChild(control); opts.appendChild(r);
+    const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+      GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg>';
+    const make = function (tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
+    /* espace insécable avant « : ; ! ? » : une ligne ne commence jamais par un signe */
+    const txt = function (tag, t, cls) { const e = make(tag, cls); e.textContent = t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); return e; };
+
+    const ov = make('div', 'ng-ov');
+    ov.hidden = true;
+    ov.innerHTML = '<div class="ng-box" role="dialog" aria-modal="true" aria-labelledby="ng-t"><div class="ng-head"><button type="button" class="ng-ic ng-back" aria-label="Retour aux règles">' + BACK +
+      '</button><h2 id="ng-t" tabindex="-1"></h2><button type="button" class="ng-ic ng-close" aria-label="Fermer">' + X + '</button></div><div class="ng-in"></div></div>';
+    const title = ov.querySelector('h2'), back = ov.querySelector('.ng-back'), scroll = ov.querySelector('.ng-in');
+
+    /* ----- Règles ----- */
+    const regles = make('div', 'ng-v'), R = o.rules || {}, pas = R.pas || [], plus = R.plus || [];
+    if (R.but) { const g = make('div', 'ng-goal'); g.append(txt('h3', 'Le but'), txt('p', R.but)); regles.append(g); }
+    if (o.roles) {
+      const b = make('button', 'ng-line faces', (o.roles.faces || []).join(''));
+      b.append(txt('b', o.roles.label)); b.onclick = function () { view('roles'); }; regles.append(b);
     }
+    if (pas.length) {
+      const l = make('div', 'ng-steps'); l.setAttribute('role', 'list');    /* pas de ol ni de li : des jeux les décorent */
+      l.append.apply(l, pas.map(function (s, k) { const li = make('div', '', '<i aria-hidden="true">' + (k + 1) + '</i>'), d = make('div'); if (s[0]) d.append(txt('h3', s[0])); d.append(txt('p', s[1])); li.setAttribute('role', 'listitem'); li.append(d); return li; }));
+      regles.append(l);
+    }
+    if (plus.length) {
+      const long = [R.but || ''].concat(pas.concat(plus).map(function (s) { return s.join(' '); })).join(' ').split(' ').length > 110;
+      const m = make('div', 'ng-more' + (long ? '' : ' ng-flat'));
+      plus.forEach(function (s) { const d = make(long ? 'details' : 'div'); d.append(txt(long ? 'summary' : 'h3', s[0]), txt('p', s[1])); m.append(d); });
+      regles.append(m);
+    }
+    const toSet = make('button', 'ng-line ng-set', GEAR + 'Réglages'); toSet.onclick = function () { view('reglages'); }; regles.append(toSet);
+
+    /* ----- Tout ce qui existe : construit à la première ouverture ----- */
+    const roles = make('div', 'ng-v');
+    function fill() {
+      if (roles.firstChild) return;
+      const list = make('div', 'ng-list'), tabs = make('div', 'ng-tabs'), T = o.roles.tabs;
+      const pick = function (k) {
+        Array.from(tabs.children).forEach(function (b, i) { b.setAttribute('aria-selected', i === k); });
+        list.replaceChildren.apply(list, T[k][1]().map(function (x) {
+          if (x.note) return txt('p', x.note, 'ng-note');
+          const e = make('div', x.h ? '' : 'ng-role'), d = x.h ? e : make('div'), h = txt('h3', x.h || x.n);
+          if (!x.h) { const s = make('span', '', x.a); if (x.c) s.style.background = x.c; e.append(s, d); }
+          if (x.tag) h.append(txt('em', x.tag));
+          d.append(h); if (x.t) d.append(txt('p', x.t)); return e;
+        }));
+        scroll.scrollTop = 0;
+      };
+      if (T.length > 1) {
+        tabs.setAttribute('role', 'tablist');
+        T.forEach(function (t, k) { const b = txt('button', t[0]); b.type = 'button'; b.setAttribute('role', 'tab'); b.onclick = function () { pick(k); }; tabs.append(b); });
+        roles.append(tabs);
+      }
+      roles.append(list); roles.reset = function () { pick(0); };
+    }
+
+    /* ----- Réglages ----- */
+    const reglages = make('div', 'ng-v');
+    const group = function (name) { const g = make('div'); g.append(txt('h3', name)); reglages.append(g); return g; };
+    const row = function (g, label, control) { const r = make('label', 'ng-row'); r.append(txt('span', label), control); g.append(r); };
+    const mine = (o.options || []).length && group('Ce jeu');
     (o.options || []).forEach(function (op) {
       const sel = document.createElement('select');
       op.choices.forEach(function (c) {
@@ -529,34 +604,56 @@
         NG.store.set('opt.' + op.id, v);
         if (o.onChange) o.onChange(op.id, v);
       };
-      row(op.label, sel);
+      row(mine, op.label, sel);
     });
+    const phone = group('Ce téléphone');
     const snd = document.createElement('input'); snd.type = 'checkbox'; snd.checked = NG.soundOn();
     snd.onchange = function () { NG.store.set('sound', snd.checked); };
-    row('Son et vibration', snd);
+    row(phone, 'Son et vibration', snd);
     const big = document.createElement('input'); big.type = 'checkbox'; big.checked = !!NG.store.get('big', false);
     big.onchange = function () { NG.store.set('big', big.checked); applyBig(); };
-    row('Grands caractères', big);
-    if (NG.etoiles) box.appendChild(NG.etoiles('Ta note pour ce jeu'));
-    const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = 'Voir les statistiques';
-    box.appendChild(st);
+    row(phone, 'Grands caractères', big);
+    if (NG.etoiles) reglages.append(NG.etoiles('Ta note pour ce jeu'));
     if (NG.avis) {
-      const av = document.createElement('button'); av.type = 'button'; av.className = 'ng-say'; av.textContent = 'Une idée, un bug ?';
-      av.onclick = function () { closeP(); NG.avis(); };
-      box.appendChild(av);
+      const av = make('button', 'ng-line ng-say', 'Une idée, un bug\u00a0?');
+      av.onclick = function () { close(); NG.avis(); };
+      reglages.append(av);
     }
-    const close = document.createElement('button'); close.type = 'button'; close.className = 'ng-close'; close.textContent = 'Fermer';
-    box.appendChild(close);
+    const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = 'Voir les statistiques'; reglages.append(st);
 
-    const fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'ng-fab'; fab.textContent = '?';
-    fab.setAttribute('aria-label', 'Aide et réglages'); fab.setAttribute('aria-haspopup', 'dialog');
-    function openP() { ov.hidden = false; close.focus(); }
-    function closeP() { ov.hidden = true; fab.focus(); }
-    fab.onclick = openP; close.onclick = closeP;
-    ov.onclick = function (e) { if (e.target === ov) closeP(); };
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closeP(); });
-    (document.querySelector('header') || document.body).appendChild(fab); document.body.appendChild(ov);
+    /* ----- Ouverture et fermeture ----- */
+    const V = { regles: ['Règles', regles], reglages: ['Réglages', reglages], roles: [o.roles ? o.roles.title || 'Tous les rôles' : '', roles] };
+    let from = null, off = [];
+    function view(k) {
+      if (k === 'roles') { fill(); roles.reset(); }
+      Object.keys(V).forEach(function (x) { V[x][1].hidden = x !== k; });
+      title.textContent = V[k][0]; back.hidden = k === 'regles' || k === 'reglages' && from === gear;
+      scroll.scrollTop = 0; title.focus({ preventScroll: true });
+    }
+    function open(k) {
+      if (!ov.hidden) return view(k);
+      from = document.activeElement; toSet.hidden = gear.offsetWidth > 0;
+      regles.querySelectorAll('details[open]').forEach(function (d) { d.open = false; });
+      off = Array.from(document.body.children).filter(function (e) { return e !== ov && !e.inert; });
+      ov.hidden = false; view(k);
+      off.forEach(function (e) { e.inert = true; });          /* le clavier et les lecteurs d'écran restent dans le panneau */
+    }
+    function close() {
+      ov.hidden = true; off.forEach(function (e) { e.inert = false; }); off = [];
+      const f = from && from.isConnected && from !== document.body ? from : fab; f.focus({ preventScroll: true });
+    }
+    const button = function (cls, html, label, k) {
+      const b = make('button', cls, html); b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'dialog');
+      b.onclick = function () { b.focus(); open(k); }; (document.querySelector('header') || document.body).appendChild(b); return b;
+    };
+    const fab = button('ng-fab', '?', 'Règles du jeu', 'regles'), gear = button('ng-fab ng-gear', GEAR, 'Réglages', 'reglages');
+    back.onclick = function () { view('regles'); };
+    ov.querySelector('.ng-close').onclick = close;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); e.stopPropagation(); });   /* les raccourcis du jeu ne réagissent pas */
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close(); });
+    scroll.append(regles, reglages, roles); document.body.appendChild(ov);
+    return { open: open };
   };
 
   /**

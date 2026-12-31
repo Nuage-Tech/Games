@@ -161,4 +161,14 @@ function finish(){
 }
 function newGame(){no=0;total=Object.fromEntries(P.map(p=>[p,0]));stats={};hands={};deal();open_()}
 $("start").onclick=newGame;$("again").onclick=newGame;$("menu").onclick=()=>show("setup");
-NG.panel({rules:"Trois courses. Avant chacune, chacun parie en secret sur le vainqueur et sur le dernier, puis joue en douce une de ses trois cartes sur l’animal de son choix : coup de pouce ou coup bas.\nTon favori rapporte 5 points s’il gagne, 3 s’il est deuxième, 1 s’il est troisième. Trouver le dernier rapporte 3 points. La troisième course compte double.\nChaque animal a son caractère, et une forme du jour de une à trois étoiles."});
+NG.panel({rules:{
+    but:"Gagner le plus de points en trois courses, grâce à tes paris.",
+    pas:[
+      ["Parie","Avant chaque course, chacun parie en secret sur le vainqueur et sur le dernier."],
+      ["Triche un peu","Joue en douce une de tes trois cartes sur l’animal de ton choix : coup de pouce ou coup bas."],
+      ["Compte tes points","Ton favori rapporte 5 points s’il gagne, 3 s’il est deuxième, 1 s’il est troisième. Trouver le dernier rapporte 3 points. La troisième course compte double."]
+    ],
+    plus:[
+      ["Les animaux","Chaque animal a son caractère, et une forme du jour de une à trois étoiles."]
+    ]
+  }});

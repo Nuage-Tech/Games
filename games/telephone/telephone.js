@@ -233,7 +233,20 @@ room=NG.salon({
   }
 });
 NG.panel({
-  rules:"Le premier joueur dessine une phrase. Le suivant ne voit que le dessin et écrit ce qu’il comprend. Le troisième dessine cette nouvelle phrase, et ainsi de suite. À la fin, on déroule toute la chaîne ensemble.\nInterdit d’écrire des mots ou des chiffres dans les dessins. À un nombre impair de joueurs, le premier invente la phrase de départ.\nChacun son téléphone : il y a une chaîne par joueur et tout le monde dessine ou devine en même temps. On déroule ensuite les chaînes une par une.",
+  rules:{
+    but:"Faire passer une phrase de dessin en dessin, et rire du résultat.",
+    pas:[
+      ["","Le premier joueur dessine une phrase."],
+      ["","Le suivant ne voit que le dessin et écrit ce qu’il comprend."],
+      ["","Le troisième dessine cette nouvelle phrase, et ainsi de suite."],
+      ["","À la fin, on déroule toute la chaîne ensemble."]
+    ],
+    plus:[
+      ["Interdit","D’écrire des mots ou des chiffres dans les dessins."],
+      ["À un nombre impair de joueurs","Le premier invente la phrase de départ."],
+      ["Chacun son téléphone","Il y a une chaîne par joueur et tout le monde dessine ou devine en même temps. On déroule ensuite les chaînes une par une."]
+    ]
+  },
   options:[{id:"telephone.sec",label:"Temps pour dessiner",def:45,choices:[[30,"30 secondes"],[45,"45 secondes"],[75,"75 secondes"]]},{id:"telephone.n",label:"Nombre de chaînes (un seul téléphone)",def:2,choices:[[1,"1 chaîne"],[2,"2 chaînes"],[3,"3 chaînes"]]}],
   onChange:()=>{if(room)room.sync()}
 });

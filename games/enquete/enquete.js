@@ -219,7 +219,18 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Un vol a eu lieu, et le voleur est l’un de vous. Trouvez qui, comment, et où l’objet est caché.\nChacun reçoit un personnage avec trois signes visibles de tous, sa soirée heure par heure, et un secret gênant. Le voleur était seul sur le lieu du vol.\nTrois manches : chacun fouille un lieu et y trouve un indice, on discute, puis on vote pour interroger quelqu’un. Tu peux montrer un indice à tous par manche.\nLes innocents disent la vérité, mais peuvent se taire. Le voleur ment autant qu’il veut et peut montrer un faux indice, une seule fois.\nTon secret est caché quelque part : si tu fouilles au bon endroit, tu le récupères.\nPoints des innocents : 3 pour le bon voleur, 1 pour la méthode, 1 pour la cachette, 2 si ton secret n’a pas été montré. Le voleur en gagne 6 si la majorité des innocents se trompe.",
+  rules:{
+    but:"Un vol a eu lieu, et le voleur est l’un de vous. Trouvez qui, comment, et où l’objet est caché.",
+    pas:[
+      ["Ton personnage","Chacun reçoit un personnage avec trois signes visibles de tous, sa soirée heure par heure, et un secret gênant. Le voleur était seul sur le lieu du vol."],
+      ["Trois manches","Chacun fouille un lieu et y trouve un indice, on discute, puis on vote pour interroger quelqu’un. Tu peux montrer un indice à tous par manche."],
+      ["Vérité ou mensonge","Les innocents disent la vérité, mais peuvent se taire. Le voleur ment autant qu’il veut et peut montrer un faux indice, une seule fois."]
+    ],
+    plus:[
+      ["Ton secret","Il est caché quelque part : si tu fouilles au bon endroit, tu le récupères."],
+      ["Les points","Points des innocents : 3 pour le bon voleur, 1 pour la méthode, 1 pour la cachette, 2 si ton secret n’a pas été montré. Le voleur en gagne 6 si la majorité des innocents se trompe."]
+    ]
+  },
   options:[{id:"enquete.aff",label:"Affaire",def:-1,choices:CASES},{id:"enquete.talk",label:"Discussion",def:4,choices:[[3,"Courte, 3 min"],[4,"Normale, 4 min"],[6,"Longue, 6 min"]]}],
   onChange:()=>{if(room)room.sync()}
 });

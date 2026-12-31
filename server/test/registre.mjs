@@ -17,6 +17,8 @@ async function phone(name, store = {}, device = "iPhone SE", extra = {}) {
   p.on("pageerror", e => errors.push(name + " : " + e.message)); p.on("dialog", d => d.dismiss());
   return p;
 }
+/** Ouvre les réglages : par les curseurs, ou depuis les règles quand la place manque. */
+const reglages = async p => await p.isVisible(".ng-gear") ? p.click(".ng-gear") : (await p.click(".ng-fab"), p.click(".ng-set"));
 const go = (p, page) => p.goto(`${SITE}/${page}.html`), get = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem("ng." + k)), k);
 async function shot(p, f) { const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) errors.push(`${f} : déborde de ${w} px`); if (shots) await p.screenshot({ path: `${shots}/${f}.png` }); }
 const table = async () => (await fetch(API + "/tableau", { method: "POST", headers: { Origin: SITE }, body: JSON.stringify({ cle: CLE, jours: 7 }) })).json();
@@ -29,12 +31,12 @@ const add = async (p, ...l) => { for (const n of l) { await p.fill("#name", n); 
 const todo = [];
 const star = (p, at, n) => p.locator(`${at} [data-etoiles] button`).nth(n - 1);
 
-todo.push(async () => { /* un jeu avec écran de fin : abandon, fin, note, note changée dans « ? » */
+todo.push(async () => { /* un jeu avec écran de fin : abandon, fin, note, note changée dans les réglages */
   const p = await phone("plusoumoins"); await go(p, "plusoumoins"); await p.click("#themes button"); await compte("plusoumoins", { lancees: 1 });
   await p.goto(`${SITE}/plusoumoins.html`); await p.click("#themes button");
   while (await p.isHidden("#over")) { await p.click("#more", { timeout: 1500 }).catch(() => {}); await sleep(200); }
   await compte("plusoumoins", { lancees: 2, finies: 1 }); await shot(p, "note"); await star(p, "#over", 4).click(); await shot(p, "note-merci");
-  await p.click(".ng-fab"); await sleep(250); await shot(p, "note-aide"); await star(p, ".ng-box", 5).click(); await sleep(300); assert.deepEqual((await table()).notes.plusoumoins, [0, 0, 0, 0, 1]); step("écran de fin, abandon, note");
+  await reglages(p); await sleep(250); await shot(p, "note-aide"); await star(p, ".ng-box", 5).click(); await sleep(300); assert.deepEqual((await table()).notes.plusoumoins, [0, 0, 0, 0, 1]); step("écran de fin, abandon, note");
   await p.click(".ng-close"); await p.click("#again"); while (await p.isHidden("#over")) { await p.click("#less", { timeout: 1500 }).catch(() => {}); await sleep(200); }
   assert.equal(await p.locator("#over [data-etoiles]").count(), 0, "déjà noté : plus de question");
 });
@@ -87,11 +89,11 @@ todo.push(async () => { /* tableau de bord */
   const p = await phone("tableau", {}, null, { viewport: { width: 1180, height: 760 } }); await go(p, "tableau"); await p.fill("#cle", "fausse"); await p.press("#cle", "Enter"); await p.waitForSelector("text=pas la bonne"); await p.fill("#cle", CLE); await p.press("#cle", "Enter"); await p.waitForSelector("table"); await shot(p, "tableau"); assert.equal(await p.locator("tbody tr").count(), Object.keys(JEUX).length);
   await p.click("text=7 jours"); await p.click("th >> text=Note"); await p.setViewportSize({ width: 375, height: 667 }); await sleep(200); await shot(p, "tableau-telephone"); step("tableau de bord");
 });
-/* tous les jeux : aucune erreur, la note dans « ? », rien qui dépasse */
+/* tous les jeux : aucune erreur, la note dans les réglages, rien qui dépasse */
 const liste = Object.keys(JEUX);
 for (let k = 0; k < 3; k++) todo.push(async () => {
   const p = await phone("tour " + k);
-  for (const j of liste.filter((_, i) => i % 3 === k)) { await go(p, j); await sleep(150); if (j !== "quiz") { await p.click(".ng-fab"); assert.ok(await p.isVisible(".ng-box [data-etoiles]"), j); } const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) errors.push(j + " déborde"); }
+  for (const j of liste.filter((_, i) => i % 3 === k)) { await go(p, j); await sleep(150); if (j !== "quiz") { await reglages(p); assert.ok(await p.isVisible(".ng-box [data-etoiles]"), j); } const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) errors.push(j + " déborde"); }
   step(`les jeux, partie ${k + 1} sur 3`);
 });
 const bad = (await Promise.allSettled(todo.map(f => f()))).filter(r => r.status === "rejected"); bad.forEach(r => console.error(r.reason));

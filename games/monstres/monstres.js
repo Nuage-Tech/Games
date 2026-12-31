@@ -82,7 +82,21 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Deux monstres géants se disputent une ville. Le premier téléphone, posé au milieu, est la ville. Chaque équipe tient un autre téléphone à deux : une moitié pour les jambes, l’autre pour les bras.\nLes jambes : tirez le pied dans la direction voulue. Le monstre écrase les maisons en marchant. « Bond » saute par-dessus un coup et secoue tout à l’arrivée, toutes les 5 secondes.\nLes bras : touchez à gauche ou à droite pour donner un coup de poing, des deux côtés à la fois pour un coup de marteau. Tenez le doigt posé pour bloquer.\nLancer un immeuble : approchez-vous d’un bâtiment, balayez vers le bas pour l’arracher, visez avec les jambes, puis balayez vers le haut. Un monstre touché tombe : tapez vite, tous ensemble, pour le relever. Une tour peut servir d’abri.\nLe souffle : détruire la ville et prendre des coups remplit la rage. Quand elle est pleine, tenez les deux boutons en même temps, une personne dans chaque moitié, puis visez avec les jambes.\nL’armée envoie un hélicoptère. D’un geste, renvoyez-le chez l’adversaire.\nUn monstre sans énergie perd la manche. Après 3 minutes, celui qui a le plus d’énergie gagne.",
+  rules:{
+    but:"Deux monstres géants se disputent une ville. Un monstre sans énergie perd la manche.",
+    pas:[
+      ["Installez-vous","Le premier téléphone, posé au milieu, est la ville. Chaque équipe tient un autre téléphone à deux : une moitié pour les jambes, l’autre pour les bras."],
+      ["Les jambes","Tirez le pied dans la direction voulue. Le monstre écrase les maisons en marchant. « Bond » saute par-dessus un coup et secoue tout à l’arrivée, toutes les 5 secondes."],
+      ["Les bras","Touchez à gauche ou à droite pour donner un coup de poing, des deux côtés à la fois pour un coup de marteau. Tenez le doigt posé pour bloquer."]
+    ],
+    plus:[
+      ["Lancer un immeuble","Approchez-vous d’un bâtiment, balayez vers le bas pour l’arracher, visez avec les jambes, puis balayez vers le haut."],
+      ["Un monstre à terre","Un monstre touché tombe : tapez vite, tous ensemble, pour le relever. Une tour peut servir d’abri."],
+      ["Le souffle","Détruire la ville et prendre des coups remplit la rage. Quand elle est pleine, tenez les deux boutons en même temps, une personne dans chaque moitié, puis visez avec les jambes."],
+      ["L’armée","Elle envoie un hélicoptère. D’un geste, renvoyez-le chez l’adversaire."],
+      ["Après 3 minutes","Celui qui a le plus d’énergie gagne."]
+    ]
+  },
   options:[{id:"monstres.level",label:"Niveau",def:0,choices:LEVEL.map((l,i)=>[i,l])},{id:"monstres.wins",label:"Manches à gagner",def:2,choices:[[1,"Une"],[2,"Deux"]]}],
   onChange:()=>{if(room)room.sync()}
 });

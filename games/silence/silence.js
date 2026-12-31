@@ -96,6 +96,16 @@ $("start").onclick=newGame;$("again").onclick=newGame;$("menu").onclick=()=>show
 NG.quit($("quit"),()=>{leave();$("info").textContent="";show("setup")});
 ["contextmenu","gesturestart"].forEach(t=>$("arena").addEventListener(t,e=>e.preventDefault()));
 NG.panel({
-  rules:"Vous jouez tous ensemble. Chacun retient en secret un ou plusieurs nombres de 1 à 100. Posez ensuite tous les nombres dans l’ordre croissant, sans parler ni faire de signe.\nQuand tu penses avoir le plus petit nombre encore en jeu, touche ta couleur : ton plus petit nombre est posé. Si quelqu’un en avait un plus petit, l’équipe perd une vie. Six niveaux à franchir, une vie gagnée après les niveaux 2 et 4.",
+  rules:{
+    but:"Vous jouez tous ensemble : posez tous les nombres dans l’ordre croissant, sans parler ni faire de signe.",
+    pas:[
+      ["","Chacun retient en secret un ou plusieurs nombres de 1 à 100."],
+      ["","Quand tu penses avoir le plus petit nombre encore en jeu, touche ta couleur : ton plus petit nombre est posé."],
+      ["","Si quelqu’un en avait un plus petit, l’équipe perd une vie."]
+    ],
+    plus:[
+      ["Les niveaux","Six niveaux à franchir, une vie gagnée après les niveaux 2 et 4."]
+    ]
+  },
   options:[{id:"silence.vies",label:"Vies au départ",def:3,choices:[[2,"2 vies"],[3,"3 vies"],[5,"5 vies"]]}]
 });

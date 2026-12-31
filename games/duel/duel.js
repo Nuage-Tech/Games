@@ -138,6 +138,16 @@ $("arena").addEventListener("contextmenu",e=>e.preventDefault());
 $("arena").addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(phase==="play"||phase==="count")){bag.push(last);intro()}});
 NG.panel({
-  rules:"Posez le téléphone à plat, chacun d’un côté. Avant chaque épreuve, touchez tous les deux votre moitié pour dire « Prêt ». Le plus rapide ou le plus précis marque. Une erreur peut donner le point à l’autre !\nSix épreuves : Au signal, Compte-nuages, Le grognon, Pile au milieu, Tambour, Mot et dessin.",
+  rules:{
+    but:"Être le plus rapide ou le plus précis à chaque épreuve.",
+    pas:[
+      ["","Posez le téléphone à plat, chacun d’un côté."],
+      ["","Avant chaque épreuve, touchez tous les deux votre moitié pour dire « Prêt »."],
+      ["","Le plus rapide ou le plus précis marque. Une erreur peut donner le point à l’autre !"]
+    ],
+    plus:[
+      ["Les six épreuves","Au signal, Compte-nuages, Le grognon, Pile au milieu, Tambour, Mot et dessin."]
+    ]
+  },
   options:[{id:"duel.goal",label:"Points pour gagner",def:5,choices:[[3,"3 points"],[5,"5 points"],[7,"7 points"]]}]
 });

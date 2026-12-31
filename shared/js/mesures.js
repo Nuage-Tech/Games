@@ -81,9 +81,11 @@
     if (NG.codes) NG.codes.envoyer();
   }
 
+  const plateau = d.querySelector('body>#board');
   const seen = function (e) { return e && !e.closest('.hide'); };
   function ecran() {
     if (jeu === 'cheveux') return seen(d.querySelector('#game.on')) ? 'jeu' : 'depart';
+    if (seen(plateau)) return 'jeu';      /* le téléphone posé au milieu : le jeu annonce lui-même la fin */
     const has = function (s) { return Array.from(d.querySelectorAll(s)).some(seen); };
     if (has('section#setup,section#home,section.salon')) return 'depart';
     if (has('section#end,div#end,section#over,section#win') && !seen(d.getElementById('nextturn'))) return 'fin';
@@ -98,7 +100,8 @@
     else if (p) fin();
   }
   if (d.querySelector('section#setup,section#home')) setTimeout(function () {
-    new MutationObserver(look).observe(d.querySelector('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); look();
+    const o = new MutationObserver(look), k = { attributes: true, attributeFilter: ['class'] };
+    o.observe(d.querySelector('main'), Object.assign({ subtree: true, childList: true }, k)); if (plateau) o.observe(plateau, k); look();
   }, 0);
   w.addEventListener('pagehide', function () { if (p && SANS_FIN[jeu]) stop(true); });      /* envoyé par la prochaine page */
   NG.mesure = {

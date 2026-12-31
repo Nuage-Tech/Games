@@ -8,7 +8,7 @@ function onState(st){
   g=st.g;const id=g.phase+g.round,fresh=id!==phase,was=phase;phase=id;
   const away=g.off.findIndex(Boolean),p=$("pause");p.classList.toggle("hide",!g.paused);
   if(g.paused)$("ptext").textContent=(away===0?"Le téléphone de la mer":away===g.team+1?"Votre téléphone":g.names[away-1]?`Le téléphone de l’équipage ${g.names[away-1].join(", ")}`:"Un téléphone")+" n’est plus connecté. La partie reprend dès qu’il revient.";
-  if(st.me===0){if(g.phase==="end"&&!g.gone)record();Plateau.state(st);if(fresh&&g.phase==="end"&&was&&!g.gone)NG.confetti([A_SHIP[g.ship[g.winner]].c,"#fff6e2","#fff"],60);return}
+  if(st.me===0){if(fresh&&g.phase==="mer")NG.mesure.debut();if(g.phase==="end"&&!g.gone){record();if(fresh)NG.mesure.fin()}Plateau.state(st);if(fresh&&g.phase==="end"&&was&&!g.gone)NG.confetti([A_SHIP[g.ship[g.winner]].c,"#fff6e2","#fff"],60);return}
   if(g.phase==="mer"){show("ready");Navire.state(st);return}
   Navire.stop();
   if(fresh&&was.startsWith("mer")&&g.last&&!g.gone){if(g.last.w!==g.team)Navire.sink();else{Son("victoire");NG.confetti([A_SHIP[g.ship[g.team]].c,"#fff6e2","#2f8a96"],50)}}

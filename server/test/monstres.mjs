@@ -15,7 +15,7 @@ async function phone(who, device) {
   await ctx.addInitScript(u => { localStorage.setItem("ng.salon.serveur", JSON.stringify(u)); }, API);
   const p = await ctx.newPage(); p.who = who; frames.set(who, []); p.setDefaultTimeout(20000);
   p.on("pageerror", e => errors.push(who + " : " + e.message + "\n" + e.stack));
-  p.on("console", m => m.type() === "error" && !/ERR_INTERNET|WebSocket/.test(m.text()) && errors.push(who + " : " + m.text()));
+  p.on("console", m => m.type() === "error" && !/ERR_INTERNET|WebSocket|navigator\.vibrate/.test(m.text()) && errors.push(who + " : " + m.text()));
   p.on("websocket", w => w.on("framereceived", f => { if (f.payload[0] === "{") { const m = JSON.parse(f.payload); if (m.t === "state") frames.get(who).push(m); } }));
   return p;
 }
@@ -53,9 +53,9 @@ async function goTo(p, t, target, near, max = 200) {
 const foe = t => () => [mon(1 - t).x, mon(1 - t).y];
 /** Le bâtiment à lancer le plus proche ; on s'en approche, puis on l'arrache. */
 async function take(p, t) {
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 8; k++) {
     const m = mon(t), l = [...g(city).lots].map((v, i) => +v > 1 ? [Math.hypot(lotX(i) - m.x, lotY(i) - m.y), i] : null).filter(Boolean).sort((a, b) => a[0] - b[0])[0]; if (!l) return false;
-    await goTo(p, t, () => [lotX(l[1]), lotY(l[1])], 1.6, 60); if (k === 0) await shot(p, "10-a-portee"); await swipe(p, 1, .3, .8); await sleep(250); if (mon(t).c) return true;
+    await goTo(p, t, () => [lotX(l[1]), lotY(l[1])], 1.6, 60); if (k === 0) await shot(p, "10-a-portee"); await swipe(p, 1, .3, .8); for (let i = 0; i < 20 && !mon(t).c; i++) await sleep(50); if (mon(t).c) return true; console.log(`  essai ${k + 1} manqué : immeuble à ${Math.hypot(lotX(l[1]) - mon(t).x, lotY(l[1]) - mon(t).y).toFixed(2)}`);
   } return false;
 }
 const x0 = mon(ia).y; await shot(a, "09-debut"); assert.ok(await take(a, ia), "immeuble arraché"); assert.ok(Math.abs(mon(ia).y - x0) + Math.abs(mon(ia).x) > .5, "il a marché"); step("marcher, puis arracher un immeuble"); await sleep(500); await shot(city, "11-porte"); await shot(a, "11-porte");

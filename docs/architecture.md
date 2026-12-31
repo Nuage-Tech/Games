@@ -240,7 +240,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 - **Blocs communs** : `.actions` (bouton principal collé en bas de l'écran, `.two` et `.duo` pour deux boutons), `.fill` (occupe la hauteur libre), `.handoff` et `.who-big` (passage du téléphone), `.rows` et `.rw` (classements).
 - **Joueurs** : `NuageGames.avatar(nom)` et `NuageGames.color(nom)` donnent à chacun la même couleur dans tous les jeux. Son numéro `c` est enregistré dans `ng.players`.
 - **Animations** : `NuageGames.fx` (Web Animations), `tap` (vibration), `confetti` et `roll` (nombre qui défile). `NuageGames.calm` est vrai quand l'appareil demande moins d'animations ; ces fonctions s'y adaptent. Animer de préférence `transform` et `opacity`.
-- **Accueil** : la grande tuile « Jeu du jour » change chaque jour, et les illustrations hors écran sont mises en pause.
+- **Accueil** : les illustrations hors écran sont mises en pause.
 - **Dans l'ordre** : les étiquettes se glissent, ou se déplacent avec les boutons ▲▼ et le clavier.
 - **La Frise express** : la préparation est répartie en trois onglets, et la teinte du décor suit l'époque affichée.
 
@@ -276,7 +276,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 **Accueil** : les tuiles restent écrites à la main dans `index.html`, rangées en étagères (six depuis les sept jeux ci-dessous). Pour ajouter un jeu, copier une tuile dans son étagère et renseigner `data-min` et `data-max`.
 
 - « Combien êtes-vous ? » filtre les tuiles sur ces deux attributs ; le choix dure le temps de la visite (`ng.nb`, `sessionStorage`).
-- Le jeu du jour change chaque jour. Le filtre est respecté. « Rejouer » reprend les quatre derniers jeux de `ng.log`. Le dé ouvre un jeu au hasard parmi ceux affichés.
+- « Rejouer » reprend les quatre derniers jeux de `ng.log`. Le dé ouvre un jeu au hasard parmi ceux affichés.
 - La classe `new` affiche la pastille « Nouveau » : la retirer quand le jeu ne l'est plus.
 
 ## Sept autres jeux (27 décembre 2026)

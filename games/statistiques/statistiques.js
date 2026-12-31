@@ -54,6 +54,7 @@ const GAMES={
   coupecircuit:{name:"Pare-feu",icon:"🛡️",cols:[wins,["Victoires en hacker",per("vtech","tech"),P100],["Victoires en taupe",per("vsab","sab"),P100],["Votes pour un fragment",per("frag","votes"),P100],["Faux rapports",m=>m.mens||0,N0]]},
   mousses:{name:"Les Mousses de l'espace",icon:"🫧",cols:[["Missions réussies",m=>m.sauves||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Mousses ramenées par partie",per("ramenees","m"),N1],["Parts cuisinées",m=>m.parts||0,N0]]},
   sorciers:{name:"Les Sorciers rivaux",icon:"🧙",cols:[wins,["Pierres brisées par partie",per("pierres","m"),N1],["Sorts arrêtés",m=>m.boucliers||0,N0],["Sorts renvoyés",m=>m.renvois||0,N0]]},
+  abordage:{name:"Abordage !",icon:"⚓",cols:[wins,["Boulets au but",per("touches","tirs"),P100],["Brèches bouchées",m=>m.breches||0,N0],["Abordages gagnés",m=>m.abordages||0,N0]]},
   telephone:{name:"Téléphone dessiné",icon:"✏️",cols:[["Dessins",m=>m.dessins||0,N0],["Devinettes",m=>m.devinettes||0,N0]]},
   pareil:{name:"Pareil !",icon:"🧦",cols:[wins,["Points",m=>m.pts||0,N0],["Paires parfaites",m=>m.paires||0,N0],["Seul de son avis",per("seul","m"),P100]]}
 };

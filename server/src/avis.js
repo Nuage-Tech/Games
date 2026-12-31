@@ -5,7 +5,7 @@
  * Sans clé, le serveur répond « ferme » et le joueur garde son texte.
  */
 export const JEUX = {
-  "10secondes": "10 secondes chrono", allumeciel: "Allume-ciel", alouche: "À la louche", bal: "Bal masqué", baratin: "Baratin", bombe: "La Bombe", bonbon: "Le Bonbon piégé",
+  "10secondes": "10 secondes chrono", abordage: "Abordage !", allumeciel: "Allume-ciel", alouche: "À la louche", bal: "Bal masqué", baratin: "Baratin", bombe: "La Bombe", bonbon: "Le Bonbon piégé",
   brasdefer: "Bras de fer", casse: "Le Casse", cheveux: "Haircut", coupecircuit: "Pare-feu", dansordre: "Dans l’ordre", doigts: "Doigts emmêlés",
   duel: "Duel éclair", echo: "Un seul écho", enquete: "L’Enquête", equipage: "L’Équipage", frise: "La Frise express", galopade: "La Grande Galopade",
   gobenuages: "Matriochka", intrus: "L’Intrus", lelien: "Le lien", longueur: "Même longueur d’onde", marche: "Le Grand Marché", menteurs: "Les Dés menteurs",

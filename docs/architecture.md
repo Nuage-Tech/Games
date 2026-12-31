@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Baratin, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux, Abordage !. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -531,6 +531,22 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Tête en bas** : le grimoire est retourné en CSS ; `spot` et le lancer en tiennent compte.
 - **Équilibrage** : `node test/sorciers.sim.mjs [parties]`. À relancer si on change un nombre en tête de `sorciers.js`.
 - **Essai complet** : `npm run test:sorciers` (trois téléphones simulés, environ trois minutes) ; `node test/sorciers.mjs "" paysage` pour les écrans couchés.
+
+## Abordage ! (31 décembre 2026)
+
+`abordage.html`, 4 à 6 joueurs en deux équipages, trois téléphones dans la même pièce : la place 0 est la mer, posée au milieu, les places 1 et 2 les navires. Univers : mer pétrole sous la brume, entreponts peints, police Trade Winds. Aucun fichier dans `data/`.
+
+- **Règles** : `server/src/jeux/abordage.js`. Phases `equipes`, `pret`, `mer` (temps réel), puis `pret` ou `end`.
+- **Temps de la partie** : `g.clock` avance par pas de 50 ms (`pas`), rattrapés par `tick`. Toutes les échéances sont comptées sur cette horloge : une pause l'arrête, il n'y a rien à décaler. `tick` ne renvoie vrai, donc n'envoie l'état, que s'il y a du nouveau, et au moins une fois par seconde.
+- **Marche des navires** : `games/abordage/mer.js`, chargé par le serveur et par la page. Le serveur décide ; les téléphones refont le même calcul entre deux nouvelles (`Flotte` dans `dessins.js`) et corrigent en douceur. Changer une constante change donc les deux : publier le site et le serveur ensemble.
+- **Secrets** : `view` n'envoie jamais à un navire les boulets, les caisses, ni l'eau ou les canons de l'autre. La position de l'ennemi est envoyée, car on le voit par les sabords.
+- **Canon** : `load` (poudre, munition, tasser), `aim`, `fire`. La même hausse donne le point de chute sur la mer (`Mer.cible`) et dans le sabord (`yOf` dans `navire.js`).
+- **Brèches** : `hold` au début et à la fin de l'appui ; le serveur compte `HOLD` millisecondes. Perdre la connexion relâche le doigt.
+- **Abordage** : les navires qui se touchent se rangent bord à bord (`openFight`), et `jette` fait passer un marin d'un téléphone à l'autre.
+- **Fin assurée** : après `ROUND`, la tempête remplit les deux navires et les pompes ne servent plus.
+- **Fichiers** : `dessins.js` (noms, dessins, sons), `plateau.js` (la mer), `navire.js` (l'intérieur du navire), `abordage.js` (choix de l'écran).
+- **Équilibrage** : `node test/abordage.sim.mjs [parties]`. À relancer si on change un nombre en tête de `abordage.js` ou de `mer.js`.
+- **Essai complet** : `npm run test:abordage` (trois téléphones simulés, environ quatre minutes) ; `node test/abordage.mjs "" paysage une` pour les écrans couchés, en une manche, niveau Capitaines.
 
 ## « Une idée, un bug ? » (30 décembre 2026)
 

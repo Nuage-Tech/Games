@@ -20,7 +20,7 @@ function start(){
   const end=Date.now()+DUR*1000;
   clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));tick();if(t<=0){clearInterval(timer);finish()}},200);
 }
-function tick(){$("t").textContent=t;$("b").style.transform="scaleX("+t/DUR+")";document.body.classList.toggle("hurry",t<=10&&t>0)}
+function tick(){NuageGames.text($("t"),t);$("b").style.transform="scaleX("+t/DUR+")";document.body.classList.toggle("hurry",t<=10&&t>0)}
 function finish(){
   NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");i++;document.body.classList.remove("hurry");
   $("final").textContent=found;$("endnote").textContent=(found>1?"mots devinés":"mot deviné")+(player?" grâce à "+player:"");

@@ -74,7 +74,7 @@ function onState(st){
 }
 function tick(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="night"){i.textContent="";i.classList.remove("late");return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),none=g.left===null,late=!none&&g.phase==="day"&&n<=30;i.textContent=none?"":`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",late);
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),none=g.left===null,late=!none&&g.phase==="day"&&n<=30;NG.text(i,none?"":NG.mmss(n));i.classList.toggle("late",late);
   if(late&&!beeped&&!g.ready[s.me]){beeped=true;NG.beep(520,.15);NG.tap(60)}if(!late)beeped=false;
 }
 const present=()=>s.players.flatMap((p,i)=>p.off||g.gone[i]?[]:[i]);

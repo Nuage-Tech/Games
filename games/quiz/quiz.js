@@ -48,7 +48,7 @@ const catById=id=>CATS.find(c=>c.id===id)||CATS[0];
    3. OUTILS : stockage, sons, voix, divers
    ===================================================================== */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=NuageGames.esc;
 /* texte affiché : espaces insécables devant « ? ! : ; » et dans les guillemets */
 const txt=s=>esc(s).replace(/« /g,'«\u00a0').replace(/ (?=[»?!:;])/g,'\u00a0');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -449,8 +449,8 @@ function startTimer(end){
   timerId=setInterval(function(){
     const r=Math.max(0,Math.ceil((end-Date.now())/1000)),e=$('#tm');
     if(r!==lastR){lastR=r;if(r<=5&&r>0)sfx.tick()}
-    if(e){e.textContent=r;e.style.setProperty('--r',r/30);e.classList.toggle('low',r<=5&&r>0);
-      if(r<=0){e.classList.add('done');e.textContent='0'}}
+    if(e){NuageGames.text(e,r);e.style.setProperty('--r',r/30);e.classList.toggle('low',r<=5&&r>0);
+      if(r<=0){e.classList.add('done');NuageGames.text(e,'0')}}
     if(r<=0){stopTimer();if(!expired){sfx.ko();toast('Temps écoulé !')}}
   },250);
 }

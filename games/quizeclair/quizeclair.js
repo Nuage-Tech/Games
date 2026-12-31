@@ -26,7 +26,7 @@ function onState(st){
 }
 function tick(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="show"){i.textContent="";if(g&&g.phase==="show")nextLabel();return}
-  const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),late=n<=5;i.textContent=n;i.classList.toggle("late",late);
+  const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),late=n<=5;NG.text(i,n);i.classList.toggle("late",late);
   if(g.phase==="ask"){const b=$("abar");b.style.transform=`scaleX(${Math.min(1,ms/ASK)})`;b.classList.toggle("late",late);if(late&&n&&beeped!==n&&g.mine===null){beeped=n;NG.beep(520,.07)}}
 }
 const present=()=>s.players.flatMap((p,i)=>p.off||g.gone[i]?[]:[i]);
@@ -94,7 +94,7 @@ $("alist").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||g.m
 
 /* ---------- Bonne réponse et classement ---------- */
 const order=()=>P.map((_,i)=>i).sort((a,b)=>g.score[b]-g.score[a]);
-function nextLabel(){const b=$("snext"),me=g.done[s.me],n=Math.max(0,Math.ceil((endAt-Date.now())/1000));b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.last?"Voir le podium":"Suite"} (${n})`}
+function nextLabel(){const b=$("snext"),me=g.done[s.me],n=Math.max(0,Math.ceil((endAt-Date.now())/1000));b.disabled=me;NG.text(b,me?`On attend (${count()})`:`${g.last?"Voir le podium":"Suite"} (${n})`)}
 function reveal(fresh){
   nextLabel();
   if(!fresh)return;

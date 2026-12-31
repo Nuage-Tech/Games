@@ -45,7 +45,7 @@ const NAME=document.querySelector("header>div");
 let beeped=false;
 function tick(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="show"||g.left===null){i.textContent="";return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",n<=20);
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));NG.text(i,NG.mmss(n));i.classList.toggle("late",n<=20);
   if(n<=20&&!beeped){beeped=true;NG.beep(520,.12);NG.tap(40)}if(n>20)beeped=false;
 }
 const present=()=>range(P.length).filter(i=>!g.gone[i]&&!g.away[i]);

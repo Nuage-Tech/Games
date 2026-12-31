@@ -79,7 +79,7 @@ function onState(st){
 let beeped=false;
 function tickClock(){
   const i=$("info");if(!g||g.phase==="end"||g.left===null){i.textContent="";return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",n<=15);
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));NG.text(i,NG.mmss(n));i.classList.toggle("late",n<=15);
   if(n<=15&&!beeped&&g.phase!=="reveal"&&g.phase!=="brief"&&!g.ready[s.me]){beeped=true;NG.beep(520,.12);NG.tap(40)}if(n>15)beeped=false;
 }
 const present=()=>s.players.flatMap((p,i)=>p.off||g.gone[i]?[]:[i]);

@@ -77,7 +77,7 @@ function onState(st){
 let beeped=false;
 function tickClock(){
   const i=$("info");if(!g||g.phase==="end"){i.textContent="";return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),late=g.phase==="night"&&n<=60;i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",late);
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),late=g.phase==="night"&&n<=60;NG.text(i,NG.mmss(n));i.classList.toggle("late",late);
   if(late&&!beeped){beeped=true;NG.beep(520,.15);NG.tap(60)}if(!late)beeped=false;
 }
 function readyBtn(sec,text){

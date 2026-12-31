@@ -30,7 +30,7 @@ function tick(){
   const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),late=n<=10,me=s.me===g.who;
   if(g.phase==="show"){i.textContent="";nextLabel(n);return}
   if(g.left===null){i.textContent="";return}
-  i.textContent=n;i.classList.toggle("late",late);
+  NG.text(i,n);i.classList.toggle("late",late);
   if(late&&n&&n<=5&&beeped!==n&&((g.phase==="guess"&&me)||(g.phase==="write"&&!me&&!g.mine))){beeped=n;NG.beep(420,.07)}
   /* temps presque écoulé : l'indice déjà tapé part tout seul */
   if(g.phase==="write"&&!me&&!g.mine&&!auto&&ms<900&&$("c0").value.trim()){auto=true;clue()}
@@ -99,7 +99,7 @@ $("gpass").onclick=()=>send({t:"pass"});
 
 /* ---------- Le résultat ---------- */
 const count=()=>{const on=P.map((_,i)=>i).filter(i=>!awayOf(i));return `${on.filter(i=>g.done[i]).length} sur ${on.length}`};
-function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.no===g.n-1?"Voir le résultat":"Salle suivante"}${s.solo?"":` (${n})`}`}
+function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;NG.text(b,me?`On attend (${count()})`:`${g.no===g.n-1?"Voir le résultat":"Salle suivante"}${s.solo?"":` (${n})`}`)}
 let told="";
 function reveal(fresh,me){
   const who=me?"Tu as":esc(P[g.who])+" a",key=seen+g.win,news=told!==key;told=key;

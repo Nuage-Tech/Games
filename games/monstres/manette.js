@@ -76,7 +76,7 @@ const Manette=(()=>{
   }
   function clock(){
     if(!g||g.phase!=="duel")return;const n=Date.now(),l=jumpEnd-n;push();$("jump").firstElementChild.style.transform=`scaleY(${clamp(l/5000,0,1)})`;
-    const w=Math.ceil((waitEnd-n)/1000),c=$("count");if(w>0&&!g.paused){c.className=w>3?"wait":"";c.innerHTML=w>3?`<div>${monImg(g.side[g.team])}<p>Regardez la ville</p></div>`:"";if(w<4&&w!==bip){Son("bip");NG.tap(20)}if(w<4)c.textContent=w;bip=w}
+    const w=Math.ceil((waitEnd-n)/1000),c=$("count");if(w>0&&!g.paused){c.className=w>3?"wait":"";if(w!==bip)c.innerHTML=w>3?`<div>${monImg(g.side[g.team])}<p>Regardez la ville</p></div>`:"";if(w<4&&w!==bip){Son("bip");NG.tap(20)}if(w<4)NG.text(c,w);bip=w}
     else if(bip){bip=0;c.className="go";c.textContent="GO !";Son("go");setTimeout(()=>{c.className="hide"},600);if(stick.x||stick.y){sent="";push()}}
     if(chargeAt&&!fired){const q=clamp((n-chargeAt)/1000,0,1);pads.forEach(p=>p.style.setProperty("--q",q));if(q>=1){fired=n;send({t:"beam"});Son("souffle");Son("cri"+g.side[g.team]);NG.tap(400);shake=1}}else pads.forEach(p=>p.style.setProperty("--q",0));
     if(fired&&n-fired>1500){fired=0;chargeAt=0}

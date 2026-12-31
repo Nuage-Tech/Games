@@ -70,8 +70,8 @@ function onState(st){
 let beeped=false;
 function tickClock(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="rest"||g.phase==="hit"){i.textContent="";return}
-  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),t=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.textContent=t;i.classList.toggle("late",n<=10);
-  const c=$("duel").querySelector(".ct");if(c)c.textContent=t;
+  const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),t=NG.mmss(n);NG.text(i,t);i.classList.toggle("late",n<=10);
+  const c=$("duel").querySelector(".ct");if(c)NG.text(c,t);
   if(n<=8&&!beeped&&g.wait.includes(s.me)){beeped=true;NG.beep(520,.12);NG.tap(40)}if(n>8)beeped=false;
 }
 

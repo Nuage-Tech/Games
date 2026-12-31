@@ -1,6 +1,6 @@
 let Q = [], theme = 'normal';
 const $ = id => document.getElementById(id);
-const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('next');
+const stage = $('stage'), main = $('main'), A = $('a'), B = $('b'), next = $('next'), BEAM = $('beam');
 let deck = [], i = 0, locked = false, timer = null, idleTimer = null;
 
 const session = NuageGames.session('pref');
@@ -78,7 +78,7 @@ function choose(side){
   session.add(turn, {m:1});
   clearTimeout(idleTimer);
   // fige l'angle courant puis fait pencher la balance côté choisi (le côté choisi descend)
-  const cur = getComputedStyle(stage).getPropertyValue('--ang').trim() || '0deg';
+  const m = new DOMMatrix(getComputedStyle(BEAM).transform), cur = Math.atan2(m.b, m.a) * 180 / Math.PI + 'deg';
   stage.classList.remove('idle');
   stage.style.setProperty('--ang', cur);
   void stage.offsetWidth;

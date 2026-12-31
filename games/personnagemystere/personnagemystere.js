@@ -29,7 +29,7 @@ function run(){
   const DUR=NuageGames.opt("duree",60);t=DUR;$("t").textContent=t;show("play");show1();NuageGames.keepAwake(true);
   /* décompte calculé sur l'horloge (Date.now) : exact même si le navigateur ralentit les minuteurs */
   const end=Date.now()+DUR*1000;
-  clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));$("t").textContent=t;if(t<=0){clearInterval(timer);finish()}},200);
+  clearInterval(timer);timer=setInterval(()=>{t=Math.max(0,Math.ceil((end-Date.now())/1000));NuageGames.text($("t"),t);if(t<=0){clearInterval(timer);finish()}},200);
 }
 function finish(){NuageGames.keepAwake(false);NuageGames.signal("Temps écoulé !");session.add(player,{m:1,mots:found,"^record":found});$("final").textContent=found+" trouvé"+(found>1?"s":"");
   const part=(ok,t)=>{const l=log.filter(x=>x[0]===ok);return l.length?`<h3>${t}</h3>`+l.map(x=>`<p class="${ok?"":"no"}">${NuageGames.esc(x[1])}</p>`).join(""):""};

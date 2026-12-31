@@ -595,7 +595,7 @@ Règles à garder en ajoutant un jeu ou une animation :
 
 - **Animer `transform` et `opacity` en CSS**, jamais `background-position`, `left`, `width` ni une variable `@property` en boucle. Le navigateur peut les animer sans recalculer la page à chaque image.
 - **Pas d'animation SVG `<animate…>` (SMIL)** : une seule, sur la tuile Monstres en ville, obligeait le navigateur à recalculer toutes les animations de l'accueil sur le fil principal, même hors de l'écran.
-- **Accueil** : la classe `.off` coupe les animations d'une tuile hors de l'écran (`animation:none`, car une animation en pause garde son calque en mémoire). Une image lourde dans une tuile s'écrit `data-href` : elle est chargée quand la tuile approche.
+- **Accueil** : la classe `.off` coupe les animations d'une tuile hors de l'écran (`animation:none`, car une animation en pause garde son calque en mémoire).
 - **Chronos** : `NG.text(el, t)` n'écrit dans la page que si le texte a changé, et `NG.mmss(n)` donne « m:ss ». Un chrono relu toutes les 100 ms n'écrit donc qu'une fois par seconde.
 - **Historique des parties** : `NG.session` garde la dernière version lue de `ng.log` et ne la décode à nouveau que si le texte enregistré a changé, au lieu d'une fois par joueur et par manche.
 - **Contenu long et rarement ouvert** (crédits de Haircut) : construit à la première ouverture.

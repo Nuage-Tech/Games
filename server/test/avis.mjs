@@ -19,6 +19,8 @@ async function open(path, device = "iPhone SE", extra = {}) {
   const p = await ctx.newPage(); p.on("pageerror", e => errors.push(path + " : " + e.message));
   await p.goto(`${SITE}/${path}`); await p.waitForTimeout(350); return p;
 }
+/** Ouvre les réglages : par les curseurs, ou depuis les règles quand la place manque. */
+const reglages = async p => await p.isVisible(".ng-gear") ? p.click(".ng-gear") : (await p.click(".ng-fab"), p.click(".ng-set"));
 const shot = (p, f) => shots && p.screenshot({ path: `${shots}/${f}.png` });
 const step = t => console.log("✓ " + t);
 const choose = (p, v) => p.locator(`.ng-avis input[value=${v}]`).check();
@@ -56,17 +58,17 @@ const choose = (p, v) => p.locator(`.ng-avis input[value=${v}]`).check();
   const p = await open("bombe.html"); await p.click(".ng-avis-lien"); await choose(p, "mieux"); await p.fill("#ng-avis-m", "Encore un"); await p.click(".ng-avis form .go");
   await p.waitForSelector(".ng-avis .er:not([hidden])"); assert.match(await p.locator(".ng-avis .er").textContent(), /dans une heure/); step("limite");
 }
-/* tous les jeux, petit téléphone : le lien au départ, le bouton dans « ? », le nom du jeu, rien qui dépasse */
+/* tous les jeux, petit téléphone : le lien au départ, le bouton dans les réglages, le nom du jeu, rien qui dépasse */
 const todo = Object.entries(JEUX);
 async function visit([g, name]) {
   const p = await open(g + ".html"), link = p.locator("body>.ng-avis-lien"), seen = await link.isVisible();
   if (seen) await link.click();
-  else if (g !== "quiz") { await p.click(".ng-fab"); await p.click(".ng-say"); }
+  else if (g !== "quiz") { await reglages(p); await p.click(".ng-say"); }
   await choose(p, "bug");
   assert.equal(await p.locator("#ng-avis-j option").first().textContent().then(t => t.replace(/\u00a0/g, " ")), name, g);
   assert.ok(await p.evaluate(() => { const e = [...document.body.children].map(x => x.shadowRoot?.querySelector(".ng-avis")).find(Boolean); return e.scrollWidth <= e.clientWidth; }), g + " déborde");
   await p.keyboard.press("Escape");
-  if (g === "quiz") await p.click("[data-act=settings]"), await p.click("[data-act=avis]"); else { await p.click(".ng-fab"); await p.click(".ng-say"); }
+  if (g === "quiz") await p.click("[data-act=settings]"), await p.click("[data-act=avis]"); else { await reglages(p); await p.click(".ng-say"); }
   assert.ok(await p.locator(".ng-avis").isVisible(), g);
   await shot(p, "tous-" + g); if (!seen) console.log("  sans lien au départ : " + g);
   await p.context().close();

@@ -132,7 +132,7 @@ async function nuit(round) {
     if (p === a) { await p.reload(); await p.waitForSelector("#role:not(.hide)"); await p.hover("#tarot"); await p.mouse.down(); await p.mouse.up(); await p.click("#rok"); if (!v.needs && pow !== "loup-meute") await p.locator("#act .ppl button").nth(0).click(); }
     await p.click("#rok"); if (p === a) { await p.waitForSelector("#wait:not(.hide)"); await shot(p, "4-attente"); }
   }
-  for (const p of all) await p.waitForSelector("#day:not(.hide)"); await shot(a, "5-jour"); await shot(all[3], "5-jour-paysage");
+  for (const p of all) await p.waitForSelector("#day:not(.hide)"); await shot(a, "5-jour"); await a.click("#dcast .castb"); assert.equal(await a.locator(".ng-role").count(), 7); await shot(a, "5-roles"); await a.click(".ng-close"); await shot(all[3], "5-jour-paysage");
   for (const p of all) { await p.hover("#dhold"); await p.mouse.down(); await p.waitForSelector("#dmine:not(.hide)"); await shot(p, "5-revoir-" + g(p).role); if (p === all[3]) await shot(p, "5-revoir-paysage"); await p.mouse.up(); await p.waitForSelector("#dmine.hide", { state: "attached" }); await p.click("#tovote"); }
   for (const p of all) await p.waitForSelector("#vote:not(.hide)"); await shot(a, "6-vote");
   for (const [k, p] of all.entries()) { await p.click(`#folk [data-i="${k === 2 ? 0 : 2}"]`); await p.click("#vok"); }

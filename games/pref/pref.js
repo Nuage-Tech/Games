@@ -100,7 +100,17 @@ document.addEventListener('keydown', e => {
   else if(e.key==='ArrowRight') choose('b');
   else if((e.key==='Enter'||e.key===' ') && locked){ e.preventDefault(); next.click() }
 });
-NuageGames.panel({rules:'Choisis un thème : Normal, Adultes (questions coquines, entre adultes) ou Enfants.\nAjoute les joueurs : à chaque question, la personne qui répond est tirée au sort, et tout le monde passe avant de recommencer.\nDeux propositions s\u2019affichent : touche celle que tu préfères (ou utilise les flèches gauche et droite). La balance penche, puis la question suivante arrive après 2 secondes (Entrée ou Espace pour passer plus vite).'});
+NuageGames.panel({rules:{
+    but:"Choisir entre deux propositions celle que tu préfères.",
+    pas:[
+      ["Le thème","Normal, Adultes (questions coquines, entre adultes) ou Enfants."],
+      ["Les joueurs","Ajoute-les : à chaque question, la personne qui répond est tirée au sort, et tout le monde passe avant de recommencer."],
+      ["Le choix","Deux propositions s’affichent : touche celle que tu préfères. La balance penche, puis la question suivante arrive après 2 secondes."]
+    ],
+    plus:[
+      ["Au clavier","Flèches gauche et droite pour choisir, Entrée ou Espace pour passer plus vite."]
+    ]
+  }});
 /* Chargement des questions depuis data/pref.json puis démarrage */
 NuageGames.loadJSON('data/pref.json').then(d => {
   if(!d || !Array.isArray(d.questions) || !d.questions.length) throw new Error('Fichier de questions vide ou invalide');

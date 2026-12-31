@@ -253,7 +253,23 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Votre bande cambriole un musée, un casino et une banque, en trois nuits. Vous gagnez ou perdez ensemble, et personne ne montre son écran.\nLe Cambrioleur ne voit que sa salle. L’Architecte a le plan, le Guetteur voit les gardes, le Perceur voit les caméras et le carnet des codes. Parlez-vous !\nRien ne bouge entre deux pas : prenez le temps de réfléchir. Marcher, attendre, voler, essayer un code ou sortir coûte un pas.\nRejoindre un garde, le croiser dans une porte ou finir son pas devant une caméra allumée déclenche une alarme. À la troisième, la nuit est perdue (à la quatrième à cinq joueurs).\nLe coffre rapporte 100 000 €, chaque objet de 10 000 à 40 000 €. Ressortez par la corde du départ ou par la trappe, avant la fin des pas et du temps.\nChaque rôle a deux coups de pouce par nuit. À trois, l’Architecte est aussi Perceur. À cinq, deux Cambrioleurs avancent chacun leur tour et ouvrent le coffre ensemble. Les rôles tournent chaque nuit.",
+  rules:{
+    but:"Votre bande cambriole un musée, un casino et une banque, en trois nuits. Vous gagnez ou perdez ensemble.",
+    pas:[
+      ["Parlez-vous !","Le Cambrioleur ne voit que sa salle. L’Architecte a le plan, le Guetteur voit les gardes, le Perceur voit les caméras et le carnet des codes. Personne ne montre son écran."],
+      ["Avancez pas à pas","Rien ne bouge entre deux pas : prenez le temps de réfléchir. Marcher, attendre, voler, essayer un code ou sortir coûte un pas."],
+      ["Volez, puis sortez","Le coffre rapporte 100 000 €, chaque objet de 10 000 à 40 000 €. Ressortez par la corde du départ ou par la trappe, avant la fin des pas et du temps."]
+    ],
+    plus:[
+      ["Les alarmes","Rejoindre un garde, le croiser dans une porte ou finir son pas devant une caméra allumée déclenche une alarme. À la troisième, la nuit est perdue (à la quatrième à cinq joueurs)."],
+      ["Les coups de pouce","Chaque rôle a deux coups de pouce par nuit. Les rôles tournent chaque nuit."],
+      ["À trois ou à cinq joueurs","À trois, l’Architecte est aussi Perceur. À cinq, deux Cambrioleurs avancent chacun leur tour et ouvrent le coffre ensemble."]
+    ]
+  },
+  roles:{label:"Voir les 4 rôles",faces:Object.values(ROLE).map(r=>ico(r[1])),tabs:[["Rôles",()=>[
+    {note:"Le texte s’adresse à la personne qui tient le rôle. Chacun a deux coups de pouce par nuit."},
+    ...Object.values(ROLE).map(r=>({a:ico(r[1]),c:"#ffc21a",n:r[0],t:`${r[2]}\nCoup de pouce : ${r[3][0].toLowerCase()+r[3].slice(1).replace(" :",",")}.`}))
+  ]]]},
   options:[{id:"casse.level",label:"Niveau",def:1,choices:LEVEL.map((l,i)=>[i,l[0]])}],
   onChange:()=>{if(room)room.sync()}
 });

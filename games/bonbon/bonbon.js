@@ -114,6 +114,17 @@ function newGame(){wins=[0,0];stats={};first=Math.random()<.5?0:1;busy=false;rou
 $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{$("info").textContent="";show("setup")};
 NG.panel({
-  rules:"Chacun piège un bonbon en secret. Ensuite, vous croquez un bonbon à tour de rôle. Celui qui croque le bonbon piégé par l’autre perd la manche.\nTu peux croquer ton propre piège : il ne te fait rien, mais tu n’as plus de piège. Regarde bien les hésitations de l’autre…",
+  rules:{
+    but:"Ne pas croquer le bonbon piégé par l’autre.",
+    pas:[
+      ["","Chacun piège un bonbon en secret."],
+      ["","Vous croquez un bonbon à tour de rôle."],
+      ["","Celui qui croque le bonbon piégé par l’autre perd la manche."]
+    ],
+    plus:[
+      ["Ton propre piège","Tu peux le croquer : il ne te fait rien, mais tu n’as plus de piège."],
+      ["Un conseil","Regarde bien les hésitations de l’autre…"]
+    ]
+  },
   options:[{id:"bonbon.goal",label:"Manches à gagner",def:3,choices:[[1,"1 manche"],[2,"2 manches"],[3,"3 manches"],[5,"5 manches"]]}]
 });

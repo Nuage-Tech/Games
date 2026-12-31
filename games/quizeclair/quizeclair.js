@@ -136,7 +136,18 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Tout le monde répond en même temps, chacun sur son téléphone.\nLe thème s’affiche d’abord : mise en secret, normal ou double.\nPuis la question, pendant 15 secondes, avec quatre réponses. Une bonne réponse rapporte 100 points tout de suite, puis de moins en moins, jusqu’à 50.\nEn double, une bonne réponse vaut deux fois plus. Une erreur, ou pas de réponse du tout, coûte 50 points.\nTu as deux sabotages par partie, à lancer avant une question : brouiller les réponses de quelqu’un pendant 3 secondes, ou les mélanger sous ses yeux. Une personne ne peut être sabotée qu’une fois par question.\nLa dernière question compte double.",
+  rules:{
+    but:"Répondre juste, et vite. Tout le monde joue en même temps, chacun sur son téléphone.",
+    pas:[
+      ["Mise","Le thème s’affiche d’abord : mise en secret, normal ou double."],
+      ["Réponds","La question arrive, pendant 15 secondes, avec quatre réponses. Une bonne réponse rapporte 100 points tout de suite, puis de moins en moins, jusqu’à 50."]
+    ],
+    plus:[
+      ["En double","Une bonne réponse vaut deux fois plus. Une erreur, ou pas de réponse du tout, coûte 50 points."],
+      ["Tes deux sabotages","Deux par partie, à lancer avant une question : brouiller les réponses de quelqu’un pendant 3 secondes, ou les mélanger sous ses yeux. Une personne ne peut être sabotée qu’une fois par question."],
+      ["La dernière question","Elle compte double."]
+    ]
+  },
   options:[{id:"quizeclair.n",label:"Questions",def:12,choices:[[8,"8, partie courte"],[12,"12, normale"],[16,"16, longue"]]}],
   onChange:()=>{if(room)room.sync()}
 });

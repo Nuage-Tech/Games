@@ -133,6 +133,17 @@ NG.quit($("quit"),()=>{leave();show("setup")});
 addEventListener("resize",()=>{if(phase==="place"||phase==="count"||phase==="go")round()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(phase==="go"||phase==="count"))round()});
 NG.panel({
-  rules:"Posez le téléphone à plat et chacun ses doigts sur les ronds de sa couleur. Les ronds se déplacent de plus en plus vite : suis-les sans lever le doigt.\nEn duel, le premier qui lâche ou se fait distancer perd la manche. Ensemble, vous essayez de tenir le plus longtemps possible.\nBeaucoup de téléphones ne reconnaissent que cinq doigts à la fois : deux par joueur est le réglage le plus sûr.",
+  rules:{
+    but:"Suivre les ronds de ta couleur sans jamais lever le doigt.",
+    pas:[
+      ["","Posez le téléphone à plat et chacun ses doigts sur les ronds de sa couleur."],
+      ["","Les ronds se déplacent de plus en plus vite : suis-les sans lever le doigt."]
+    ],
+    plus:[
+      ["En duel","Le premier qui lâche ou se fait distancer perd la manche."],
+      ["Ensemble","Vous essayez de tenir le plus longtemps possible."],
+      ["Combien de doigts ?","Beaucoup de téléphones ne reconnaissent que cinq doigts à la fois : deux par joueur est le réglage le plus sûr."]
+    ]
+  },
   options:[{id:"doigts.n",label:"Doigts par joueur",def:2,choices:[[1,"1 doigt"],[2,"2 doigts"],[3,"3 doigts (tablette)"]]},{id:"doigts.goal",label:"Manches à gagner",def:3,choices:[[1,"1 manche"],[2,"2 manches"],[3,"3 manches"]]}]
 });

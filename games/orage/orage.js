@@ -165,6 +165,17 @@ function newGame(){total=Object.fromEntries(P.map(p=>[p,0]));stats={};deck=pack(
 $("start").onclick=newGame;$("again").onclick=newGame;$("next").onclick=round;
 $("menu").onclick=()=>show("setup");
 NG.panel({
-  rules:"Le téléphone reste au centre. À ton tour, vole un trésor ou mets tes points à l’abri. Si tu voles un numéro que tu as déjà, le dragon se réveille et tu perds tout pour cette manche. Plus un numéro est grand, plus il est fréquent : le 12 y est douze fois, le 1 une seule.\nSept numéros différents : 15 points de plus, et la manche s’arrête. Berceuse : te sauve d’un doublon. Passage secret : un joueur s’arrête avec ses points. Avalanche : un joueur vole trois trésors d’affilée. Les coffres ajoutent des points, le miroir double tes trésors.",
+  rules:{
+    but:"Voler le plus de trésors sans réveiller le dragon.",
+    pas:[
+      ["","Le téléphone reste au centre. À ton tour, vole un trésor ou mets tes points à l’abri."],
+      ["","Si tu voles un numéro que tu as déjà, le dragon se réveille et tu perds tout pour cette manche."]
+    ],
+    plus:[
+      ["Les numéros","Plus un numéro est grand, plus il est fréquent : le 12 y est douze fois, le 1 une seule."],
+      ["Sept numéros différents","15 points de plus, et la manche s’arrête."],
+      ["Les cartes spéciales","• Berceuse : te sauve d’un doublon.\n• Passage secret : un joueur s’arrête avec ses points.\n• Avalanche : un joueur vole trois trésors d’affilée.\n• Les coffres ajoutent des points, le miroir double tes trésors."]
+    ]
+  },
   options:[{id:"orage.goal",label:"Points pour gagner",def:200,choices:[[100,"100 points"],[150,"150 points"],[200,"200 points"]]},{id:"orage.risk",label:"Afficher le risque de réveil",def:0,choices:[[0,"Non"],[1,"Oui"]]}]
 });

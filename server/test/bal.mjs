@@ -60,7 +60,7 @@ async function gesture(p, o) {
   if (o.t === "read") { await p.waitForSelector("#sheet:not(.hide) .letter"); await shot(p, "20-billet"); return p.click(v.mail.lie ? (o.v ? "#skeys [data-k=yes]" : "#skeys [data-k=no]") : "#skeys [data-k=read]"); }
   if (o.t === "gest") { await shot(p, "30-duel"); return p.click(`#duel [data-n="${o.v}"]`); }
   await hush(p);
-  if (o.t === "open") { await p.click("#mine"); await shot(p, "40-ma-carte"); await p.click("#skeys [data-k=reveal]"); return unmask(p); }
+  if (o.t === "open") { await p.click("#mine"); await shot(p, "40-ma-carte"); await p.click("#sbody [data-k=tout]"); assert.equal(await p.locator(".ng-role").count(), 13); await shot(p, "41-tout-ce-qui-existe"); await p.click(".ng-close"); await p.click("#skeys [data-k=reveal]"); return unmask(p); }
   if (o.t === "power") { await p.click("#mine"); await p.click("#skeys [data-k=use]"); if (o.b === undefined) return; await shot(p, "42-pouvoir"); await guest(p, o.b); return key(p, "power"); }
   if (o.t === "go") { await shot(p, "10-salles"); await p.click(`#house [data-r="${o.room}"]`); await shot(p, "11-salle-choisie"); return key(p, "go"); }
   if (o.t === "take") { await shot(p, "12-objets"); return p.click(`#sbody [data-take="${o.k}"]`); }

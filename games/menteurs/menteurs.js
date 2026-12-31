@@ -153,7 +153,18 @@ room=NG.salon({
   onLeave:()=>{stopTimers();if(table)P.splice(0,P.length,...table);table=null;net=null;shown=key="";$("info").textContent="";$("again").disabled=false;endLabels("Rejouer","Changer les joueurs")}
 });
 NG.panel({
-  rules:"Chacun a ses dés cachés. À ton tour, maintiens le doigt pour voir les tiens, puis annonce combien de dés d’une valeur il y a sur toute la table, par exemple « cinq 4 ». Chaque annonce doit monter : plus de dés, ou autant de dés d’une valeur plus haute.\nTu ne crois pas l’annonce précédente ? Crie « menteur ! ». On compte tous les dés : s’il y en a assez, tu perds un dé ; sinon, c’est le menteur qui en perd un. Le dernier à avoir des dés gagne.\nTu as déjà perdu un dé et tu penses que l’annonce est exacte ? Dis « pile-poil ! » : si le compte est juste, au dé près, tu regagnes un dé ; sinon, tu en perds un.\nLes têtes de mort remplacent n’importe quelle valeur.",
+  rules:{
+    but:"Être le dernier à avoir des dés.",
+    pas:[
+      ["Annonce","Chacun a ses dés cachés. À ton tour, maintiens le doigt pour voir les tiens, puis annonce combien de dés d’une valeur il y a sur toute la table, par exemple « cinq 4 »."],
+      ["Monte","Chaque annonce doit monter : plus de dés, ou autant de dés d’une valeur plus haute."],
+      ["Crie « menteur ! »","Tu ne crois pas l’annonce précédente ? On compte tous les dés : s’il y en a assez, tu perds un dé ; sinon, c’est le menteur qui en perd un."]
+    ],
+    plus:[
+      ["Dire « pile-poil ! »","Tu as déjà perdu un dé et tu penses que l’annonce est exacte ? Si le compte est juste, au dé près, tu regagnes un dé ; sinon, tu en perds un."],
+      ["Les têtes de mort","Elles remplacent n’importe quelle valeur."]
+    ]
+  },
   options:[{id:"menteurs.n",label:"Dés par joueur",def:5,choices:[[3,"3 dés"],[4,"4 dés"],[5,"5 dés"]]},{id:"menteurs.joker",label:"Têtes de mort jokers",def:1,choices:[[1,"Oui"],[0,"Non, un 1 vaut 1"]]}],
   onChange:()=>{if(room)room.sync()}
 });

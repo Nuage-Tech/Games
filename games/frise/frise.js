@@ -563,7 +563,21 @@ $("themes").onclick=e=>{
 };
 
 NuageGames.panel({
-  rules:"Choisis un ou plusieurs thèmes, ou mélange tout. Une première étiquette est posée sur la frise. À ton tour, fais glisser la nouvelle étiquette entre deux dates, puis lâche-la.\n\nBien placée : tu gagnes un point, et la date et une explication apparaissent. Raté : la même étiquette passe au joueur suivant, et une croix marque la place déjà essayée.\n\nRevanche : la date reste cachée et le joueur suivant peut contester en replaçant l’étiquette ailleurs. S’il a raison, il gagne 2 points ; sinon, il en perd 2.\n\nNo Limit : après une bonne réponse, tu peux garder tes points ou continuer. La 2ᵉ étiquette vaut 2 points, la 3ᵉ en vaut 3, etc. Un raté fait perdre les points en jeu.\n\nFais glisser la frise pour la parcourir. Le bouton « Vue d’en haut » montre toutes les étiquettes posées. Tu peux aussi toucher un emplacement, puis « Poser ici ». Les dates sont des repères courants : sortie, création ou inauguration.",
+  rules:{
+    but:"Placer chaque étiquette au bon endroit sur la frise du temps.",
+    pas:[
+      ["Choisis","Un ou plusieurs thèmes, ou mélange tout. Une première étiquette est posée sur la frise."],
+      ["Place","À ton tour, fais glisser la nouvelle étiquette entre deux dates, puis lâche-la."],
+      ["Bien placée","Tu gagnes un point, et la date et une explication apparaissent."],
+      ["Raté","La même étiquette passe au joueur suivant, et une croix marque la place déjà essayée."]
+    ],
+    plus:[
+      ["Mode Revanche","La date reste cachée et le joueur suivant peut contester en replaçant l’étiquette ailleurs. S’il a raison, il gagne 2 points ; sinon, il en perd 2."],
+      ["Mode No Limit","Après une bonne réponse, tu peux garder tes points ou continuer. La 2ᵉ étiquette vaut 2 points, la 3ᵉ en vaut 3, etc. Un raté fait perdre les points en jeu."],
+      ["Se déplacer sur la frise","Fais glisser la frise pour la parcourir. Le bouton « Vue d’en haut » montre toutes les étiquettes posées. Tu peux aussi toucher un emplacement, puis « Poser ici »."],
+      ["Les dates","Ce sont des repères courants : sortie, création ou inauguration."]
+    ]
+  },
   options:[{id:"etiquettes",label:"Nombre d’étiquettes",def:10,choices:[[10,"10 étiquettes"],[15,"15 étiquettes"],[20,"20 étiquettes"]]}]
 });
 NuageGames.boot("data/frise.json",d=>{

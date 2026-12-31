@@ -136,7 +136,17 @@ room=NG.salon({
 });
 $("menu").onclick=()=>{if(net)return room.leave();$("info").textContent="";show("setup")};
 NG.panel({
-  rules:"Un mot rare s’affiche. Chacun invente en secret une fausse définition, la plus crédible possible. Le jeu les mélange avec la vraie, vous les lisez à voix haute, puis chacun vote en secret.\nTrouver la vraie définition rapporte 2 points. Chaque joueur qui tombe dans ton piège te rapporte 1 point.",
+  rules:{
+    but:"Trouver la vraie définition, et piéger les autres avec la tienne.",
+    pas:[
+      ["","Un mot rare s’affiche. Chacun invente en secret une fausse définition, la plus crédible possible."],
+      ["","Le jeu les mélange avec la vraie, vous les lisez à voix haute."],
+      ["","Chacun vote en secret."]
+    ],
+    plus:[
+      ["Les points","Trouver la vraie définition rapporte 2 points. Chaque joueur qui tombe dans ton piège te rapporte 1 point."]
+    ]
+  },
   options:[{id:"baratin.n",label:"Nombre de mots",def:3,choices:[[2,"2 mots"],[3,"3 mots"],[5,"5 mots"]]}],
   onChange:()=>{if(room)room.sync()}
 });

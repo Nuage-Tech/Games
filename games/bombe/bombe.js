@@ -61,7 +61,16 @@ $("start").onclick=()=>{session.end();P.forEach(p=>scores[p]=0);round()};
 $("again").onclick=round;
 $("menu").onclick=()=>show("setup");
 NuageGames.panel({
-  rules:'Une catégorie s\u2019affiche : chacun son tour donne une réponse puis passe le téléphone. La mèche est aléatoire : celui qui tient la bombe quand elle explose perd la manche.\nEn cas de litige, « Temps mort » arrête la mèche. Si la réponse est refusée, la bombe revient au joueur précédent.',
+  rules:{
+    but:"Ne pas tenir la bombe quand elle explose.",
+    pas:[
+      ["","Une catégorie s’affiche : chacun son tour donne une réponse puis passe le téléphone."],
+      ["","La mèche est aléatoire : celui qui tient la bombe quand elle explose perd la manche."]
+    ],
+    plus:[
+      ["En cas de litige","« Temps mort » arrête la mèche. Si la réponse est refusée, la bombe revient au joueur précédent."]
+    ]
+  },
   options:[{id:'meche',label:'Longueur de la mèche',def:'normale',choices:[['courte','Courte'],['normale','Normale'],['longue','Longue']]}]
 });
 NuageGames.boot('data/bombe.json', function(d){ C = d.items.map(function(i){return i.text}) });

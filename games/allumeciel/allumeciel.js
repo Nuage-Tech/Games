@@ -169,7 +169,20 @@ room=NG.salon({
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
 NG.panel({
-  rules:"Vous jouez tous ensemble : allumez toutes les étoiles du ciel avant l’aube.\nIl y a soixante étoiles, de 1 à 60, chacune en un seul exemplaire. Chacun voit celles des autres, jamais les siennes. Ne dites aucun nombre à voix haute.\nDans une constellation, les nombres grandissent dans le sens des flèches. Il peut y avoir des trous.\nÀ votre tour, une seule action, qui rapproche l’aube d’un tour :\n• Allumer une de vos étoiles, sur une place libre ou à la place d’une étoile déjà allumée.\n• Comparer : le jeu dit à un joueur lesquelles de ses étoiles sont avant et après une étoile allumée.\n• Montrer : une étoile d’un joueur a sa place, en ce moment, dans une constellation.\n• Laisser filer une de vos étoiles pour en piocher une autre.\nUne étoile mal placée s’éteint, et l’aube avance de 3 tours au lieu d’un.\nQuand une étoile monte, les autres ont 6 secondes pour crier « Attends ! ». Cela coûte une comète, et le joueur choisit autre chose. Vous en avez deux pour toute l’équipe.\nUne constellation terminée rend une comète (trois au plus), et chacun découvre une de ses étoiles.\nSous chaque étoile, le jeu note ce que son propriétaire en sait. Les lettres A à D sont les constellations montrées.",
+  rules:{
+    but:"Vous jouez tous ensemble : allumez toutes les étoiles du ciel avant l’aube.",
+    pas:[
+      ["Les étoiles","Il y en a soixante, de 1 à 60, chacune en un seul exemplaire. Chacun voit celles des autres, jamais les siennes. Ne dites aucun nombre à voix haute."],
+      ["Les constellations","Les nombres grandissent dans le sens des flèches. Il peut y avoir des trous."],
+      ["À votre tour","Une seule action, qui rapproche l’aube d’un tour :\n• Allumer une de vos étoiles, sur une place libre ou à la place d’une étoile déjà allumée.\n• Comparer : le jeu dit à un joueur lesquelles de ses étoiles sont avant et après une étoile allumée.\n• Montrer : une étoile d’un joueur a sa place, en ce moment, dans une constellation.\n• Laisser filer une de vos étoiles pour en piocher une autre."]
+    ],
+    plus:[
+      ["Une étoile mal placée","Elle s’éteint, et l’aube avance de 3 tours au lieu d’un."],
+      ["Crier « Attends ! »","Quand une étoile monte, les autres ont 6 secondes pour crier « Attends ! ». Cela coûte une comète, et le joueur choisit autre chose. Vous en avez deux pour toute l’équipe."],
+      ["Une constellation terminée","Elle rend une comète (trois au plus), et chacun découvre une de ses étoiles."],
+      ["Les notes sous les étoiles","Sous chaque étoile, le jeu note ce que son propriétaire en sait. Les lettres A à D sont les constellations montrées."]
+    ]
+  },
   options:[{id:"allumeciel.sky",label:"Ciel",def:4,choices:[[3,"3 constellations"],[4,"4 constellations"]]},{id:"allumeciel.level",label:"Nuit",def:1,choices:[[0,"Longue, tranquille"],[1,"Normale"],[2,"Courte, corsée"]]}],
   onChange:()=>{if(room)room.sync()}
 });

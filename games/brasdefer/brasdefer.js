@@ -84,6 +84,15 @@ function newGame(){force=[START(),START()];rope=0;turn=0;lead=Math.random()<.5?0
 $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{$("info").textContent="";show("setup")};
 NG.panel({
-  rules:"À chaque tour, chacun mise en secret une partie de son énergie. La mise la plus forte tire la corde d’un cran, mais les deux mises sont perdues. En cas d’égalité, la corde ne bouge pas.\nLe premier à gagner trois crans d’avance l’emporte. Si vous n’avez plus d’énergie, la corde désigne le vainqueur.",
+  rules:{
+    but:"Être le premier à gagner trois crans d’avance.",
+    pas:[
+      ["","À chaque tour, chacun mise en secret une partie de son énergie."],
+      ["","La mise la plus forte tire la corde d’un cran, mais les deux mises sont perdues. En cas d’égalité, la corde ne bouge pas."]
+    ],
+    plus:[
+      ["Plus d’énergie","Si vous n’avez plus d’énergie, la corde désigne le vainqueur."]
+    ]
+  },
   options:[{id:"bras.force",label:"Énergie de départ",def:50,choices:[[30,"30 kg"],[50,"50 kg"],[100,"100 kg"]]}]
 });

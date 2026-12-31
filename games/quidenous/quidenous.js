@@ -44,5 +44,12 @@ function show(){
 }
 $("next").onclick=next;
 $("end").onclick=()=>{$("game").classList.add("hide");$("setup").classList.remove("hide");$("count").textContent=""};
-NuageGames.panel({rules:'Une affirmation s\u2019affiche. Chacun, à tour de rôle et en secret, vote pour la personne du groupe qui correspond le mieux, puis le téléphone révèle les résultats.'});
+NuageGames.panel({rules:{
+    but:"Découvrir qui, dans le groupe, correspond le mieux à chaque affirmation.",
+    pas:[
+      ["","Une affirmation s’affiche."],
+      ["","Chacun, à tour de rôle et en secret, vote pour la personne du groupe qui correspond le mieux."],
+      ["","Le téléphone révèle les résultats."]
+    ]
+  }});
 NuageGames.boot('data/quidenous.json', function(d){ S = d.items.map(function(i){return i.text}) });

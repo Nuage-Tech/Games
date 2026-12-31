@@ -317,7 +317,21 @@ room=NG.solo({
   onState,onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen="";sel=ask=null;picks=[];peer=-1;$("info").textContent="";$("title").textContent="La Guerre des toits";["mail","pause","toast"].forEach(i=>$(i).classList.add("hide"))}}
 });
 NG.panel({
-  rules:"Tiens six sardines à la fin d’un tour pour gagner. Sinon, au dernier tour, le plus de sardines l’emporte, puis le plus de toits.\nÀ chaque tour, on négocie à voix haute ou par messages secrets, puis chacun donne ses ordres en secret. Tout s’exécute en même temps, sans hasard. Rien n’oblige à tenir ses promesses.\nAvancer : aller sur un toit voisin. Tenir : garder sa place. Soutenir : donner 1 de force à un chat voisin, le tien ou celui d’un autre.\nUn chat vaut 1, plus 1 par soutien. Le plus fort prend le toit. À égalité, personne n’entre et le défenseur reste. Deux chats qui s’attaquent l’un l’autre se battent de face.\nAttaquer un chat qui soutient annule son soutien, même si l’attaque échoue.\nUn chat battu recule sur un toit voisin libre qui t’appartient. S’il n’y en a pas, il est perdu.\nPersonne n’entre sous l’averse. Un tour sur deux, tu reçois des chats, jusqu’à en avoir autant que de sardines. Sans chat ni sardine libre, tu reviens en chat de gouttière au bord de la carte.\nAvec un seul téléphone, vous jouez à deux ou à trois. On négocie à voix haute, puis chacun prend le téléphone pour donner ses ordres en secret, sans limite de temps. À deux, un clan manque et on passe directement aux ordres.",
+  rules:{
+    but:"Tenir six sardines à la fin d’un tour. Sinon, au dernier tour, le plus de sardines l’emporte, puis le plus de toits.",
+    pas:[
+      ["Négociez","À voix haute ou par messages secrets. Rien n’oblige à tenir ses promesses."],
+      ["Donne tes ordres en secret","• Avancer : aller sur un toit voisin.\n• Tenir : garder sa place.\n• Soutenir : donner 1 de force à un chat voisin, le tien ou celui d’un autre."],
+      ["Tout s’exécute en même temps","Sans hasard. Un chat vaut 1, plus 1 par soutien. Le plus fort prend le toit. À égalité, personne n’entre et le défenseur reste."]
+    ],
+    plus:[
+      ["Combats particuliers","Deux chats qui s’attaquent l’un l’autre se battent de face. Attaquer un chat qui soutient annule son soutien, même si l’attaque échoue."],
+      ["Un chat battu","Il recule sur un toit voisin libre qui t’appartient. S’il n’y en a pas, il est perdu."],
+      ["L’averse","Personne n’entre sous l’averse."],
+      ["Les renforts","Un tour sur deux, tu reçois des chats, jusqu’à en avoir autant que de sardines. Sans chat ni sardine libre, tu reviens en chat de gouttière au bord de la carte."],
+      ["Avec un seul téléphone","Vous jouez à deux ou à trois. On négocie à voix haute, puis chacun prend le téléphone pour donner ses ordres en secret, sans limite de temps. À deux, un clan manque et on passe directement aux ordres."]
+    ]
+  },
   options:[{id:"nuages.turns",label:"Durée",def:8,choices:[[8,"8 tours"],[6,"6 tours, plus court"]]},{id:"nuages.talk",label:"Négociation",def:150,choices:[[90,"Courte, 1 min 30"],[150,"Normale, 2 min 30"],[240,"Longue, 4 min"]]}],
   onChange:()=>{if(room)room.sync()}
 });

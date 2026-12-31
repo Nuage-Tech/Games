@@ -153,7 +153,19 @@ room=NG.solo({
   onLeave:()=>{timers.forEach(clearTimeout);clearInterval(clock);s=g=null;seen=told="";$("info").textContent="";$("pause").classList.add("hide")}}
 });
 NG.panel({
-  rules:"Vous jouez tous ensemble. À chaque salle, un explorateur doit deviner un mot que les autres voient.\nL’explorateur choisit sa galerie : un mot facile rapporte 2 cristaux, un moyen 3, un difficile 4.\nLes autres écrivent en secret un indice d’un seul mot, sans rien se dire. À trois joueurs, chacun en écrit deux.\nAttention à l’écho : si deux indices sont identiques, ils s’effacent tous les deux. Le jeu repère les mêmes mots, et vous effacez vous-mêmes ceux de la même famille (roi et reine), les mots inventés et les traductions.\nL’explorateur lit ce qui reste et donne une seule réponse. Une erreur coûte 1 cristal. Passer ne coûte rien.\nAvec un seul téléphone, il passe de main en main pour les indices, puis revient à l’explorateur. Il n’y a pas de limite de temps.\nLe but : rapporter le plus de cristaux possible.",
+  rules:{
+    but:"Vous jouez tous ensemble : rapportez le plus de cristaux possible.",
+    pas:[
+      ["L’explorateur choisit","À chaque salle, un explorateur doit deviner un mot que les autres voient. Il choisit sa galerie : un mot facile rapporte 2 cristaux, un moyen 3, un difficile 4."],
+      ["Les autres écrivent","En secret, un indice d’un seul mot, sans rien se dire. À trois joueurs, chacun en écrit deux."],
+      ["Attention à l’écho","Si deux indices sont identiques, ils s’effacent tous les deux."],
+      ["L’explorateur répond","Il lit ce qui reste et donne une seule réponse. Une erreur coûte 1 cristal. Passer ne coûte rien."]
+    ],
+    plus:[
+      ["Quels indices effacer ?","Le jeu repère les mêmes mots, et vous effacez vous-mêmes ceux de la même famille (roi et reine), les mots inventés et les traductions."],
+      ["Avec un seul téléphone","Il passe de main en main pour les indices, puis revient à l’explorateur. Il n’y a pas de limite de temps."]
+    ]
+  },
   options:[{id:"echo.n",label:"Salles",def:10,choices:[[6,"6, partie courte"],[10,"10, normale"],[14,"14, longue"]]},{id:"echo.x",label:"Temps",def:1,choices:[[1,"Normal"],[2,"Doublé"]]}],
   onChange:()=>{if(room)room.sync()}
 });

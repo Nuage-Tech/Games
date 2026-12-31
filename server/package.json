@@ -24,6 +24,7 @@
     "test:sorciers": "node test/sorciers.mjs",
     "test:abordage": "node test/abordage.mjs",
     "test:monstres": "node test/monstres.mjs",
+    "test:aide": "node test/aide.mjs",
     "test:avis": "node test/avis.mjs",
     "test:registre": "node test/registre.mjs",
     "deploy": "wrangler deploy"

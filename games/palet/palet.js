@@ -186,6 +186,16 @@ addEventListener("resize",()=>{if(phase)fit()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)prev=performance.now()});
 ["contextmenu","gesturestart","touchstart"].forEach(t=>$("arena").addEventListener(t,e=>{if(!e.target.closest(".quit"))e.preventDefault()},{passive:false}));
 NG.panel({
-  rules:"Posez le téléphone à plat entre vous. Fais glisser ton poussoir avec le doigt, sans dépasser la ligne rouge, et envoie le palet dans le but d’en face. Celui qui encaisse engage.\nDes bonus apparaissent sur la ligne rouge. Le dernier à avoir touché le palet en profite : but adverse géant, deuxième palet ou gros poussoir.",
+  rules:{
+    but:"Envoyer le palet dans le but d’en face.",
+    pas:[
+      ["","Posez le téléphone à plat entre vous."],
+      ["","Fais glisser ton poussoir avec le doigt, sans dépasser la ligne rouge."],
+      ["","Celui qui encaisse engage."]
+    ],
+    plus:[
+      ["Les bonus","Ils apparaissent sur la ligne rouge. Le dernier à avoir touché le palet en profite : but adverse géant, deuxième palet ou gros poussoir."]
+    ]
+  },
   options:[{id:"palet.goal",label:"Buts pour gagner",def:7,choices:[[3,"3 buts"],[5,"5 buts"],[7,"7 buts"],[10,"10 buts"]]},{id:"palet.bonus",label:"Bonus",def:1,choices:[[1,"Avec"],[0,"Sans"]]}]
 });

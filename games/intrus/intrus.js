@@ -55,7 +55,18 @@ function outcome(won){
   $("out").classList.add("hide");NuageGames.confetti(["#b5162b","#f2b84b","#efe0be"]);$("saved").textContent=won?"Victoire de l’intrus enregistrée.":"Victoire du groupe enregistrée.";
 }
 $("wonI").onclick=()=>outcome(true);$("wonG").onclick=()=>outcome(false);
-NuageGames.panel({rules:'Chaque joueur découvre en secret le même mot en maintenant le doigt sur le dossier, sauf l\u2019intrus : il sait qu\u2019il est l\u2019intrus et reçoit seulement un mot proche. À tour de rôle, chacun donne un indice ; l\u2019intrus bluffe. Puis le groupe désigne l\u2019intrus.\nChacun son téléphone : ton dossier reste sous tes yeux pendant tout le tour de table, puis vous votez en secret. L\u2019intrus n\u2019est démasqué que s\u2019il a, seul, le plus de voix ; il a alors une minute pour deviner le mot.\nPoints : 3 pour l\u2019intrus qui s\u2019en sort, 2 s\u2019il est démasqué mais devine le mot. Pour les autres, 1 par vote juste, et 1 si le groupe gagne.'});
+NuageGames.panel({rules:{
+    but:"Démasquer l’intrus. Lui doit bluffer pour s’en sortir.",
+    pas:[
+      ["Le mot secret","Chaque joueur découvre en secret le même mot en maintenant le doigt sur le dossier, sauf l’intrus : il sait qu’il est l’intrus et reçoit seulement un mot proche."],
+      ["Les indices","À tour de rôle, chacun donne un indice ; l’intrus bluffe."],
+      ["L’accusation","Le groupe désigne l’intrus."]
+    ],
+    plus:[
+      ["Chacun son téléphone","Ton dossier reste sous tes yeux pendant tout le tour de table, puis vous votez en secret. L’intrus n’est démasqué que s’il a, seul, le plus de voix ; il a alors une minute pour deviner le mot."],
+      ["Les points","3 pour l’intrus qui s’en sort, 2 s’il est démasqué mais devine le mot. Pour les autres, 1 par vote juste, et 1 si le groupe gagne."]
+    ]
+  }});
 
 /* ---------- Chacun son téléphone : le mot reste dans son dossier, le vote est secret, les manches s'enchaînent ---------- */
 let key="",pick=-1,timer=0;

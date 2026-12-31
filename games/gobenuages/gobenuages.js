@@ -116,4 +116,13 @@ function drop(e){
 addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
 $("start").onclick=()=>{if(pair!==P.join("|")){total=[0,0];pair=P.join("|");first=Math.random()<.5?0:1}newGame()};
 $("again").onclick=newGame;$("menu").onclick=()=>show("setup");
-NG.panel({rules:"Aligne trois de tes poupées pour gagner. À ton tour, pose une poupée de ta réserve ou déplace une poupée déjà posée : touche-la puis touche une case, ou fais-la glisser.\nUne poupée recouvre toute poupée plus petite qu’elle, y compris les tiennes. Attention : si tu déplaces une poupée et que tu découvres un alignement adverse, c’est perdu, sauf si tu le recouvres aussitôt. Retiens ce qui se cache dessous !"});
+NG.panel({rules:{
+    but:"Aligner trois de tes poupées.",
+    pas:[
+      ["","À ton tour, pose une poupée de ta réserve ou déplace une poupée déjà posée : touche-la puis touche une case, ou fais-la glisser."],
+      ["","Une poupée recouvre toute poupée plus petite qu’elle, y compris les tiennes."]
+    ],
+    plus:[
+      ["Attention","Si tu déplaces une poupée et que tu découvres un alignement adverse, c’est perdu, sauf si tu le recouvres aussitôt. Retiens ce qui se cache dessous !"]
+    ]
+  }});

@@ -109,7 +109,19 @@ $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{show("setup");$("info").textContent=""};
 
 NuageGames.panel({
-  rules:'Une question chiffrée s’affiche. Chacun, à tour de rôle, règle le curseur sur son estimation puis valide. La réponse est révélée : le plus proche gagne un point (en cas d’égalité, chacun marque un point).\nMode Caché : personne ne voit les réponses des autres. Mode Chacun son tour : les réponses déjà données restent affichées, et l’ordre des joueurs change à chaque question. Pas besoin de culture générale, juste du bon sens !',
+  rules:{
+    but:"Donner l’estimation la plus proche de la réponse.",
+    pas:[
+      ["","Une question chiffrée s’affiche."],
+      ["","Chacun, à tour de rôle, règle le curseur sur son estimation puis valide."],
+      ["","La réponse est révélée : le plus proche gagne un point (en cas d’égalité, chacun marque un point)."]
+    ],
+    plus:[
+      ["Mode Caché","Personne ne voit les réponses des autres."],
+      ["Mode Chacun son tour","Les réponses déjà données restent affichées, et l’ordre des joueurs change à chaque question."],
+      ["Un conseil","Pas besoin de culture générale, juste du bon sens !"]
+    ]
+  },
   options:[{id:'rounds',label:'Nombre de questions',def:5,choices:[[3,'3 questions'],[5,'5 questions'],[8,'8 questions']]}]
 });
 NuageGames.boot('data/alouche.json', function(d){ Q = d.items.map(function(i){return {question:i.question,unit:i.unit,min:i.min,max:i.max,step:i.step,answer:i.answer,note:i.note}}); });

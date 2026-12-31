@@ -136,7 +136,17 @@ $("start").onclick=newGame;$("again").onclick=newGame;
 $("menu").onclick=()=>{show("setup");$("info").textContent=""};
 
 NuageGames.panel({
-  rules:'Chaque manche donne un critère et cinq éléments mélangés. À ton tour, classe-les en faisant glisser les blocs, ou avec les boutons ▲ Monter et ▼ Descendre (et les flèches du clavier), puis valide. Un point par élément bien placé. À plusieurs, on se passe le téléphone ; le meilleur total gagne.',
+  rules:{
+    but:"Placer le plus d’éléments possible dans le bon ordre.",
+    pas:[
+      ["","Chaque manche donne un critère et cinq éléments mélangés."],
+      ["","À ton tour, classe-les en faisant glisser les blocs, ou avec les boutons ▲ Monter et ▼ Descendre (et les flèches du clavier), puis valide."],
+      ["","Un point par élément bien placé."]
+    ],
+    plus:[
+      ["À plusieurs","On se passe le téléphone ; le meilleur total gagne."]
+    ]
+  },
   options:[
     {id:'rounds',label:'Nombre de manches',def:5,choices:[[3,'3 manches'],[5,'5 manches'],[8,'8 manches']]},
     {id:'time',label:'Temps par joueur',def:30,choices:[[20,'20 secondes'],[30,'30 secondes'],[45,'45 secondes'],[60,'60 secondes'],[0,'Sans limite']]}

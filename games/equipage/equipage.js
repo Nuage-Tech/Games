@@ -287,8 +287,27 @@ room=NG.salon({
   onState,onLeave:()=>{clearAll();s=g=null;seen="";$("info").textContent="";document.body.classList.remove("flying")}
 });
 if(!room)$("setup").insertAdjacentHTML("beforeend",'<p class="note">Le serveur de jeu n’est pas disponible pour le moment.</p>');
+const MASK=ico('<path d="M14 26q18-12 36 0v10q-6 10-13 4-5-4-10 0-7 6-13-4z"/><path d="M21 31h7M36 31h7"/>');
 NG.panel({
-  rules:"Chacun tient un poste du dirigeable sur son téléphone. Tes consignes, elles, concernent les commandes des autres : lis-les à voix haute, et écoute celles qui sont pour toi. Une consigne réussie fait avancer le dirigeable, une consigne ratée lui fait perdre de l’altitude. À zéro, il s’écrase.\nUne consigne qui grésille (krrr…) est un piège : ne la lis pas.\nPannes : tape dessus pour réparer. Fuite : maintiens le bouton rouge, ou demande un coup de clé, dans le carnet des autres.\nUn saboteur se cache peut-être à bord. Il peut se taire, se tromper exprès, ou provoquer des incidents depuis son carnet. À chaque escale, le journal de bord dit quelles consignes ont été ratées, puis vous pouvez envoyer quelqu’un en cabine pour une étape.\nPoints : 4 pour chaque membre d’équipage si vous arrivez, 2 pour une accusation finale juste. Le saboteur en gagne 6 si le dirigeable s’écrase, et 2 si la majorité ne l’a pas démasqué.",
+  rules:{
+    but:"Amenez le dirigeable à bon port sans qu’il s’écrase. Mais un saboteur se cache peut-être à bord.",
+    pas:[
+      ["Lis et écoute","Chacun tient un poste du dirigeable sur son téléphone. Tes consignes, elles, concernent les commandes des autres : lis-les à voix haute, et écoute celles qui sont pour toi."],
+      ["Volez","Une consigne réussie fait avancer le dirigeable, une consigne ratée lui fait perdre de l’altitude. À zéro, il s’écrase."],
+      ["À chaque escale","Le journal de bord dit quelles consignes ont été ratées, puis vous pouvez envoyer quelqu’un en cabine pour une étape."]
+    ],
+    plus:[
+      ["Une consigne qui grésille (krrr…)","C’est un piège : ne la lis pas."],
+      ["Pannes et fuites","Pannes : tape dessus pour réparer. Fuite : maintiens le bouton rouge, ou demande un coup de clé, dans le carnet des autres."],
+      ["Le saboteur","Il peut se taire, se tromper exprès, ou provoquer des incidents depuis son carnet."],
+      ["Les points","4 pour chaque membre d’équipage si vous arrivez, 2 pour une accusation finale juste. Le saboteur en gagne 6 si le dirigeable s’écrase, et 2 si la majorité ne l’a pas démasqué."]
+    ]
+  },
+  roles:{label:"Voir les 2 rôles",faces:[ico(POST.gouvernail[1]),MASK],tabs:[["Rôles",()=>[
+    {note:"Il y a peut-être un saboteur à bord… ou pas. Cela dépend aussi des réglages."},
+    {a:ico(POST.gouvernail[1]),n:"Membre d’équipage",t:"Amène le dirigeable à bon port, et ouvre l’œil. Dans son carnet, un coup de clé répare toutes les pannes et la fuite de quelqu’un."},
+    {a:MASK,n:"Saboteur",t:"Fait tomber le dirigeable sans se faire prendre. Il a aussi un coup de clé, et trois sabotages :\n• Panne : bloque une commande de quelqu’un.\n• Fuite : l’altitude baisse peu à peu.\n• Parasites : la prochaine consigne de quelqu’un sera un piège."}
+  ]]]},
   options:[{id:"equipage.legs",label:"Durée",def:5,choices:LEGS},{id:"equipage.sab",label:"Saboteur",def:1,choices:[[1,"Peut-être"],[2,"À coup sûr"],[0,"Jamais"]]},{id:"equipage.hard",label:"Difficulté",def:1,choices:[[0,"Tranquille"],[1,"Normale"],[2,"Corsée"]]}],
   onChange:()=>{if(room)room.sync()}
 });

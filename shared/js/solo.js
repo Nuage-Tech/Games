@@ -50,8 +50,9 @@
       gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); done = []; chosen = stop = 0; fresh = false;
       opts = G.options(t.options());
       g = o.begin ? o.begin(G, who.length, opts, deck) : G.start(who.length, opts, undefined, deck);
-      NG.keepAwake(true); run();
+      NG.keepAwake(true); count(); run();
     }
+    function count() { if (NG.mesure) { NG.mesure.salon({ id: gid, rec: true }); NG.mesure.joueurs(who.length); } }
     function save() { NG.store.set(key, g.phase === 'end' ? null : { t: Date.now(), g: g, who: who, opts: opts, gid: gid, done: done, chosen: chosen, stop: stop }); }
     function offer() { back.classList.toggle('hide', !saved()); }
     function resume() {
@@ -59,7 +60,7 @@
       g = x.g; who = x.who; opts = x.opts; gid = x.gid; chosen = x.chosen; stop = 0; fresh = true;
       done = x.done.slice(0, -1);      /* le dernier passage est redemandé : on ne sait pas qui tient le téléphone */
       if (g.until) g.until += Date.now() - (x.stop || x.t);
-      NG.keepAwake(true); run();
+      NG.keepAwake(true); count(); run();
     }
 
     /** Après chaque geste : à qui est l'écran maintenant ? */
@@ -109,7 +110,7 @@
       Promise.resolve().then(function () { if (g !== at) return; if (say) { save(); if (t.onReply) t.onReply(say); } else run(); });
     }
     function leave() {
-      clearTimeout(timer); g = null; NG.store.set(key, null); NG.keepAwake(false); offer();
+      clearTimeout(timer); g = null; NG.store.set(key, null); NG.keepAwake(false); offer(); if (NG.mesure) NG.mesure.salon(null);
       if (t.onLeave) t.onLeave();
       t.show(t.setup);
     }

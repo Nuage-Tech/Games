@@ -37,7 +37,7 @@ function draw(){
 function say(t){$("turn").textContent=t}
 function newGame(){
   board=Array.from({length:9},()=>[]);hand=[[2,2,2],[2,2,2]];sel=null;over=false;seen={};moves=0;gulps=[0,0];turn=first;first=1-first;
-  $("after").classList.add("hide");$("info").textContent="";draw();say(`À ${P[turn]} de jouer`);show("play");
+  $("after").classList.add("hide");$("info").textContent="";draw();say(`À ${P[turn]} de jouer`);show("play");NG.mesure.debut(2);
 }
 /* Pose la pièce choisie. Le coup terminé, un alignement découvert chez l'adversaire lui donne la victoire. */
 function place(c){
@@ -60,7 +60,7 @@ function finish(w){
   draw();const gift=w>=0&&w!==turn;
   say(w<0?"Trois fois la même position : match nul":gift?`${P[turn]} a découvert l’alignement de ${P[w]} !`:`${P[w]} aligne trois poupées !`);
   $("after").classList.remove("hide");if(w>=0)NG.confetti(w?["#1f63c9","#ffc93c","#fff1d0"]:["#e02b2f","#ffc93c","#fff1d0"]);
-  NG.announce($("turn").textContent);
+  NG.announce($("turn").textContent);NG.mesure.fin();
 }
 /* Choisir une pièce, dans la réserve ou sur le plateau */
 function pick(o,s,from){

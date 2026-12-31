@@ -4,11 +4,12 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
+  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }, { "name": "REGISTRE", "class_name": "Registre" }] },
   // Dépôt privé qui reçoit les bugs et les idées des joueurs. La clé (AVIS_CLE) est un secret à renseigner dans Cloudflare, jamais ici.
+  // La clé du tableau de bord (TABLEAU_CLE, 12 caractères au moins) est aussi un secret : sans elle, le tableau reste fermé.
   "vars": { "AVIS_DEPOT": "Nuage-Tech/Games-suivi" },
   // Offre gratuite : seuls les Durable Objects avec stockage SQLite sont acceptés.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }, { "tag": "v2", "new_sqlite_classes": ["Registre"] }],
   // Aperçu construit par Cloudflare pour chaque pull request : ses salons sont séparés de ceux du vrai serveur.
-  "previews": { "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] } }
+  "previews": { "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }, { "name": "REGISTRE", "class_name": "Registre" }] } }
 }

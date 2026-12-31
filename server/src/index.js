@@ -7,7 +7,9 @@
  */
 import { GAMES } from "./salon.js";
 import { recevoir } from "./avis.js";
+import { demande } from "./registre-regles.js";
 export { Salon } from "./salon.js";
+export { Registre } from "./registre.js";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ";   /* sans voyelles : le hasard n'écrit pas de mot */
 const SITES = /^(https:\/\/nuage-tech\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
@@ -32,6 +34,10 @@ export default {
     if (url.pathname === "/avis" && req.method === "POST") {
       const [status, body] = await recevoir(req, env);
       return Response.json(body, { status, headers: head });
+    }
+    if (req.method === "POST" && /^\/(mesures|tableau|joueurs(\/(lire|effacer))?)$/.test(url.pathname)) {
+      const [status, body] = await demande(url.pathname, req, env);
+      return Response.json(body, { status, headers: { ...head, "Cache-Control": "no-store" } });
     }
     const m = /^\/salons\/([A-Z]{4})$/.exec(url.pathname);
     if (m && req.headers.get("Upgrade")?.toLowerCase() === "websocket") return env.SALON.get(env.SALON.idFromName(m[1])).fetch(req);

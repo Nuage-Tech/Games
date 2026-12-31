@@ -101,7 +101,7 @@
       const s = e.target.closest('[data-i]'), i = s ? s.dataset.i : undefined;
       if (i !== undefined) { o.players.splice(+i, 1); chips(); }
     };
-    $('start').addEventListener('click', function () { if (o.duo) NG.store.set('duo', o.players.slice()); else NG.setGroup(o.players); });
+    $('start').addEventListener('click', function () { if (NG.mesure) NG.mesure.joueurs(o.players.length); if (o.duo) NG.store.set('duo', o.players.slice()); else NG.setGroup(o.players); });
     (o.duo && NG.store.get('duo', []).length ? NG.store.get('duo', []) : NG.group()).slice(0, max).forEach(add);
     chips();
   };
@@ -177,15 +177,22 @@
     let id = null;
     return {
       add: function (name, m) {
+        if (NG.mesure) NG.mesure.manche();
+        /* NG.partage, posé par salon.js : { id } commun aux téléphones du salon ; { seul } n'enregistre que ce joueur */
+        const at = NG.partage;
+        if (at && at.seul && !same(at.seul, String(name || ''))) return;
         const log = NG.store.get('log', []);
         let e = id && log.find(function (x) { return x.id === id; });
         if (!e) {
-          id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          id = at ? at.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
           e = { id: id, g: game, t: Date.now(), p: {} }; log.push(e);
         }
         if (anon(name)) e.x = NG.tally(e.x, m);
         else { name = NG.addPlayer(name); e.p[name] = NG.tally(e.p[name], m); }
         NG.store.set('log', log.slice(-MAX_LOG));
+        /* joueur relié à un code : cette partie reste à envoyer (codes.js) */
+        const codes = NG.store.get('codes', {}), c = !anon(name) && codes[name];
+        if (c && !c.todo.includes(id)) { c.todo.push(id); NG.store.set('codes', codes); }
       },
       end: function () { id = null; }
     };
@@ -196,6 +203,7 @@
    */
   NG.saveGame = function (game, scores, extra) {
     const s = NG.session(game), names = Object.keys(scores), vals = names.map(function (n) { return scores[n]; });
+    if (NG.mesure) NG.mesure.joueurs(names.length);
     const top = Math.max.apply(null, vals), draw = vals.every(function (v) { return v === top; });
     names.forEach(function (n) {
       const m = NG.tally({ pts: scores[n] }, extra && extra[n] || {});
@@ -510,6 +518,7 @@
     const big = document.createElement('input'); big.type = 'checkbox'; big.checked = !!NG.store.get('big', false);
     big.onchange = function () { NG.store.set('big', big.checked); applyBig(); };
     row('Grands caractères', big);
+    if (NG.etoiles) box.appendChild(NG.etoiles('Ta note pour ce jeu'));
     const st = document.createElement('a'); st.href = 'statistiques.html'; st.textContent = 'Voir les statistiques';
     box.appendChild(st);
     if (NG.avis) {

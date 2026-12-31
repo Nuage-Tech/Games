@@ -336,6 +336,7 @@ function endGame(reason){
   g.players.forEach(p=>{pts[p.name]=p.score;extra[p.name]=p.stats||{}});
   NuageGames.saveGame('quiz',pts,extra);
   go('victory');
+  NuageGames.mesure.fin();
 }
 function nextTurn(){
   const g=st.game;
@@ -347,7 +348,7 @@ function replay(){
   const g=newGame();
   if(!g){go('players');return}
   g.players.forEach((p,i)=>{if(old&&old.players[i])p.name=old.players[i].name});
-  st.game=g;saveGame();startTurn();
+  st.game=g;NuageGames.mesure.debut(g.players.length);saveGame();startTurn();
 }
 
 /* =====================================================================
@@ -565,11 +566,11 @@ const VIEWS={
   victory(){
     const g=st.game,w=leaders(g),names=w.map(i=>g.players[i].name);
     setTimeout(function(){if(st.screen==='victory'){sfx.win();confetti()}},150);
-    return '<div><div class="win">'+w.map(i=>NuageGames.avatar(g.players[i].name)).join('')+'</div><h2>'+(names.length>1?'Égalité parfaite !':'Victoire !')+'</h2>'+
+    return '<div class="victory"><div class="win">'+w.map(i=>NuageGames.avatar(g.players[i].name)).join('')+'</div><h2>'+(names.length>1?'Égalité parfaite !':'Victoire !')+'</h2>'+
       '<h1 style="font-size:clamp(1.8rem,7vw,3rem);margin:6px 0 4px">'+esc(names.join(' & '))+'</h1>'+
       '<p class="sub">'+(names.length>1?'Ils se partagent la première place avec ':'avec ')+g.players[w[0]].score+' points'+(g.reason?'<br>'+esc(g.reason):'')+'</p>'+
       rankingHTML(g,null)+
-      '<button class="btn" data-act="replay">Rejouer (mêmes joueurs)</button>'+
+      '<div class="actions"></div><button class="btn" data-act="replay">Rejouer (mêmes joueurs)</button>'+
       '<button class="btn alt" data-act="new">Nouvelle configuration</button>'+
       '<button class="btn alt" data-act="homeNow">Accueil</button></div>';
   },
@@ -681,7 +682,7 @@ function act(a,d){
       if(S.players.length<m.min||S.players.length>m.max){toast('Nombre de joueurs invalide');break}
       const ng=newGame();
       if(!ng){toast('Configuration invalide');break}
-      st.game=ng;saveGame();startTurn();break;
+      st.game=ng;NuageGames.mesure.debut(ng.players.length);saveGame();startTurn();break;
     }
     case 'joker':rerollSubject();break;
     case 'toLevel':if(g&&g.phase==='subject')go('level');break;

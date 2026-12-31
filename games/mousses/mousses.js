@@ -220,8 +220,7 @@ function finale(first){
   $("etitle").innerHTML=nb(`${t} <small>${win?`En ${plural(g.day,"jour")}`:`Jour ${g.day} sur ${g.days}`}</small>`);
   $("etrio").innerHTML=g.home.map((n,k)=>`<span>${mousse(k)}${SP[k][1]}<b>${Math.min(n,g.quota)}/${g.quota}</b></span>`).join("");
   let text=d;
-  if(!(g.result==="arret")&&s.rec&&NG.store.get("salon.rec","")!==s.gid){
-    NG.store.set("salon.rec",s.gid);
+  if(g.result!=="arret"&&room.once(s.gid)){
     NG.saveGame("mousses",f(()=>all),f(i=>({m:1,sauves:win?1:0,ramenees:g.st[i].home,parts:g.st[i].fed})));
   }
   $("etext").textContent=nb(text);

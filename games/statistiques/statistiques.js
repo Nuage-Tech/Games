@@ -1,4 +1,4 @@
-/* Page « Joueurs et statistiques ». Lit ng.players et ng.log (voir shared/js/common.js) ; rien n'est envoyé sur Internet. */
+/* Page « Joueurs et statistiques ». Lit ng.players et ng.log (voir shared/js/common.js) ; seules les parties d'un joueur qui a un code joueur sont envoyées (shared/js/codes.js). */
 const $=id=>document.getElementById(id);
 const NG=NuageGames,esc=NG.esc;
 const nb=(v,d)=>v.toLocaleString("fr-FR",{maximumFractionDigits:d||0});
@@ -110,16 +110,64 @@ function records(list){
   return top.length?`<h2>Records</h2><div class="trophies">${top.map(r=>`<div class="trophy"><span class="cup">${NG.icon(r.ic)}</span><p>${esc(r.t)}</p>${r.who.length<4?`<div class="faces">${r.who.map(NG.avatar).join("")}</div>`:""}<b>${r.who.length<4?r.who.map(esc).join(", "):r.who.length+" ex æquo"}</b><span>${pl(r.m,r.u)}</span></div>`).join("")}</div>`:"";
 }
 
+/* ---------- Code joueur : retrouver ses statistiques sur un autre téléphone ---------- */
+const CODES=NG.codes;
+let code={};      /* { step:"saisie"|"meme", busy, msg, bad, found:{code,pseudo,face,n}, typed } */
+const WHY={inconnu:"Ce code n’existe pas. Vérifie chaque lettre.",trop:"Trop d’essais d’ici. Réessaie dans une heure.",reseau:"Impossible de joindre le serveur. Vérifie ta connexion à Internet.",panne:"Le serveur ne répond pas bien. Réessaie dans un instant."};
+function codePanel(n){
+  const c=n&&CODES.of(n),off=code.busy?" disabled":"",msg=`<p class="cmsg${code.bad?" bad":""}" role="status">${esc(code.msg||"")}</p>`;
+  if(code.step==="meme")return `<div class="codebox"><h3>C’est la même personne ?</h3><p>${esc(code.found.pseudo)} existe déjà sur ce téléphone. Réunir ses parties avec les ${nb(code.found.n)} du code ?</p><button type="button" data-do="code-reunir"${off}>Oui, réunir</button><button type="button" class="soft" data-do="code-separer"${off}>Non, c’est quelqu’un d’autre</button>${msg}</div>`;
+  if(code.step==="saisie")return `<form class="codebox" data-code><h3>Retrouver mes statistiques</h3><label for="code">Le code affiché sur ton autre téléphone</label><input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="${esc(code.typed||"")}"><button${off}>${code.busy?"Recherche…":"Retrouver"}</button><button type="button" class="soft" data-do="code-non">Annuler</button>${msg}</form>`;
+  if(c)return `<div class="codebox"><h3>Le code de ${esc(n)}</h3><p>Garde-le : il remplace le mot de passe. Qui l’a peut voir et modifier ces statistiques.</p><p class="lecode">${CODES.lisible(c.code)}</p><button type="button" data-do="code-partage">Partager ou copier</button>
+    <label class="sw"><span>Envoyer ses parties après chaque jeu</span><input type="checkbox" data-auto ${c.auto?"checked":""}></label>
+    <p class="mute">Si ce code n’est plus sur aucun téléphone, personne ne pourra le retrouver. <a class="lien" href="donnees.html">Tes données</a></p>${msg}</div>`;
+  return `<div class="codebox"><h3>${n?`Retrouver ${esc(n)} partout`:"Tu as un code joueur ?"}</h3><p>${n?"Pour l’instant, ces statistiques n’existent que sur ce téléphone. Avec un code joueur, tu les retrouves sur un autre. Sans e-mail ni mot de passe.":"Retrouve ici les statistiques de ton autre téléphone."}</p>${
+    n?`<button type="button" data-do="code-creer"${off}>${code.busy?"Création…":"Créer un code joueur"}</button>`:""}<button type="button" class="soft" data-do="code-saisie">J’ai déjà un code</button><p class="mute"><a class="lien" href="donnees.html">Ce qui est gardé, et comment l’effacer</a></p>${msg}</div>`;
+}
+const codeMsg=(msg,bad)=>{code.busy=false;code.msg=msg;code.bad=!!bad;render()};
+function codeLink(n,c){
+  code.busy=true;render();
+  CODES.adopter(n,c.code,c.face).then(why=>{tab="players";who=NG.roster().find(p=>same(p.n,n)).n;code={};load();if(why)codeMsg(WHY[why],1);else codeMsg(`C’est fait : ${who} est de retour, avec ${pl(entries(who).length,"partie")}.`)});
+}
+function codeFind(v){
+  if(code.busy)return;
+  const raw=v.toUpperCase().replace(/[\s-]/g,"");code.typed=v;
+  if(raw.length!==12)return codeMsg("Le code a 12 signes.",1);
+  const deja=CODES.noms().find(n=>CODES.of(n).code===raw);
+  if(deja){who=deja;code={};return codeMsg("Ce code est déjà sur ce téléphone.")}
+  code.busy=true;code.msg="";render();
+  CODES.lire(raw).then(r=>{
+    if(r.error)return codeMsg(WHY[r.error],1);
+    if(!CODES.okNom(r.pseudo))return codeMsg(WHY.panne,1);
+    r.code=raw;const local=names().find(n=>same(n,r.pseudo));
+    if(local&&!CODES.of(local)&&entries(local).length){code={step:"meme",found:r};return render()}
+    codeLink(local&&CODES.of(local)?autre(r.pseudo):r.pseudo,r);
+  });
+}
+/* Prénom libre pour un homonyme : « Léa 2 » */
+function autre(n){let k=2,x;do{x=n.slice(0,15-String(k).length)+" "+k;k++}while(names().some(y=>same(x,y)));return x}
+function codeDo(a){
+  if(a==="saisie"){code={step:"saisie"};render();$("code").focus()}
+  else if(a==="non"){code={};render()}
+  else if(a==="creer"){code={busy:true};render();CODES.creer(who).then(why=>codeMsg(why?WHY[why]:"Code créé. Note-le ou partage-le avec ton autre téléphone.",why))}
+  else if(a==="reunir")codeLink(code.found.pseudo,code.found);
+  else if(a==="separer")codeLink(autre(code.found.pseudo),code.found);
+  else if(a==="partage"){
+    const t=CODES.lisible(CODES.of(who).code),copy=()=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>codeMsg("Code copié."),()=>codeMsg("Copie impossible : note-le.",1)):codeMsg("Copie impossible : note-le.",1);
+    if(navigator.share)navigator.share({text:`Mon code joueur Nuage Games : ${t}`}).catch(e=>{if(e.name!=="AbortError")copy()});else copy();
+  }
+}
+
 const VIEWS={
   players(){
     const list=names();
-    if(!list.length)return nothing("Aucun joueur enregistré pour l’instant. Ajoute des prénoms dans un jeu : ils seront proposés dans tous les autres.");
+    if(!list.length)return nothing("Aucun joueur enregistré pour l’instant. Ajoute des prénoms dans un jeu : ils seront proposés dans tous les autres.")+codePanel("");
     if(!list.includes(who))who=NG.roster()[0].n;
     const mine=entries(who),all=sum(who,mine);
     let h=records(list)+picker(list.map(n=>[n,NG.avatar(n)+esc(n)]),who,"Joueur")+`<h2 class="big">${NG.avatar(who)}${esc(who)}</h2>`;
-    if(!mine.length)return h+`<p class="mute">Aucune partie enregistrée pour ce joueur.</p>`;
+    if(!mine.length)return h+`<p class="mute">Aucune partie enregistrée pour ce joueur.</p>`+codePanel(who);
     const s=streaks(who);
-    h+=figs([["Parties",nb(mine.length)],["Victoires",nb(all.v||0)],["Taux de victoire",pct(all.v||0,all.d)],["Série en cours",nb(s.run)],["Meilleure série",nb(s.best)],["Jeu le plus joué",GAMES[most(mine)].name,1]]);
+    h+=figs([["Parties",nb(mine.length)],["Victoires",nb(all.v||0)],["Taux de victoire",pct(all.v||0,all.d)],["Série en cours",nb(s.run)],["Meilleure série",nb(s.best)],["Jeu le plus joué",GAMES[most(mine)].name,1]])+codePanel(who);
     const t=themes(all).filter(x=>x.n>=3);
     if(t.length)h+=`<h3>Réussite par thème</h3>${bars(t)}<p class="mute" style="margin-top:8px">Tous jeux confondus, à partir de 3 réponses.</p>`;
     const d=duels(who);
@@ -159,12 +207,12 @@ const VIEWS={
     return `<h2>Joueurs</h2>`+(list.length?"":`<p class="mute">Aucun joueur enregistré.</p>`)+list.map(n=>{
       const e=edit&&edit.n===n?edit.mode:"";
       if(e==="rename")return `<form class="person" data-rename="${esc(n)}"><input maxlength="16" value="${esc(n)}" aria-label="Nouveau nom de ${esc(n)}"><button>Enregistrer</button><button type="button" data-do="cancel">Annuler</button></form>`;
-      if(e==="delete")return `<div class="person"><span class="ask">Supprimer ${esc(n)} et toutes ses statistiques ?</span><button type="button" class="danger" data-do="delete" data-n="${esc(n)}">Supprimer</button><button type="button" data-do="cancel">Annuler</button></div>`;
+      if(e==="delete")return `<div class="person"><span class="ask">Supprimer ${esc(n)} et ses statistiques de ce téléphone ?${CODES.of(n)?` Note d’abord son code joueur : ${CODES.lisible(CODES.of(n).code)}. Il permettra de tout retrouver.`:""}</span><button type="button" class="danger" data-do="delete" data-n="${esc(n)}">Supprimer</button><button type="button" data-do="cancel">Annuler</button></div>`;
       return `<div class="person">${NG.avatar(n)}<b>${esc(n)}<small>${pl(entries(n).length,"partie")}</small></b><button type="button" data-do="ask-rename" data-n="${esc(n)}">Renommer</button><button type="button" data-do="ask-delete" data-n="${esc(n)}">Supprimer</button></div>`;
-    }).join("")+`<h2>Sauvegarde</h2><p>Les joueurs et les statistiques restent sur cet appareil, dans ce navigateur. Pour les garder ou les passer sur un autre appareil, enregistre un fichier puis ouvre-le là-bas : les parties s’ajoutent sans doublon.</p>
+    }).join("")+`<h2>Sauvegarde</h2><p>Sans code joueur, les statistiques restent sur cet appareil, dans ce navigateur. Un fichier garde tous les joueurs à la fois : ouvre-le sur un autre appareil, les parties s’ajoutent sans doublon.</p>
     <div class="tools" style="margin-top:10px"><button type="button" data-do="export">Enregistrer un fichier</button><button type="button" data-do="import">Ouvrir un fichier</button>${
-      edit&&edit.mode==="wipe"?`<p style="margin:12px 0 4px">Effacer tous les joueurs et toutes les parties ? C’est définitif.</p><button type="button" class="danger" data-do="wipe">Tout effacer</button><button type="button" data-do="cancel">Annuler</button>`:`<button type="button" data-do="ask-wipe">Tout effacer</button>`}</div>
-    <p id="msg" role="status"></p>`;
+      edit&&edit.mode==="wipe"?`<p style="margin:12px 0 4px">Effacer de ce téléphone tous les joueurs et toutes les parties ? C’est définitif, sauf pour les joueurs dont tu as noté le code.</p><button type="button" class="danger" data-do="wipe">Tout effacer</button><button type="button" data-do="cancel">Annuler</button>`:`<button type="button" data-do="ask-wipe">Tout effacer</button>`}</div>
+    <p id="msg" role="status"></p><p><a class="lien" href="donnees.html">Tes données : ce qui est gardé, et comment l’effacer</a></p>`;
   }
 };
 function render(){
@@ -184,10 +232,12 @@ function rename(from,to){
   NG.store.set("group",NG.group().map(n=>n===from?to:n));NG.store.set("duo",NG.store.get("duo",[]).map(n=>n===from?to:n));
   if(NG.store.get("who","")===from)NG.store.set("who",to);
   NG.store.set("log",NG.store.get("log",[]).map(e=>{if(e.p[from]&&from!==to){e.p[to]=e.p[from];delete e.p[from]}return e}));
+  CODES.renommer(from,to);
   if(who===from)who=to;
   return "";
 }
 function remove(n){
+  CODES.oublier(n);
   NG.store.set("players",NG.store.get("players",[]).filter(p=>p.n!==n));
   NG.store.set("group",NG.group().filter(x=>x!==n));NG.store.set("duo",NG.store.get("duo",[]).filter(x=>x!==n));
   if(NG.store.get("who","")===n)NG.store.set("who","");
@@ -200,8 +250,7 @@ function save(){
   say("Fichier enregistré.");
 }
 /* Le fichier vient de l'extérieur : seules les données au format attendu sont reprises */
-const okName=n=>typeof n==="string"&&n.trim()===n&&n.length>0&&n.length<=16&&n!=="__proto__";
-const okMeasures=m=>m&&typeof m==="object"&&!Array.isArray(m)&&Object.keys(m).every(k=>k.length<60&&k!=="__proto__"&&Number.isFinite(m[k])&&m[k]>=0);
+const okName=CODES.okNom,okMeasures=CODES.okMesures;
 function restore(text){
   let d;try{d=JSON.parse(text)}catch(e){d=null}
   if(!d||d.schema!=="nuage-games/statistiques@1"||!Array.isArray(d.players)||!Array.isArray(d.log))return "Ce fichier n’est pas une sauvegarde de Nuage Games.";
@@ -218,11 +267,11 @@ function restore(text){
     log.push(c);ids.add(e.id);added++;
   });
   log.sort((a,b)=>a.t-b.t);
-  NG.store.set("players",players);NG.store.set("log",log.slice(-3000));
+  NG.store.set("players",players);NG.store.set("log",log.slice(-3000));CODES.tout();
   return added?pl(added,"partie")+(added>1?" ajoutées.":" ajoutée."):"Aucune nouvelle partie dans ce fichier.";
 }
 
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab;edit=null;render()}};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab;edit=null;code={};render()}};
 $("tabs").onkeydown=e=>{
   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
   const b=[...document.querySelectorAll("#tabs button")],i=b.findIndex(x=>x.dataset.tab===tab);
@@ -231,22 +280,24 @@ $("tabs").onkeydown=e=>{
 $("view").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.pick!==undefined){
-    const k=b.dataset.pick;if(tab==="players")who=k;else game=k;
+    const k=b.dataset.pick;code={};if(tab==="players")who=k;else game=k;
     render();[...document.querySelectorAll("[data-pick]")].find(x=>x.dataset.pick===k).focus();return;
   }
   const a=b.dataset.do,n=b.dataset.n;
   if(!a)return;
+  if(a.startsWith("code-"))return codeDo(a.slice(5));
   if(a==="ask-rename"){edit={n,mode:"rename"};render();const i=document.querySelector("[data-rename] input");i.focus();i.select()}
   else if(a==="ask-delete"){edit={n,mode:"delete"};render();document.querySelector('[data-do="delete"]').focus()}
   else if(a==="ask-wipe"){edit={mode:"wipe"};render();document.querySelector('[data-do="wipe"]').focus()}
   else if(a==="cancel"){edit=null;render()}
   else if(a==="delete"){remove(n);edit=null;render();say("Suppression faite : "+n+".")}
-  else if(a==="wipe"){["players","group","duo","log"].forEach(k=>NG.store.set(k,[]));NG.store.set("who","");edit=null;render();say("Tout a été effacé.")}
+  else if(a==="wipe"){["players","group","duo","log"].forEach(k=>NG.store.set(k,[]));NG.store.set("codes",{});NG.store.set("who","");edit=null;render();say("Tout a été effacé.")}
   else if(a==="export")save();
   else if(a==="import")$("file").click();
 };
 $("view").onsubmit=e=>{
   e.preventDefault();
+  if(e.target.dataset.code!==undefined)return codeFind(e.target.querySelector("input").value);
   const err=rename(e.target.dataset.rename,e.target.querySelector("input").value);
   if(!err){edit=null;render();say("Nom modifié.")}else say(err);
 };
@@ -255,3 +306,11 @@ $("file").onchange=()=>{
   f.text().then(t=>{const m=restore(t);render();say(m)});$("file").value="";
 };
 render();
+$("view").addEventListener("change",e=>{if(e.target.dataset.auto!==undefined){CODES.auto(who,e.target.checked);if(e.target.checked)CODES.sync(who)}});
+/* Parties des autres téléphones : demandées à l'ouverture, affichées sans déranger une saisie en cours */
+if(CODES.noms().length)CODES.envoyer().then(()=>{
+  const lost=NG.store.get("code.perdu","");NG.store.set("code.perdu","");
+  if(edit||code.step||code.busy||code.msg)return;
+  if(lost)code={msg:`Le code de ${lost} a été effacé depuis un autre téléphone. Ses statistiques restent ici.`};
+  render();
+});

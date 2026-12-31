@@ -24,7 +24,7 @@
     mieux: ['Qu’est-ce qui serait mieux ?', 'Une règle, un écran, un mot, un détail…'],
     jeu: ['Raconte ton idée de jeu', 'Le principe, à combien on joue, et comment on gagne.']
   };
-  const slug = location.pathname.split('/').pop().replace(/\.html$/, ''), game = slug && slug !== 'index' && slug !== 'statistiques' ? slug : '';
+  const slug = location.pathname.split('/').pop().replace(/\.html$/, ''), game = ['', 'index', 'statistiques', 'donnees', 'tableau'].includes(slug) ? '' : slug;
 
   /* Dernières erreurs techniques de la page : souvent la cause d'un bug */
   const errors = [];

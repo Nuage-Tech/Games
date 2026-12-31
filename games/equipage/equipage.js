@@ -270,7 +270,7 @@ function end(fresh){
   const o=P.map((_,i)=>i).sort((a,b)=>g.pts[b]-g.pts[a]||g.st[b].faites-g.st[a].faites),top=g.pts[o[0]];
   $("rank").innerHTML=o.map(i=>`<div class="rw ${top&&g.pts[i]===top?"top":""}">${face(i)}<span class="n">${esc(P[i])}<small>${plural(g.st[i].lues,"consigne")} bien transmise${g.st[i].lues>1?"s":""}, ${g.st[i].faites} exécutée${g.st[i].faites>1?"s":""}</small></span><span class="v">${plural(g.pts[i],"pt")}</span></div>`).join("");
   show("end");if(up)NG.confetti(["#e9b44c","#c8321f","#fbeed0","#2f8f8a"]);
-  if(s.rec&&NG.store.get("salon.rec","")!==s.gid){NG.store.set("salon.rec",s.gid);save(up,none)}
+  if(room.once(s.gid)){save(up,none)}
 }
 const who=(i,t)=>`${face(i)}<b>${esc(P[i])} ${t}</b>`;
 function save(up,none){

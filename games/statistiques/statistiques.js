@@ -53,6 +53,7 @@ const GAMES={
   allumeciel:{name:"Allume-ciel",icon:"✨",cols:[["Ciels allumés",m=>m.ciels||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Étoiles allumées",m=>m.etoiles||0,N0],["Indices donnés",m=>m.indices||0,N0],["Étoiles éteintes",m=>m.eteintes||0,N0]]},
   coupecircuit:{name:"Pare-feu",icon:"🛡️",cols:[wins,["Victoires en hacker",per("vtech","tech"),P100],["Victoires en taupe",per("vsab","sab"),P100],["Votes pour un fragment",per("frag","votes"),P100],["Faux rapports",m=>m.mens||0,N0]]},
   mousses:{name:"Les Mousses de l'espace",icon:"🫧",cols:[["Missions réussies",m=>m.sauves||0,(v,m)=>m.m?`${nb(v)} sur ${nb(m.m)}`:"–"],["Mousses ramenées par partie",per("ramenees","m"),N1],["Parts cuisinées",m=>m.parts||0,N0]]},
+  mallette:{name:"La Mallette",icon:"💼",cols:[wins,["Mallettes livrées",m=>m.livraisons||0,N0],["Mallettes prises",m=>m.prises||0,N0],["Fouilles réussies",per("prises","fouilles"),P100]]},
   sorciers:{name:"Les Sorciers rivaux",icon:"🧙",cols:[wins,["Pierres brisées par partie",per("pierres","m"),N1],["Sorts arrêtés",m=>m.boucliers||0,N0],["Sorts renvoyés",m=>m.renvois||0,N0]]},
   abordage:{name:"Abordage !",icon:"⚓",cols:[wins,["Boulets au but",per("touches","tirs"),P100],["Brèches bouchées",m=>m.breches||0,N0],["Abordages gagnés",m=>m.abordages||0,N0]]},
   monstres:{name:"Monstres en ville",icon:"👹",cols:[wins,["Bâtiments détruits par partie",per("immeubles","m"),N1],["Immeubles lancés",m=>m.lancers||0,N0],["Coups portés",m=>m.coups||0,N0]]},

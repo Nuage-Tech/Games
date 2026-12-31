@@ -301,7 +301,7 @@ Chaque jeu a son univers (couleurs, police de titre, décor) sur un socle commun
 
 ## Salons : une partie, plusieurs téléphones (29 décembre 2026)
 
-Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Mytho Dico, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux, Abordage !. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
+Jeux : Les Dés menteurs, L'Équipage, Téléphone dessiné, Mytho Dico, L'Intrus, La Nuit la plus courte, L'Enquête, Le Grand Marché, Le Casse, La Guerre des toits, Le Quiz éclair, Quatre-quarts, Un seul écho, Pare-feu, Bal masqué, Mots en l'air, Allume-ciel, Les Mousses de l'espace, Les Sorciers rivaux, Abordage !, Monstres en ville, La Mallette. Le site reste statique ; un petit serveur (`server/`, Cloudflare Workers et Durable Objects) relie les téléphones. Le mode à un seul téléphone n'en dépend pas.
 
 - **Activation** : `SERVER`, en tête de `shared/js/salon.js`, contient l'adresse du serveur. Vide, le mode n'apparaît nulle part.
 - **`server/src/index.js`** : ouvre un salon (`POST /salons?jeu=…`) et y connecte un téléphone (`/salons/<CODE>`, WebSocket). Seules les pages du site et de `localhost` sont acceptées.
@@ -562,6 +562,19 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Clavier** : flèches ou ZQSD, F et J (poings), E (bloquer), G (arracher), T (lancer), B (bond), R (souffle), H (hélicoptère).
 - **Équilibrage** : `node test/monstres.sim.mjs [parties]`. À relancer si on change un nombre en tête de `monstres.js`.
 - **Essai complet** : `npm run test:monstres` (trois téléphones simulés, environ quatre minutes) ; `node test/monstres.mjs "" paysage` pour les écrans couchés.
+
+## La Mallette (31 décembre 2026)
+
+`mallette.html`, 4 à 6 joueurs en deux équipes, trois téléphones dans la même pièce. Étagère « Plateau ». Premier jeu de cette étagère fondé sur la réflexion : ordres secrets et simultanés, bluff, déduction. Univers : grande gare la nuit, police Federo. Aucun fichier dans `data/`. Places et prénoms comme Les Sorciers rivaux : la place 0 est la gare, les places 1 et 2 les carnets.
+
+- **Calcul d'un tour** : `games/mallette/gare.js`, sans hasard, chargé par le serveur (qui décide), par les carnets (coups permis) et par le simulateur. Ordre fixe : fouilles, échanges, marche. Changer une règle change donc les trois : publier le site et le serveur ensemble.
+- **Règles** : `server/src/jeux/mallette.js`. Phases `equipes`, `pret` (choix du porteur), `ordres`, `revel` (film du tour), puis `ordres`, `pret` ou `end`. La durée du film vient de `FILM`, envoyé avec le tour.
+- **Brouillon** : le carnet envoie ses ordres à chaque changement (`plan`, réponse `"muet"`). Si le temps s'arrête, le serveur joue le dernier brouillon reçu. `done` valide, `undo` reprend.
+- **Secrets** : pendant une manche, `view` n'envoie ni le porteur, ni les ordres, ni la vérité d'un échange à la gare et à l'adversaire. `last.log`, le vrai trajet, ne part que vers la gare, une fois la manche finie. Les soupçons (« ? » et croix) restent sur le carnet.
+- **Question** : une par manche et par équipe ; elle arrête le chrono. La réponse est libre et reste affichée.
+- **Fichiers** : `dessins.js` (agents, train, sons, `placeAgents`, `rolesOf`), `plateau.js` (la gare et ses films), `carnet.js` (le carnet), `mallette.js` (choix de l'écran). La gare est faite d'éléments déplacés par `transform` : rien n'est redessiné pendant la réflexion. Tous les dessins sont les mêmes vus de l'autre côté de la table.
+- **Équilibrage** : `node test/mallette.sim.mjs [manches]` ; `node test/mallette.sim.mjs 1500 seuil 2 2` compare les façons de fouiller. Sans pénalité, fouiller au hasard dès le début battait toutes les autres façons : d'où le point donné à l'adversaire pour une fouille ratée.
+- **Essai complet** : `npm run test:mallette` (trois téléphones simulés, environ deux minutes) ; `node test/mallette.mjs "" paysage une` pour les écrans couchés, en une manche.
 
 ## « Une idée, un bug ? » (30 décembre 2026)
 

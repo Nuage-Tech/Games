@@ -50,15 +50,6 @@
   .new::after{content:"Nouveau";position:absolute;right:7px;top:7px;padding:2px 8px;border-radius:99px;background:#fff;color:#1b1b3a;font-size:.8rem;font-weight:800}
   /* tuile d'un tiers : la durée laisse la place, et le dessin passe sous la pastille « Nouveau » */
   @media (max-width:699px){.shelf .game:not(.h,.w3) .n svg:nth-of-type(2),.shelf .game:not(.h,.w3) .n i{display:none}.shelf .new:not(.h,.w3)>svg{top:26px;height:70px}}
-  /* jeu du jour */
-  #hero .game{height:262px;border-radius:28px;border-bottom-width:8px}
-  #hero .game>svg{height:222px}
-  #hero .label{padding:34px 18px 14px;background:linear-gradient(transparent,var(--bg) 42%)}
-  #hero .label b{font-size:2.2rem}
-  #hero .label .d{display:block;font-size:1.05rem;font-weight:600;margin-top:4px}
-  #hero .label .n{font-size:1rem}
-  #hero::before{content:attr(data-t);position:absolute;z-index:1;left:14px;top:14px;padding:6px 14px;border-radius:999px;background:#fff;color:#1b1b3a;font-weight:800}
-  #hero{position:relative}
   /* bugs et idées des joueurs (shared/js/avis.js) */
   .avis{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;min-height:52px;margin:16px 0 0;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#1b1b3a;font:500 1rem Rubik,sans-serif;text-align:left;box-shadow:0 5px 0 #bcd4ee;cursor:pointer}
   .avis svg{flex:none;width:26px;height:26px}.avis b{font-weight:800}.avis span{margin-left:auto;color:#2b2bd6;font-weight:700}
@@ -74,9 +65,8 @@
     .games{grid-template-columns:repeat(12,1fr);gap:18px 14px}
     .game,.game.w3,.game.h{grid-column:span 3;height:196px}
     .game>svg{height:134px}.label b{font-size:1.3rem}.label .n{font-size:.95rem}
-    #hero .game{height:280px}#hero .game>svg{left:auto;right:4%;width:440px;height:270px}#hero .label{right:48%;background:none}
   }
-  @media (orientation:landscape) and (max-height:520px){.count{position:static}#hero .game{height:200px}#hero .game>svg{height:170px}}
+  @media (orientation:landscape) and (max-height:520px){.count{position:static}}
   /* la tuile touchée grandit jusqu'à remplir l'écran, puis le jeu s'ouvre */
   .grow{position:fixed;inset:0;z-index:9;transform-origin:0 0}
   /* seules les tuiles visibles bougent */
@@ -152,7 +142,6 @@
     <span>Combien êtes-vous ?</span>
     <div><button type="button" data-n="" aria-pressed="true">Tous</button><button type="button" data-n="1" aria-pressed="false" aria-label="Seul">1</button><button type="button" data-n="2" aria-pressed="false" aria-label="2 joueurs">2</button><button type="button" data-n="3" aria-pressed="false" aria-label="3 joueurs">3</button><button type="button" data-n="4" aria-pressed="false" aria-label="4 joueurs">4</button><button type="button" data-n="5" aria-pressed="false" aria-label="5 joueurs">5</button><button type="button" data-n="6" aria-pressed="false" aria-label="6 joueurs et plus">6+</button></div>
   </div>
-  <div id="hero"></div>
   <button type="button" class="avis" data-avis><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#2b2bd6"/><path d="M12 7v4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="14" r="1.400" fill="#fff"/></svg><b>Une idée, un bug ?</b><span>Dis-le-nous</span></button>
   <nav class="again hide" id="recent" aria-label="Rejouer"></nav>
   <section class="shelf" aria-labelledby="duos">
@@ -425,7 +414,6 @@
 <script src="shared/js/avis.js"></script>
 <script>
 const $=id=>document.getElementById(id),tiles=[...document.querySelectorAll("a.game")],shelves=[...document.querySelectorAll(".shelf")];
-const home=new Map(tiles.map(t=>[t,t.parentNode])),now=new Date(),day=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
 const slug=t=>t.getAttribute("href").replace(".html","");
 /* Seules les tuiles à l'écran sont animées : moins de calculs et de batterie */
 const hair=document.querySelector('[href="cheveux.html"]');
@@ -439,13 +427,8 @@ const fits=(t,n)=>!n||(n===6?+t.dataset.max>=6:+t.dataset.min<=n&&+t.dataset.max
 function filter(n){
   try{sessionStorage.setItem("ng.nb",n||"")}catch(e){/* ignoré */}
   $("count").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n||"")));
-  /* chaque tuile retrouve sa place d'origine avant de choisir la grande tuile */
-  tiles.forEach(t=>home.get(t).appendChild(t));
   shown=tiles.filter(t=>fits(t,n));
   tiles.forEach(t=>t.classList.toggle("hide",!shown.includes(t)));
-  /* Jeu du jour : la grande tuile change à minuit */
-  const hero=shown[day%shown.length];hero.className=hero.className.replace(/ (w3|h)\b/g,"");
-  $("hero").replaceChildren(hero);$("hero").dataset.t=n?"Idée du jour":"Jeu du jour";
   shelves.forEach(s=>{
     const l=[...s.querySelectorAll("a.game")].filter(t=>shown.includes(t)),r=l.length%3;
     s.classList.toggle("hide",!l.length);

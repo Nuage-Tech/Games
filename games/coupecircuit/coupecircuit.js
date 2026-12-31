@@ -45,7 +45,7 @@ function onState(st){
 function tick(){
   const i=$("info");if(!g||g.phase==="end"||g.phase==="open"){i.textContent="";return}
   const n=Math.max(0,Math.ceil((endAt-Date.now())/1000)),late=n<=10;
-  i.textContent=`${n/60|0}:${String(n%60).padStart(2,"0")}`;i.classList.toggle("late",late);
+  NG.text(i,NG.mmss(n));i.classList.toggle("late",late);
   if(late&&n&&!g.done[s.me]&&beeped!==n){beeped=n;NG.beep(n%2?420:500,.06)}
 }
 const present=()=>s.players.flatMap((p,i)=>p.off||g.gone[i]?[]:[i]);

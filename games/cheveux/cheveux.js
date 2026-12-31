@@ -27,7 +27,6 @@ function isCorrect(input,p){
     return tol>0 && lev(x,c)<=tol;
   });
 }
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));$("mark").classList.toggle("hide",name!=="game");}
 
 /* ---------- Écran d'accueil : coiffures animées ---------- */
@@ -53,14 +52,14 @@ function nextHair(){
   const [name,fn]=STYLES[i], [behind,front]=fn(COLORS[colorIdx]);
   const b=$("hairBehind"),f=$("hairFront");
   b.innerHTML=behind; f.innerHTML=front;
-  [b,f].forEach(g=>{g.classList.remove("pop");void g.getBoundingClientRect();g.classList.add("pop");});
+  b.classList.remove("pop");f.classList.remove("pop");void f.getBoundingClientRect();b.classList.add("pop");f.classList.add("pop");
   $("styleName").textContent=name;
 }
-function startHair(){stopHair();nextHair();hairTimer=setInterval(nextHair,850);}
+function startHair(){stopHair();nextHair();hairTimer=setInterval(()=>document.hidden||nextHair(),850);}
 function stopHair(){clearInterval(hairTimer);hairTimer=null;}
 
 /* ---------- Photos et crédits ---------- */
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=NuageGames.esc;
 function loadImg(src){
   return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error(src));i.src=src;});
 }
@@ -79,7 +78,8 @@ function buildThemes(){
     b.onclick=()=>startGame(theme); g.appendChild(b);};
   mk("Tous les thèmes","🎲",PEOPLE.length,"all",null);
   THEMES.forEach(([t,ic])=>mk(t,ic,PEOPLE.filter(p=>p.category===t).length,"",t));
-  $("credits").innerHTML=PEOPLE.map(p=>`<li><b>${esc(p.name)}</b> : ${creditHtml(p)}</li>`).join("");
+  // Liste longue et rarement lue : écrite à la première ouverture
+  $("credits").parentNode.addEventListener("toggle",()=>{$("credits").innerHTML=PEOPLE.map(p=>`<li><b>${esc(p.name)}</b> : ${creditHtml(p)}</li>`).join("")},{once:true});
 }
 
 /* Pluie de mèches de cheveux colorées */
@@ -98,7 +98,7 @@ function updateScore(){$("score").textContent=score;$("played").textContent=play
 function startGame(theme){
   const my=++gid; themeName=theme; session=NuageGames.session("cheveux"); player=who.name(); score=0;played=0;shown=0;idx=0;updateScore();
   show("game");
-  deck=shuffle(theme?PEOPLE.filter(p=>p.category===theme):PEOPLE);
+  deck=NuageGames.shuffle(PEOPLE.filter(p=>!theme||p.category===theme));
   nextRound(my);
 }
 async function nextRound(my){

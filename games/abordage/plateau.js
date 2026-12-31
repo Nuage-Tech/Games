@@ -118,7 +118,7 @@ const Plateau=(()=>{
     if(play&&g.storm){cx.fillStyle="rgba(4,18,34,.42)";cx.fillRect(-30,-30,SW+60,SH+60);cx.strokeStyle="rgba(214,236,240,.5)";cx.lineWidth=1.500;cx.beginPath();if(!calm)for(let i=0;i<70;i++){const x=R(0,SW+60),y=R(-20,SH);cx.moveTo(x,y);cx.lineTo(x-9,y+26)}cx.stroke();if(!calm&&Math.random()<dt*.28){flash=.6;Son("tonnerre");quake(5)}}
     if(flash>0){flash-=dt;if(!calm){cx.globalAlpha=Math.max(0,flash)*.7;cx.fillStyle="#fff";cx.fillRect(-30,-30,SW+60,SH+60);cx.globalAlpha=1}}
     if(play){
-      const s=Math.ceil((g.paused?g.left:Math.max(0,endAt-now))/1000),txt=g.storm?"Tempête":`${s/60|0}:${String(s%60).padStart(2,"0")}`;sides.forEach((e,k)=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.storm||s<=20)}e.querySelector(".tank i").style.transform=`scaleX(${Math.min(1,(g.water[teamOf(k)]||0)/100)})`});
+      const s=Math.ceil((g.paused?g.left:Math.max(0,endAt-now))/1000),txt=g.storm?"Tempête":NG.mmss(s);sides.forEach((e,k)=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.storm||s<=20)}e.querySelector(".tank i").style.transform=`scaleX(${Math.min(1,(g.water[teamOf(k)]||0)/100)})`});
       const w=Math.ceil((waitEnd-now)/1000);if(w>0&&w<4&&w!==bip&&!g.paused){bip=w;Son("bip");both(String(w),"",900)}if(w<=0&&bip>0){bip=0;Son("go");both("Hissez les voiles !","",1200)}
       if(!g.paused&&g.flow)g.water=g.water.map((v,t)=>g.fight?v:Math.min(100,v+g.flow[t]*dt));
     }

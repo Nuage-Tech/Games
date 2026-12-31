@@ -95,7 +95,7 @@ function tick(now){
     d.off=Math.hypot(d.fx-d.x,d.fy-d.y)>R*1.15?d.off+dt:0;
     if(d.off>.5){paint();return lose(d)}
   }
-  if(coop())$("clock").textContent=time.toFixed(1).replace(".",",")+" s";
+  if(coop())NG.text($("clock"),time.toFixed(1).replace(".",",")+" s");
   paint();raf=requestAnimationFrame(tick);
 }
 function lose(d){

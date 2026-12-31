@@ -148,7 +148,7 @@ function day(){
 }
 function clock(ms){
   const end=performance.now()+ms;clearInterval(iv);NG.keepAwake(true);
-  const tick=()=>{left=Math.max(0,Math.ceil((end-performance.now())/1000));$("clock").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("clock").classList.toggle("hurry",left<=30);if(!left){clearInterval(iv);NG.signal("C’est l’heure du vote !")}};
+  const tick=()=>{left=Math.max(0,Math.ceil((end-performance.now())/1000));NG.text($("clock"),NG.mmss(left));$("clock").classList.toggle("hurry",left<=30);if(!left){clearInterval(iv);NG.signal("C’est l’heure du vote !")}};
   tick();iv=setInterval(tick,250);
 }
 $("tovote").onclick=()=>{if(net)return room.send({t:"ready",p:"day"});clearInterval(iv);NG.keepAwake(false);who=0;votes=[];handoff()};

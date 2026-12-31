@@ -589,6 +589,17 @@ Trois choses séparées : un comptage anonyme pour l'auteur, une note par jeu, e
 - **`donnees.html`** : ce qui est gardé, refus du comptage, effacement d'un code. **Toute donnée ajoutée au serveur doit y être écrite.**
 - **Essai complet** : `npm run test:registre` (voir l'en-tête de `test/registre.mjs`).
 
+## Performances et sobriété (31 décembre 2026)
+
+Règles à garder en ajoutant un jeu ou une animation :
+
+- **Animer `transform` et `opacity` en CSS**, jamais `background-position`, `left`, `width` ni une variable `@property` en boucle. Le navigateur peut les animer sans recalculer la page à chaque image.
+- **Pas d'animation SVG `<animate…>` (SMIL)** : une seule, sur la tuile Monstres en ville, obligeait le navigateur à recalculer toutes les animations de l'accueil sur le fil principal, même hors de l'écran.
+- **Accueil** : la classe `.off` coupe les animations d'une tuile hors de l'écran (`animation:none`, car une animation en pause garde son calque en mémoire).
+- **Chronos** : `NG.text(el, t)` n'écrit dans la page que si le texte a changé, et `NG.mmss(n)` donne « m:ss ». Un chrono relu toutes les 100 ms n'écrit donc qu'une fois par seconde.
+- **Historique des parties** : `NG.session` garde la dernière version lue de `ng.log` et ne la décode à nouveau que si le texte enregistré a changé, au lieu d'une fois par joueur et par manche.
+- **Contenu long et rarement ouvert** (crédits de Haircut) : construit à la première ouverture.
+
 ## Mise en ligne (30 décembre 2026)
 
 - **Deux publications séparées** à chaque fusion sur `main` : le site par GitHub Pages (tâche « pages build and deployment » de l'onglet Actions), le serveur de salons par Cloudflare. L'une peut réussir sans l'autre.

@@ -38,7 +38,7 @@ function begin(){
 }
 function tick(end){
   const r=Math.max(0,Math.ceil((end-Date.now())/1000));
-  $("time").textContent=r+" s";$("tb").style.transform="scaleX("+r/NuageGames.opt("time",30)+")";$("tb").parentNode.classList.toggle("low",r<=5);return r>0;
+  NuageGames.text($("time"),r+" s");$("tb").style.transform="scaleX("+r/NuageGames.opt("time",30)+")";$("tb").parentNode.classList.toggle("low",r<=5);return r>0;
 }
 function render(f,btn){
   $("list").innerHTML=arr.map((it,i)=>

@@ -133,7 +133,7 @@ const Plateau=(()=>{
     const play=g.phase==="duel";
     if(play){
       const left=g.paused?g.left:Math.max(0,endAt-now),k=g.sudden?1:left/180000;cx.save();cx.translate(W/2,H/2);cx.rotate(-Math.PI/2);cx.lineCap="round";cx.lineWidth=9;cx.strokeStyle=g.sudden||left<30000?"#ff7a2b":"#ffd64a";cx.globalAlpha=g.sudden?.6+.4*Math.sin(now/120):.95;cx.beginPath();cx.arc(0,0,145,0,TAU*Math.max(.001,k));cx.stroke();cx.restore();
-      const s=Math.ceil(left/1000),txt=g.sudden?"!":`${s/60|0}:${String(s%60).padStart(2,"0")}`;sides.forEach(e=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.sudden||s<=30)}});
+      const s=Math.ceil(left/1000),txt=g.sudden?"!":NG.mmss(s);sides.forEach(e=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.sudden||s<=30)}});
       const w=Math.ceil((waitEnd-now)/1000);if(w>0&&w<4&&w!==lastBip&&!g.paused){lastBip=w;Son("bip");sides.forEach((_,i)=>say(i,String(w),"",900))}
       if(w<=0&&lastBip>0){lastBip=0;Son("go");[0,1].forEach(i=>say(i,"En garde !","",900))}
     }

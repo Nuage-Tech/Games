@@ -169,6 +169,18 @@
     Object.keys(m).forEach(function (k) { a[k] = k[0] === '^' ? Math.max(a[k] || 0, m[k]) : (a[k] || 0) + m[k]; });
     return a;
   };
+  /* L'historique peut peser des centaines de Ko et une manche l'écrit une fois par joueur : on garde sa dernière version
+     lue, et on ne la relit en entier que si le texte enregistré a changé (autre onglet, sauvegarde rouverte, code joueur). */
+  let logRaw = null, logDoc = null;
+  function readLog() {
+    let raw = null;
+    try { raw = localStorage.getItem('ng.log'); } catch (e) { /* ignoré */ }
+    return raw !== null && raw === logRaw ? logDoc : NG.store.get('log', []);
+  }
+  function writeLog(log) {
+    logDoc = log.slice(-MAX_LOG); logRaw = JSON.stringify(logDoc);
+    try { localStorage.setItem('ng.log', logRaw); } catch (e) { logRaw = null; /* plein ou indisponible : rien n'est gardé */ }
+  }
   /**
    * Partie en cours d'enregistrement pour un jeu. L'entrée est créée au premier add(), puis complétée.
    * add(nom, mesures) : nom vide = mesure sans joueur. end() : le prochain add() ouvrira une nouvelle partie.
@@ -181,7 +193,7 @@
         /* NG.partage, posé par salon.js : { id } commun aux téléphones du salon ; { seul } n'enregistre que ce joueur */
         const at = NG.partage;
         if (at && at.seul && !same(at.seul, String(name || ''))) return;
-        const log = NG.store.get('log', []);
+        const log = readLog();
         let e = id && log.find(function (x) { return x.id === id; });
         if (!e) {
           id = at ? at.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -189,7 +201,7 @@
         }
         if (anon(name)) e.x = NG.tally(e.x, m);
         else { name = NG.addPlayer(name); e.p[name] = NG.tally(e.p[name], m); }
-        NG.store.set('log', log.slice(-MAX_LOG));
+        writeLog(log);
         /* joueur relié à un code : cette partie reste à envoyer (codes.js) */
         const codes = NG.store.get('codes', {}), c = !anon(name) && codes[name];
         if (c && !c.todo.includes(id)) { c.todo.push(id); NG.store.set('codes', codes); }
@@ -390,6 +402,13 @@
     NG.beep(880, 0.15); setTimeout(function () { NG.beep(660, 0.25); }, 200);
     if (NG.soundOn() && navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) { /* ignoré */ } }
   };
+  /* ------------------------------------------------------------------ */
+  /* Chronos : ils passent 4 à 20 fois par seconde, la page ne doit bouger que si le texte change */
+  /* ------------------------------------------------------------------ */
+  /** Écrit un texte seulement s'il est différent : sinon le navigateur recalcule la page pour rien. */
+  NG.text = function (el, t) { t = String(t); if (el.textContent !== t) el.textContent = t; };
+  /** Secondes entières en « m:ss ». */
+  NG.mmss = function (n) { return (n / 60 | 0) + ':' + String(n % 60).padStart(2, '0'); };
   /* ------------------------------------------------------------------ */
   /* Effets (tous ignorés si le téléphone demande moins d'animations)    */
   /* ------------------------------------------------------------------ */

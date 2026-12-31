@@ -136,7 +136,7 @@ const Plateau=(()=>{
   }
   function hud(play,now){
     if(play){
-      const left=g.paused?g.left:Math.max(0,endAt-now),s=Math.ceil(left/1000),txt=g.sudden?"!":`${s/60|0}:${String(s%60).padStart(2,"0")}`;sides.forEach(e=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.sudden||s<=30)}});
+      const left=g.paused?g.left:Math.max(0,endAt-now),s=Math.ceil(left/1000),txt=g.sudden?"!":NG.mmss(s);sides.forEach(e=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.sudden||s<=30)}});
       const w=Math.ceil((waitEnd-now)/1000);if(w>0&&w<4&&w!==lastBip&&!g.paused){lastBip=w;Son("bip");sides.forEach((_,i)=>say(i,String(w),"",800))}
       if(w<=0&&lastBip>0){lastBip=0;Son("go");[0,1].forEach(i=>{say(i,"À l’attaque !","",900);Son("cri"+i)});mo.forEach(m=>{m.shout=1})}
       sides.forEach((e,i)=>{const m=mo[teamOf(i)];e.hp_??=e.querySelector(".hp i");e.gh_??=e.querySelector(".hp u");e.rg_??=e.querySelector(".rg i");e.hp_.style.transform=`scaleX(${m.hp/180})`;e.gh_.style.transform=`scaleX(${m.sh/180})`;e.rg_.style.transform=`scaleX(${m.rage/100})`;e.classList.toggle("full",m.rage>=100);e.classList.toggle("low",m.hp<45)});

@@ -51,7 +51,7 @@ function tick(){
   const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000),mine=g.phase==="write"?g.mine!==null:g.phase==="vote"?!!g.pins:true;
   if(g.phase==="show"){i.textContent="";nextLabel(n);return}
   if(g.left===null){i.textContent="";return}
-  i.textContent=n;i.classList.toggle("late",n<=10);
+  NG.text(i,n);i.classList.toggle("late",n<=10);
   if(n&&n<=5&&!mine&&beeped!==n){beeped=n;NG.beep(420,.07)}
   /* temps presque écoulé : ce qui est déjà tapé ou accroché part tout seul */
   if(!mine&&!auto&&ms<900){auto=true;if(g.phase==="write"&&$("win").value.trim())answer();if(g.phase==="vote"&&used())send({t:"pins",d:pins})}
@@ -107,7 +107,7 @@ $("pin").onclick=()=>s.gate?room.pass():send({t:"pins",d:pins});
 /* ---------- Qui a écrit quoi ---------- */
 const order=()=>P.map((_,i)=>i).sort((a,b)=>g.score[b]-g.score[a]);
 const count=()=>{const on=P.map((_,i)=>i).filter(i=>!awayOf(i));return `${on.filter(i=>g.done[i]).length} sur ${on.length}`};
-function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;b.textContent=me?`On attend (${count()})`:`${g.last?"Voir le résultat":"Phrase suivante"}${s.solo?"":` (${n})`}`}
+function nextLabel(n){const b=$("snext"),me=g.done[s.me];b.disabled=me;NG.text(b,me?`On attend (${count()})`:`${g.last?"Voir le résultat":"Phrase suivante"}${s.solo?"":` (${n})`}`)}
 function reveal(fresh){
   const top=g.list[0]?.pts||0;
   put($("slist"),g.list.length?g.list.map((c,k)=>`<div class="spot ${c.pts&&c.pts===top?"best":""}"><span class="pegs">${PEG.repeat(Math.min(c.n,4))}${c.n>4?`<b>${c.n}</b>`:""}</span>${cloth(c.t,c.k)}<p class="by">${face(c.by)}<b>${esc(P[c.by])}</b><em>+${c.pts}</em></p>${c.word?`<p class="bonus">« ${esc(c.w)} » ${c.n?"placé":"placé, mais sans pince"}</p>`:""}${c.from.length?`<p class="from"><span>Pinces de</span>${c.from.map(i=>`<span title="${esc(P[i])}">${face(i)}</span>`).join("")}</p>`:""}</div>`).join(""):'<p class="note">Rien sur la corde : tout le monde a séché.</p>');

@@ -73,7 +73,8 @@
   /* la tuile touchée grandit jusqu'à remplir l'écran, puis le jeu s'ouvre */
   .grow{position:fixed;inset:0;z-index:9;transform-origin:0 0}
   /* seules les tuiles visibles bougent */
-  .off *{animation-play-state:paused!important}
+  .off *{animation:none!important}
+  .jab{animation:jab 1.6s linear infinite}@keyframes jab{50%{transform:translate(5px,-6px)}}
   .crown{animation:crown 3s infinite}
   @keyframes crown{0%,28%{transform:translate(90px,128px)}33%,61%{transform:translate(200px,128px)}66%,95%{transform:translate(310px,128px)}100%{transform:translate(90px,128px)}}
   .qm{animation:blink 1.5s infinite}@keyframes blink{50%{opacity:.35}}
@@ -189,7 +190,7 @@
       <div class="label"><b>Abordage !</b><span class="d">Vos boulets percent l’écran d’en face, à 3 téléphones</span><span class="n" role="img" aria-label="4 à 6 joueurs, environ 10 minutes, 3 téléphones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>4-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>10 min</i></span></div>
     </a>
     <a data-min="4" data-max="6" class="game new" style="--bg:#ffc61a;--lip:#b37f00;--fg:#1c1a33" href="monstres.html">
-      <svg viewBox="0 18 400 206" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="#ffd95e"><path d="M200 120L-40-40H60zM200 120L120-60h60zM200 120L240-60h60zM200 120L360-40h90zM200 120L460 60v90zM200 120L-60 60v90z"/></g><path d="M-60 230V120h48V90h24V56h46v62h30V92h34v40h48V30h52v96h30V96h34v30h36V62h44v44h40v124z" fill="#1c1a33"/><g fill="#ffc61a"><path d="M28 70h7v9h-7z"/><path d="M42 70h7v9h-7z"/><path d="M28 88h7v9h-7z"/><path d="M42 88h7v9h-7z"/><path d="M28 106h7v9h-7z"/><path d="M42 106h7v9h-7z"/><path d="M186 46h7v9h-7z"/><path d="M200 46h7v9h-7z"/><path d="M186 64h7v9h-7z"/><path d="M200 64h7v9h-7z"/><path d="M186 82h7v9h-7z"/><path d="M200 82h7v9h-7z"/><path d="M344 76h7v9h-7z"/><path d="M358 76h7v9h-7z"/><path d="M344 94h7v9h-7z"/><path d="M358 94h7v9h-7z"/><path d="M344 112h7v9h-7z"/><path d="M358 112h7v9h-7z"/></g><image href="assets/monstres/croque.webp" x="8" y="52" width="196" height="196"><animateTransform attributeName="transform" type="translate" values="0 0;5 -6;0 0" dur="1.6s" repeatCount="indefinite"/></image><image href="assets/monstres/barba.webp" x="-396" y="48" width="200" height="200" transform="scale(-1 1)"/><path d="M200 84l8 22 22-8-9 21 22 9-22 9 9 21-22-8-8 22-8-22-22 8 9-21-22-9 22-9-9-21 22 8z" fill="#fff" stroke="#f0371f" stroke-width="6" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 18 400 206" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="#ffd95e"><path d="M200 120L-40-40H60zM200 120L120-60h60zM200 120L240-60h60zM200 120L360-40h90zM200 120L460 60v90zM200 120L-60 60v90z"/></g><path d="M-60 230V120h48V90h24V56h46v62h30V92h34v40h48V30h52v96h30V96h34v30h36V62h44v44h40v124z" fill="#1c1a33"/><g fill="#ffc61a"><path d="M28 70h7v9h-7z"/><path d="M42 70h7v9h-7z"/><path d="M28 88h7v9h-7z"/><path d="M42 88h7v9h-7z"/><path d="M28 106h7v9h-7z"/><path d="M42 106h7v9h-7z"/><path d="M186 46h7v9h-7z"/><path d="M200 46h7v9h-7z"/><path d="M186 64h7v9h-7z"/><path d="M200 64h7v9h-7z"/><path d="M186 82h7v9h-7z"/><path d="M200 82h7v9h-7z"/><path d="M344 76h7v9h-7z"/><path d="M358 76h7v9h-7z"/><path d="M344 94h7v9h-7z"/><path d="M358 94h7v9h-7z"/><path d="M344 112h7v9h-7z"/><path d="M358 112h7v9h-7z"/></g><image class="jab" href="assets/monstres/croque.webp" x="8" y="52" width="196" height="196"/><image href="assets/monstres/barba.webp" x="-396" y="48" width="200" height="200" transform="scale(-1 1)"/><path d="M200 84l8 22 22-8-9 21 22 9-22 9 9 21-22-8-8 22-8-22-22 8 9-21-22-9 22-9-9-21 22 8z" fill="#fff" stroke="#f0371f" stroke-width="6" stroke-linejoin="round"/></svg>
       <div class="label"><b>Monstres en ville</b><span class="d">Un monstre à deux, et une ville à écraser, à 3 téléphones</span><span class="n" role="img" aria-label="4 à 6 joueurs, environ 12 minutes, 3 téléphones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.500" r="4"/><path d="M1.500 21q0-8 7.500-8t7.500 8zM16 4a4 4 0 010 7.500M18.500 13.500q4 1.500 4 7.500"/></svg>4-6 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg><i>12 min</i></span></div>
     </a>
   </div>
@@ -427,11 +428,11 @@
 <script>
 const $=id=>document.getElementById(id),tiles=[...document.querySelectorAll("a.game")],shelves=[...document.querySelectorAll(".shelf")];
 const slug=t=>t.getAttribute("href").replace(".html","");
-/* Seules les tuiles à l'écran sont animées : moins de calculs et de batterie */
+/* Seules les tuiles à l'écran (ou à 40 px près) sont animées : moins de calculs et de batterie */
 const hair=document.querySelector('[href="cheveux.html"]');
 let hairOn=true,shown=tiles;
 if("IntersectionObserver" in window){
-  const io=new IntersectionObserver(l=>l.forEach(e=>{e.target.classList.toggle("off",!e.isIntersecting);if(e.target===hair)hairOn=e.isIntersecting}));
+  const io=new IntersectionObserver(l=>l.forEach(e=>{e.target.classList.toggle("off",!e.isIntersecting);if(e.target===hair)hairOn=e.isIntersecting}),{rootMargin:"40px 0px"});
   tiles.forEach(t=>io.observe(t));
 }
 /* Nombre de joueurs : 6 veut dire « 6 et plus ». Le choix est gardé le temps de la visite. */
@@ -494,7 +495,7 @@ function swap(){
   let n;do{n=Math.floor(Math.random()*S.length)}while(n===i);i=n;k=(k+1+Math.floor(Math.random()*3))%C.length;
   const [b,f]=S[i](C[k]), hb=document.getElementById("hb"), hf=document.getElementById("hf");
   hb.innerHTML=b;hf.innerHTML=f;
-  [hb,hf].forEach(g=>{g.classList.remove("pop");void g.getBoundingClientRect();g.classList.add("pop");});
+  [hb,hf].forEach(g=>g.classList.remove("pop"));void hb.getBoundingClientRect();[hb,hf].forEach(g=>g.classList.add("pop"));
 }
 swap();setInterval(()=>{if(hairOn&&!document.hidden&&!calm.matches)swap()},850);
 </script>

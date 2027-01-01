@@ -103,6 +103,14 @@ Obligatoires : `id`, `title`, `order` (consigne affichée), exactement 5 `items`
 ```
 Obligatoires : `id`, `theme` (une `key` de `themes`), `text`, `explanation`, `year` (entier ; négatif = avant J.-C., unique dans son thème). `themes` : `label` pour le choix avant la partie, `one` pour la mention sur l'étiquette. Prévoir au moins 25 étiquettes par thème (une partie en utilise jusqu'à 21). Facultatif : `emoji` (illustration de l'étiquette, 📌 par défaut). Le jeu tire les étiquettes une à une, si possible à plus de 3 ans de celles déjà posées sur la frise. Les dates sont des repères courants ; aucune source par événement n'est enregistrée.
 
+## `sounds@1` : sons à imiter (implémenté : bruitatouille, « Bruitatouille »)
+
+```json
+{ "schema": "nuage-games/sounds@1", "game": "bruitatouille", "checked": "2027-01-01", "items": [
+  { "id": "r01", "name": "Le chat qui réclame", "group": "animaux", "file": "assets/bruits/r01.mp3", "author": "Oneirophile", "source": "https://freesound.org/s/120160/", "license": "CC0" } ] }
+```
+Obligatoires : `id`, `name`, `group` (`animaux`, `corps`, `objets`, `fabriques`), `file` (MP3 mono de 1 à 4 secondes), `license`. Pour un son qui vient d'ailleurs : `author` et `source`, et seulement la licence **CC0**, vérifiée sur la page d'origine à la date `checked`. Les sons `fabriques` ont été créés par du code pour Nuage Games.
+
 ## `scale@1` : échelles entre deux extrêmes (implémenté : longueur, « Même longueur d'onde »)
 
 ```json

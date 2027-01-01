@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b2350">
+<title>La Mallette</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="shared/css/salon.css">
+<link rel="stylesheet" href="games/mallette/mallette.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>La Mallette</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui porte la mallette ? <small>4 à 6 joueurs en deux équipes, 3 téléphones dans la même pièce</small></h2>
+    <div class="plan" aria-hidden="true" id="plan"></div>
+    <p class="note">Le téléphone qui crée la partie devient la gare : posez-le au milieu de la table. Chaque équipe en prend un autre, son carnet secret.</p>
+  </section>
+
+  <section id="team" class="card hide">
+    <h2>Votre réseau</h2>
+    <form id="tform">
+      <div class="nets" id="nets" role="radiogroup" aria-label="Votre réseau"></div>
+      <label for="n0">Vos prénoms</label>
+      <input type="text" id="n0" maxlength="14" autocomplete="off" placeholder="Premier espion">
+      <input type="text" id="n1" maxlength="14" autocomplete="off" placeholder="Deuxième espion" aria-label="Prénom du deuxième espion">
+      <input type="text" id="n2" maxlength="14" autocomplete="off" placeholder="Troisième (facultatif)" aria-label="Prénom du troisième espion, facultatif">
+      <p class="serr" id="terr" role="alert"></p>
+      <div class="actions"><button type="submit" class="big-btn" id="tgo">Entrer en gare</button></div>
+    </form>
+    <div id="twait" class="hide"><p class="note" id="twtext"></p><div class="actions"><button type="button" class="alt" id="tundo">Modifier</button></div></div>
+  </section>
+
+  <section id="ready" class="card hide">
+    <div id="rlast"></div>
+    <h2 id="rtitle"></h2>
+    <div class="roles" id="rroles"></div>
+    <p class="note" id="rnote" role="status"></p>
+    <div id="rwho" role="radiogroup" aria-label="Porteur de la mallette"></div>
+    <div class="actions duo"><button type="button" class="big-btn" id="rgo"></button><button type="button" class="alt leave"><span class="q1">Quitter</span><span class="q2">Vraiment ?</span></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <p class="note" id="etext"></p>
+    <table class="duo-st" id="est"></table>
+    <div class="actions"><button type="button" class="alt" id="equit">Quitter</button></div>
+  </section>
+</main>
+
+<!-- La gare : posée à plat, lisible des deux côtés -->
+<div id="board" class="flat hide"><div id="stage">
+  <div id="hall"><svg id="floor" aria-hidden="true"></svg><div id="veil"></div><div id="beam"></div><div id="toks" aria-hidden="true"></div></div>
+  <div class="side s0"><div class="hud"><span class="tour"></span><b class="clock"></b><span class="score"><b class="pt"></b><b class="pt"></b></span></div><div class="msg" role="status"></div><div class="foot"></div></div>
+  <div class="side s1" aria-hidden="true"><div class="hud"><span class="tour"></span><b class="clock"></b><span class="score"><b class="pt"></b><b class="pt"></b></span></div><div class="msg"></div><div class="foot"></div></div>
+  <button type="button" class="quit" id="bquit" aria-label="Quitter la partie"><span class="q1">✕</span><span class="q2">Quitter ?</span></button>
+</div></div>
+
+<!-- Le carnet secret : un par équipe -->
+<div id="book" class="flat hide"><div id="page">
+  <div id="bar"><button type="button" id="beye"></button><div><b id="ctour"></b><span id="cpts" aria-label="Points : vous, puis eux"></span></div><span id="cleft" role="img"></span><b id="ctime"></b><button type="button" class="quit" id="gquit" aria-label="Quitter la partie"><span class="q1">✕</span><span class="q2">Quitter ?</span></button></div>
+  <div id="map"></div>
+  <div id="panel"></div>
+  <div id="foot"><button type="button" class="alt" id="bask"></button><button type="button" id="bgo"></button></div>
+  <div id="look" class="hide" role="status"><p>Levez les yeux<small>La gare joue le tour</small></p></div>
+  <div id="tell" role="status"></div>
+</div></div>
+<div id="pause" class="hide" role="status"><div><h2>Pause</h2><p id="ptext"></p><button type="button" class="alt leave"><span class="q1">Quitter la partie</span><span class="q2">Vraiment ?</span></button></div></div>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/mesures.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="shared/js/salon.js"></script>
+<script src="games/mallette/gare.js"></script>
+<script src="games/mallette/dessins.js"></script>
+<script src="games/mallette/plateau.js"></script>
+<script src="games/mallette/carnet.js"></script>
+<script src="games/mallette/mallette.js"></script>
+</body>
+</html>

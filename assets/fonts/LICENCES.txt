@@ -24,6 +24,7 @@ SIL Open Font License 1.1 :
 - shrikhand.woff2 : Copyright (c) 2015, Jonny Pinhorn
 - pirata-one.woff2 : Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi
 - berkshire-swash.woff2 : Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI)
+- federo.woff2 : Copyright (c) 2011, Cyreal (www.cyreal.org), with Reserved Font Name "Federo".
 - limelight.woff2 : Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com), Reserved Font Name "Limelight"
 - yeseva-one.woff2 : Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), Reserved Font Name "Yeseva"
 - rakkas.woff2 : Copyright 2016 Zeynep Akay

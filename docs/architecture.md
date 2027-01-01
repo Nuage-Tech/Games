@@ -576,6 +576,18 @@ Gobe-nuages devient Matriochka, Jusqu'à l'orage devient Ne réveille pas le dra
 - **Équilibrage** : `node test/mallette.sim.mjs [manches]` ; `node test/mallette.sim.mjs 1500 seuil 2 2` compare les façons de fouiller. Sans pénalité, fouiller au hasard dès le début battait toutes les autres façons : d'où le point donné à l'adversaire pour une fouille ratée.
 - **Essai complet** : `npm run test:mallette` (trois téléphones simulés, environ deux minutes) ; `node test/mallette.mjs "" paysage une` pour les écrans couchés, en une manche.
 
+## Bruitatouille (1er janvier 2027)
+
+Imiter un son avec sa voix, 3 à 8 joueurs, un seul téléphone. Aucun serveur : `games/bruitatouille/`, sons dans `data/bruitatouille.json` (`sounds@1`) et `assets/bruits/`, chargés un par manche.
+
+- **`note.js`** : ressemblance entre le modèle et la prise. `analyse` retire le silence et rend un tracé de 64 points (force, hauteur par la méthode YIN, brillance) ; `compare` aligne les deux tracés avec un peu de souplesse, puis note rythme, mélodie (à une transposition près) et grain. Le poids de la mélodie dépend de la part chantée du modèle ; `muet` l'ignore (manche « En chuchotant »). `PALIERS` transforme le total en 0 à 5.
+- **Réglage** : `node test/bruitatouille.sim.mjs` (dans `server/`, demande ffmpeg) fait imiter les 56 sons par des voix simulées. Les seuils viennent de là, pas encore de vraies voix : les reprendre si les joueurs trouvent la note injuste.
+- **`micro.js`** : échantillons bruts par AudioWorklet, sans réduction de bruit ni gain automatique, qui effaceraient souffles et sifflements. Le micro est ouvert pour chaque prise puis refermé (sur iPhone, un micro ouvert baisse le haut-parleur). `joue` sert à la réécoute : `vitesse` déguise la voix, `radio` brouille le vrai son parmi les faux.
+- **Voix** : en mémoire seulement, jamais envoyées ni écrites dans `localStorage`. La prise d'or reste sur l'écran de fin, puis s'efface. C'est écrit dans `donnees.html` : à changer si une version à plusieurs téléphones les fait passer par le serveur.
+- **`gen`** (dans `bruitatouille.js`) change à chaque écran : toute suite d'une promesse vérifie qu'on n'a pas quitté l'écran entre-temps.
+- **Manches spéciales** : `RULES` et `plan`. Par défaut, celle du milieu et la dernière.
+- **Essais** : `npm test` (note et données), `npm run test:bruitatouille` (parties entières avec un faux micro, environ deux minutes et demie, sur des sons courts).
+
 ## « Une idée, un bug ? » (30 décembre 2026)
 
 Les joueurs signalent un bug, proposent une amélioration ou un nouveau jeu. Chaque message devient un ticket dans un dépôt GitHub **privé** ; rien n'est visible sur le site.

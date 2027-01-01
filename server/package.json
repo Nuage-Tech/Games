@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787",
-    "test": "node --test test/menteurs.test.js test/equipage.test.js test/simultanes.test.js test/enquete.test.js test/marche.test.js test/casse.test.js test/nuages.test.js test/quizeclair.test.js test/quatrequarts.test.js test/echo.test.js test/coupecircuit.test.js test/bal.test.js test/motsenlair.test.js test/allumeciel.test.js test/mousses.test.js test/sorciers.test.js test/abordage.test.js test/monstres.test.js test/mallette.test.js test/avis.test.js test/registre.test.js",
+    "test": "node --test test/menteurs.test.js test/equipage.test.js test/simultanes.test.js test/enquete.test.js test/marche.test.js test/casse.test.js test/nuages.test.js test/quizeclair.test.js test/quatrequarts.test.js test/echo.test.js test/coupecircuit.test.js test/bal.test.js test/motsenlair.test.js test/allumeciel.test.js test/mousses.test.js test/sorciers.test.js test/abordage.test.js test/monstres.test.js test/mallette.test.js test/avis.test.js test/registre.test.js test/bruitatouille.test.js",
     "test:salon": "node test/salon.mjs",
     "test:equipage": "node test/equipage.mjs",
     "test:simultanes": "node test/simultanes.mjs",
@@ -25,6 +25,7 @@
     "test:abordage": "node test/abordage.mjs",
     "test:monstres": "node test/monstres.mjs",
     "test:mallette": "node test/mallette.mjs",
+    "test:bruitatouille": "node test/bruitatouille.mjs",
     "test:aide": "node test/aide.mjs",
     "test:avis": "node test/avis.mjs",
     "test:registre": "node test/registre.mjs",

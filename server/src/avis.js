@@ -6,7 +6,7 @@
  */
 export const JEUX = {
   "10secondes": "10 secondes chrono", abordage: "Abordage !", allumeciel: "Allume-ciel", alouche: "À la louche", bal: "Bal masqué", baratin: "Mytho Dico", bombe: "La Bombe", bonbon: "Le Bonbon piégé",
-  brasdefer: "Bras de fer", casse: "Le Casse", cheveux: "Haircut", coupecircuit: "Pare-feu", dansordre: "Dans l’ordre", doigts: "Doigts emmêlés",
+  brasdefer: "Bras de fer", bruitatouille: "Bruitatouille", casse: "Le Casse", cheveux: "Haircut", coupecircuit: "Pare-feu", dansordre: "Dans l’ordre", doigts: "Doigts emmêlés",
   duel: "Duel éclair", echo: "Un seul écho", enquete: "L’Enquête", equipage: "L’Équipage", frise: "La Frise express", galopade: "La Grande Galopade",
   gobenuages: "Matriochka", intrus: "L’Intrus", lelien: "Le lien", longueur: "Même longueur d’onde", mallette: "La Mallette", marche: "Le Grand Marché", menteurs: "Les Dés menteurs",
   monstres: "Monstres en ville", motinterdit: "Mot interdit", motsenlair: "Mots en l’air", mousses: "Les Mousses de l’espace", nuages: "La Guerre des toits", nuit: "La Nuit la plus courte", orage: "Ne réveille pas le dragon", palet: "Palet givré",

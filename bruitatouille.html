@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#cfe5a2">
+<title>Bruitatouille</title>
+<link rel="stylesheet" href="shared/css/fonts.css">
+<link rel="stylesheet" href="shared/css/base.css">
+<link rel="stylesheet" href="games/bruitatouille/bruitatouille.css">
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div>Bruitatouille</div><small id="info"></small></header>
+<main>
+  <section id="setup" class="card">
+    <h2>Qui fait du bruit ? <small>3 à 8 joueurs</small></h2>
+    <form id="f"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off"><button>Ajouter</button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note hint">Touche un prénom pour le retirer.</p>
+    <p class="voix">Le jeu utilise le micro. Vos voix restent dans ce téléphone et sont effacées à la fin de la partie.</p>
+    <div class="actions"><button id="start" class="big-btn" disabled>Allumer le feu</button></div>
+  </section>
+
+  <section id="refus" class="card hide">
+    <h2>Le micro est fermé</h2>
+    <p id="rwhy"></p>
+    <ol class="aide"><li>Touche l’icône à gauche ou à droite de l’adresse du site, en haut ou en bas de l’écran.</li><li>Ouvre les réglages du site, puis autorise le micro.</li><li>Reviens ici et touche « Réessayer ».</li></ol>
+    <div class="actions duo"><button id="retry" class="big-btn">Réessayer</button><button class="alt" id="rmenu">Retour</button></div>
+  </section>
+
+  <section id="pass" class="card hide handoff">
+    <div id="pav"></div>
+    <div><h2 class="who-big" id="pname"></h2>
+    <p class="note" id="phow"></p></div>
+    <div class="actions"><button id="ready" class="big-btn">C’est moi</button></div>
+  </section>
+
+  <section id="listen" class="hide">
+    <div id="lrule"></div>
+    <div class="fill">
+      <button type="button" class="pot" id="lpot" aria-label="Écouter le son"></button>
+      <h2 class="nom" id="lname"></h2>
+      <p class="tell" id="ltell" role="status"></p>
+    </div>
+    <div class="actions"><button id="lgo" class="big-btn" disabled>À vos imitations</button></div>
+  </section>
+
+  <section id="take" class="hide">
+    <p class="who" id="twho"></p>
+    <div id="trule"></div>
+    <div class="fill">
+      <button type="button" class="pot" id="tpot" aria-label="Commencer mon imitation"></button>
+      <p class="tell" id="ttell" role="status"></p>
+    </div>
+    <div class="actions" id="tacts"></div>
+  </section>
+
+  <section id="replay" class="hide">
+    <h2 id="rtitle"></h2>
+    <p class="note" id="rhow"></p>
+    <div class="takes" id="rlist"></div>
+    <div class="actions" id="racts"></div>
+  </section>
+
+  <section id="vote" class="hide">
+    <p class="who" id="vwho"></p>
+    <h2 id="vq"></h2>
+    <div id="vextra"></div>
+    <div class="takes" id="vlist"></div>
+    <div class="actions"><button id="vok" class="big-btn" disabled>Valider</button></div>
+  </section>
+
+  <section id="result" class="hide">
+    <h2 id="stitle"></h2>
+    <div class="card" id="smodel"></div>
+    <div id="srows"></div>
+    <div class="actions"><button id="snext" class="big-btn"></button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <h2 id="etitle"></h2>
+    <div id="gold"></div>
+    <div id="rank" class="rows"></div>
+    <div class="actions duo"><button id="again" class="big-btn">Rejouer</button><button class="alt" id="menu">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script src="shared/js/common.js"></script>
+<script src="shared/js/mesures.js"></script>
+<script src="shared/js/avis.js"></script>
+<script src="games/bruitatouille/note.js"></script>
+<script src="games/bruitatouille/micro.js"></script>
+<script src="games/bruitatouille/dessins.js"></script>
+<script src="games/bruitatouille/bruitatouille.js"></script>
+</body>
+</html>

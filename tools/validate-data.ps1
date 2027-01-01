@@ -38,6 +38,7 @@ $schemas = @{
   'values'= @{ list='themes';    required=@('key','title','question','unit') }
   'estimate'= @{ list='items';   required=@('id','question','unit') }
   'order'   = @{ list='items';   required=@('id','title','order') }
+  'sounds'  = @{ list='items';   required=@('id','name','group','file','license') }
   'scale'   = @{ list='items';   required=@('id','left','right') }
   'lexicon' = @{ list='items';   required=@('id','word','grammar','definition') }
   'choice'  = @{ list='items';   required=@('id','theme','question','answers','source') }

@@ -1,0 +1,64 @@
+/* Bruitatouille : une marmite de bruits sur une nappe vichy */
+:root{--bg:#cfe5a2;--ink:#35103f;--display:"Bowlby One",sans-serif;--paper:#fffaf0;--paper-ink:#35103f;--paper-lip:#35103f;
+  --btn:#d8321f;--btn-ink:#fff;--btn-lip:#8b170a;--alt:#ffc52e;--alt-ink:#35103f;--alt-lip:#b07f00;--chip:#ecf3d3;--hot:#ffc52e;--hot-ink:#35103f}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.34) 50%,transparent 0) 0 0/56px 56px,linear-gradient(rgba(255,255,255,.34) 50%,transparent 0) 0 0/56px 56px,var(--bg)}
+header>div,header small:not(:empty){background:#fffaf0;border:3px solid #35103f;padding:6px 12px;border-radius:13px}
+header>div{flex:0 1 auto;margin-right:auto;font-size:clamp(.92rem,4.2vw,1.25rem)}
+header:has(small:not(:empty))>div{font-size:clamp(.82rem,3.9vw,1.25rem)}
+.back,.ng-fab{background:#35103f;color:#fffaf0}
+.card{border:4px solid #35103f}
+.voix{margin-top:14px;padding:11px 14px;border-radius:16px;background:#ffeab0;font-size:1rem;text-align:left}
+.aide{text-align:left;padding-left:24px;margin-top:14px;display:grid;gap:10px}
+.who{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;max-width:100%;margin:2px auto 10px;padding:5px 16px 5px 7px;border-radius:99px;background:#fffaf0;border:3px solid #35103f;font-size:1.08rem;font-weight:600}
+.who .ng-av{width:36px;height:36px}
+
+/* consigne d'une manche spéciale */
+.rule{display:block;margin:0 auto 10px;padding:11px 16px 13px;border-radius:18px;background:#ffc52e;border:4px solid #35103f;font-weight:600;text-wrap:balance}
+.rule b{display:block;font:400 1.3rem/1.15 var(--display);margin-bottom:3px}
+.handoff .rule{margin-top:14px}
+
+/* marmite : le même bouton pour écouter et pour imiter */
+.pot{display:block;position:relative;width:min(78vw,42vh,330px);margin:0 auto;padding:0;background:none!important;box-shadow:none!important;color:#fffaf0;border-radius:30px}
+.pot:active:not(:disabled){transform:scale(.97)!important}.pot:disabled{opacity:1}
+.pot>svg{display:block;width:100%;overflow:visible}
+.pot .lid{transform-box:fill-box;transform-origin:12% 100%;transform:translateY(calc(var(--n,0)*-34px)) rotate(calc(var(--n,0)*-9deg));transition:transform .07s linear}
+.pot .vap{opacity:0;transition:opacity .2s}.pot.live .vap{opacity:1}
+.pot.live .vap path{animation:vap 1.1s ease-in-out infinite}.pot .vap path:nth-child(2){animation-delay:-.4s!important}
+@keyframes vap{50%{transform:translateY(-9px)}}
+.pot .ico{display:none}.pot[data-i=play] .play,.pot[data-i=mic] .mic,.pot[data-i=halt] .halt,.pot[data-i=num] .num{display:block}
+.pot .num{font:400 88px "Bowlby One",sans-serif;fill:#fffaf0}
+.pot .bar{display:block;height:14px;margin:12px 8% 0;border-radius:9px;background:#fffaf0;border:3px solid #35103f;overflow:hidden;visibility:hidden}
+.pot .bar i{display:block;height:100%;background:#d8321f;transform-origin:0 50%;transform:scaleX(0)}.pot[data-i=halt] .bar{visibility:visible}
+.nom{margin:8px 0 4px;font-size:clamp(1.5rem,7vw,2.1rem)}
+.tell{font-weight:600;font-size:1.1rem;min-height:2.8em;display:grid;place-items:center;text-wrap:balance;max-width:34ch;margin:0 auto}
+
+/* prises : un légume chacune */
+.takes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:9px;margin-top:12px}
+.tk{display:flex;align-items:center;gap:4px;border-radius:18px;background:#fffaf0;border:3.5px solid #35103f;padding:5px;text-align:left}
+.tk.on{background:#ffe08a}.tk.sel{background:#35103f;color:#fffaf0}
+.tk button{box-shadow:none!important;transform:none!important;margin:0;background:none;color:inherit;border-radius:13px;min-height:54px}
+.tk .ear{flex:none;width:50px;padding:0;background:#d8321f;color:#fff;display:grid;place-items:center}
+.tk .ear svg{width:22px;height:22px;fill:currentColor}.tk .ear .st,.tk.on .ear .pl{display:none}.tk.on .ear .st{display:block}
+.tk .pick{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:2px 6px;text-align:left;font-size:1.05rem}
+.tk .pick:disabled{opacity:.5}.tk .pick small{display:block;font-weight:500}
+.veg{flex:none;display:inline-block;width:46px;height:46px;vertical-align:middle}.veg svg{display:block;width:100%;height:100%;overflow:visible}
+.wave{display:flex;align-items:center;gap:2px;height:26px;flex:1;min-width:50px}.wave u{flex:1;border-radius:2px;background:currentColor;opacity:.75}
+#vextra{display:flex;justify-content:center}#vextra .tk{min-width:min(100%,250px)}#vextra .pick{pointer-events:none}
+.pick .ng-av{width:42px;height:42px}
+
+/* résultat d'une manche */
+#smodel{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 12px;text-align:left}
+#smodel .n{flex:1;min-width:0;font-weight:700}#smodel small{display:block;font-weight:500}
+.ear2{flex:none;width:54px;min-height:54px;padding:0;margin:0;display:grid;place-items:center;border-radius:15px;background:#d8321f;color:#fff;box-shadow:none!important}
+.ear2 svg{width:22px;height:22px;fill:currentColor}.ear2 .st,.on>.ear2 .pl{display:none}.on>.ear2 .st{display:block}
+.res{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:9px;border-radius:18px;background:#fffaf0;border:3.5px solid #35103f;text-align:left}
+.res.top{background:#ffe08a}.res .n{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:1.08rem}.res .n .veg{width:28px;height:28px;margin:-6px 0 -4px 3px}
+.res small{display:block;font-weight:500;line-height:1.32}.res .v{font:400 1.55rem/1 var(--display)}
+.louche{display:flex;gap:4px;margin:4px 0 3px}.louche i{width:17px;height:17px;border-radius:50%;border:3px solid #35103f;background:#fffaf0}.louche i.y{background:#d8321f}
+#gold:not(:empty){display:flex;align-items:center;gap:12px;text-align:left;margin:4px 0 14px;padding:10px;border-radius:18px;background:#ffe08a;border:3.5px solid #35103f}
+#gold div{flex:1;min-width:0}#gold b{display:block}
+@media (max-height:700px) and (orientation:portrait){.pot{width:min(66vw,33vh,280px)}.tell{font-size:1rem;min-height:2.6em}.who{margin-bottom:6px}.rule{padding:7px 12px 9px;margin-bottom:6px}.rule b{font-size:1.1rem}.tk button{min-height:48px}}
+@media (orientation:landscape) and (max-height:520px){
+  #listen .fill,#take .fill{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;justify-content:center}
+  .pot{width:min(30vh,34vw)}#listen .pot{grid-row:1/span 2}.nom{align-self:end;margin:0}#listen .tell{align-self:start}.tell{min-height:0}.rule{padding:5px 14px 7px}.rule b{display:inline;margin-right:8px}
+}

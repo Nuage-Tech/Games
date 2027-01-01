@@ -49,8 +49,11 @@ const stick = (p, x, y) => ev(p, "#legs", "pointermove", 1, .5 + x, .54 + y);
 const mon = t => g(city).m[t];
 /** Tire le pied vers un point de la ville, jusqu'à être à la distance voulue. */
 async function goTo(p, t, target, near, max = 200) {
-  await ev(p, "#legs", "pointerdown", 1, .5, .54); const s = t === ia ? 1 : -1;
-  for (let i = 0; i < max && g(city).phase === "duel"; i++) { const [x, y] = target(), m = mon(t), d = Math.hypot(x - m.x, y - m.y); if (d < near) break; const W = await p.evaluate(() => { const r = document.querySelector("#legs").getBoundingClientRect(); return [r.width, r.height]; }); await stick(p, (x - m.x) / d * s * 70 / W[0], (y - m.y) / d * s * 70 / W[1]); await sleep(70); }
+  await ev(p, "#legs", "pointerdown", 1, .5, .54); const s = t === ia ? 1 : -1; let best = 99, stuck = 0, side = 1;
+  for (let i = 0; i < max && g(city).phase === "duel"; i++) { const [x, y] = target(), m = mon(t), d = Math.hypot(x - m.x, y - m.y); if (d < near) break;
+    /* coincé contre un immeuble : il fait un pas de côté, une fois à gauche, une fois à droite */
+    if (d < best - .05) { best = d; stuck = 0; } else if (++stuck > 34) { stuck = 0; best = d; side = -side; } const u = stuck > 14 ? [-(y - m.y) * side, (x - m.x) * side] : [x - m.x, y - m.y];
+    const W = await p.evaluate(() => { const r = document.querySelector("#legs").getBoundingClientRect(); return [r.width, r.height]; }); await stick(p, u[0] / d * s * 70 / W[0], u[1] / d * s * 70 / W[1]); await sleep(70); }
   await ev(p, "#legs", "pointerup", 1, .5, .54);
 }
 const foe = t => () => [mon(1 - t).x, mon(1 - t).y];
@@ -65,7 +68,9 @@ const x0 = mon(ia).y; await shot(a, "09-debut"); assert.ok(await take(a, ia), "i
 await goTo(a, ia, foe(ia), 5.5); await swipe(a, 0, .8, .2); await sleep(120); await shot(a, "12-lance"); await until(() => !mon(ia).c, "lancé"); await shot(city, "12-vol"); await until(() => g(city).ev.some(e => e.k === "impact"), "impact"); await shot(city, "13-impact"); step("immeuble lancé");
 if (mon(ib).d) { await sleep(300); await shot(b, "14-terre"); await shot(city, "14-terre"); for (let i = 0; i < 25 && mon(ib).d; i++) { await ev(b, "#down", "pointerdown", 20 + i, .5, .5); await sleep(40); } await until(() => !mon(ib).d, "relevé"); step("à terre, puis relevé en tapant"); }
 /* corps à corps */
-await sleep(1400); await goTo(a, ia, foe(ia), 1.95); await sleep(100); const h0 = mon(ib).hp; await ev(b, "#arms", "pointerdown", 9, .5, .45); await until(() => mon(ib).g === 1, "garde"); await sleep(150); await shot(b, "15-garde"); await hit(a, 0); await until(() => g(city).ev.some(e => e.k === "garde"), "bloqué"); await shot(city, "15-bloque"); await ev(b, "#arms", "pointerup", 9, .5, .45); await until(() => !mon(ib).g, "garde levée"); step("coup bloqué");
+await sleep(1400); await goTo(a, ia, foe(ia), 1.95); await sleep(100); const h0 = mon(ib).hp; await ev(b, "#arms", "pointerdown", 9, .5, .45); await until(() => mon(ib).g === 1, "garde"); await sleep(150); await shot(b, "15-garde"); const held = () => g(city).ev.some(e => e.k === "garde");
+for (let k = 0; k < 4 && !held(); k++) { if (k) await goTo(a, ia, foe(ia), 1.95, 60); await hit(a, 0); for (let i = 0; i < 30 && !held(); i++) await sleep(40); if (!held()) console.log(`  coup ${k + 1} dans le vide : adversaire à ${Math.hypot(mon(ia).x - mon(ib).x, mon(ia).y - mon(ib).y).toFixed(2)}, garde ${mon(ib).g}`); }
+assert.ok(held(), "bloqué"); await shot(city, "15-bloque"); await ev(b, "#arms", "pointerup", 9, .5, .45); await until(() => !mon(ib).g, "garde levée"); step("coup bloqué");
 await sleep(600); await goTo(a, ia, foe(ia), 1.95); await Promise.all([hit(a, 0), hit(a, 1)]); await until(() => mon(ib).hp < h0 - 2, "touché"); await until(() => g(a).foe && g(b).foe, "chacun voit l'autre de face"); await shot(a, "16-face"); await shot(city, "16-coup"); step("coup de poing à deux mains, adversaire vu de face");
 await b.evaluate(() => document.getElementById("jump").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 3 }))); await until(() => g(city).ev.some(e => e.k === "bond"), "bond"); await sleep(250); await shot(city, "17-bond"); step("bond");
 /* hélicoptère */

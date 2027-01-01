@@ -1,10 +1,14 @@
 /*
  * Monstres en ville : règles côté serveur. Aucun accès au réseau ni au stockage.
  * Trois téléphones : la place 0 est la ville posée au milieu, les places 1 et 2 commandent les monstres des équipes 0 et 1.
+ * look : ce à quoi ressemble le monstre de chaque équipe : 0 Croquebitume, 1 Barbanouk, ou la recette d'un monstre inventé (monstres-inventeur.js). La force est la même pour tous.
  * Phases : "equipes" (monstre et prénoms), "pret" (rôles de la manche), "duel" (temps réel), puis "pret"… et enfin "end".
  * La ville fait 10 sur 20 : x va de -5 à 5, y de -10 à 10. Le côté 0 est en bas (y = 10), le côté 1 en haut.
  * Le serveur calcule tout le combat, pas à pas ; les téléphones d'équipe n'envoient que des gestes.
  */
+import { inventer, phrase, PAR_JOUR } from "./monstres-inventeur.js";
+const { verifier, distinguer, lire } = globalThis.Pieces;
+
 export const min = 3, max = 3;
 export const names = ["La ville", "Une équipe", "L’autre équipe"];   /* pas de prénom à l'entrée : les places sont des téléphones */
 
@@ -12,6 +16,7 @@ export const HP = 180, ROUND = 180_000, COLS = 4, ROWS = 8, RAGE = 100;
 /* rythme de la partie, en ms */
 const STEP = 40, BEAT = 80, COUNT = 5200, FALL = 6500;
 const ARM = 550, HAMMER = 1100, TOGETHER = 280, JUMP = 5000, AIR = 650, STUN = 500, DOWN = 5000, SAFE = 1300, CHARGE = 1000, BEAM = 1700, PULSE = 200, FLIGHT = 1800;
+export const ESSAIS = 8;                                         /* monstres inventés par équipe et par partie */
 export const TAPS = 14;                                          /* touchers pour se relever */
 /* dégâts */
 const D = { poing: 4, marteau: 7, immeuble: 14, tour: 20, bond: 8, souffle: 7, missile: 3 };
@@ -27,7 +32,7 @@ export function options(o) { return { level: o?.level === 1 ? 1 : 0, wins: o?.wi
 const LV = [{ cone: .55, turn: 1.8, shot: 4500 }, { cone: .22, turn: 1.05, shot: 3200 }];
 
 export function start(n, opts) {
-  return { opts, phase: "equipes", round: 0, wins: [0, 0], names: [null, null], side: [null, null], ready: [false, false], off: [false, false, false], gone: false, paused: 0, seq: 0, ev: [], last: null,
+  return { opts, phase: "equipes", round: 0, wins: [0, 0], names: [null, null], side: [null, null], look: [null, null], atelier: [null, null], ready: [false, false], off: [false, false, false], gone: false, paused: 0, seq: 0, ev: [], last: null,
     st: two(() => ({ coups: 0, degats: 0, immeubles: 0, lancers: 0, souffles: 0, helicos: 0 })) };
 }
 
@@ -115,8 +120,10 @@ function gesture(g, t, m, now) {
     me.carry = 0; me.charge = now; me.guard = false; event(g, "charge", { t }); return true;
   }
   if (m.t === "beam") {
-    if (!me.charge || now - me.charge < CHARGE - 150 || me.rage < RAGE) return false;
-    me.charge = 0; me.rage = 0; me.beam = { at: now, until: now + BEAM, next: now + PULSE, dealt: 0 }; g.st[t].souffles++; event(g, "souffle", { t }); return true;
+    if (!me.charge || me.rage < RAGE) return false;
+    /* le réseau a retardé le début de la charge : le souffle partira dès qu'elle sera complète */
+    if (now - me.charge < CHARGE - 150) { if (now - me.charge < CHARGE / 2) return false; me.soon = me.charge; return "muet"; }
+    spit(g, t, now); return true;
   }
   if (m.t === "swat") {
     const h = g.heli.find(h => h.id === m.id && h.t === t && now >= h.at); if (!h) return false;
@@ -155,6 +162,12 @@ function gesture(g, t, m, now) {
   }
   return false;
 }
+
+/** Travail long demandé par act ({ later }) : l'IA invente le monstre, pendant que la partie continue. */
+export const later = (env, job, quota) => inventer(env, job.d, n => quota(n, PAR_JOUR));
+/** Son résultat. Renvoie vrai si les téléphones doivent être prévenus. */
+export function done(g, { t, n }, r) { const a = g.atelier[t]; if (g.phase !== "equipes" || !a || a.n !== n) return false; a.at = 0; a.r = r; return true; }
+
 function stand(g, t, now) { const m = g.m[t]; m.down = 0; m.taps = 0; m.safe = now + SAFE; event(g, "debout", { t }); }
 
 export function act(g, i, m, now = Date.now()) {
@@ -162,14 +175,27 @@ export function act(g, i, m, now = Date.now()) {
   const t = i - 1;                                               /* équipe de ce téléphone ; -1 pour la ville */
   if (t < 0) return false;
   if (m.t === "team" && g.phase === "equipes") {
-    if (m.undo) { g.names[t] = g.side[t] = null; return true; }
+    if (m.undo) { g.names[t] = g.side[t] = g.look[t] = null; return true; }
     const l = Array.isArray(m.names) ? m.names.slice(0, 3).map(cleanName).filter(Boolean) : [];
-    if (l.length < 2 || new Set(l.map(x => x.toLowerCase())).size < l.length || ![0, 1].includes(m.side) || g.side[1 - t] === m.side) return false;
+    if (l.length < 2 || new Set(l.map(x => x.toLowerCase())).size < l.length) return false;
+    /* la mine : un monstre tout prêt (un seul exemplaire de chaque) ou une recette ; un ancien téléphone n'envoie que side */
+    const o = g.look[1 - t]; let look = m.look ?? m.side; if (typeof look === "object") look = verifier(look);
+    if (look === null || (typeof look !== "object" && ![0, 1].includes(look)) || look === o) return false;
     /* un prénom ne peut pas être dans les deux équipes : les statistiques les confondraient */
     if (g.names[1 - t]?.some(x => l.some(y => y.toLowerCase() === x.toLowerCase()))) return { say: { t: "double" } };
-    g.names[t] = l; g.side[t] = m.side;
+    if (typeof look === "object" && o !== null) look = distinguer(look, o === 0 ? "rouge" : o === 1 ? "bleu" : lire(o.p).couleur);
+    if (typeof o === "object" && o && typeof look === "number") g.look[1 - t] = distinguer(o, look ? "bleu" : "rouge");
+    /* le côté de la table : celui du monstre tout prêt s'il est libre */
+    const veut = typeof look === "number" ? look : t, pris = g.side[1 - t];
+    g.names[t] = l; g.look[t] = look; g.side[t] = pris === null ? veut : 1 - pris;
     if (g.names[1 - t]) g.phase = "pret";
     return true;
+  }
+  if (m.t === "invente" && g.phase === "equipes" && !g.names[t]) {
+    const d = phrase(m.d), a = g.atelier[t] || { n: 0 };
+    if (d.length < 3 || a.n >= ESSAIS || (a.at && now - a.at < 20_000)) return false;
+    g.atelier[t] = { n: a.n + 1, at: now, r: a.r };
+    return { later: { t, d, n: a.n + 1 } };
   }
   if (m.t === "ready" && g.phase === "pret" && m.r === g.round && !g.ready[t]) {
     if (g.fall && now < g.fall - 1500) return false;
@@ -224,8 +250,10 @@ function fly(g, dt, now) {
     if (hit) { event(g, "impact", { t: p.t, id: p.id, x: r2(p.x), y: r2(p.y), hit, w: p.k }); g.prj.splice(g.prj.indexOf(p), 1); if (g.phase !== "duel") return; }
   }
 }
+function spit(g, t, now) { const m = g.m[t]; m.charge = m.soon = 0; m.rage = 0; m.beam = { at: now, until: now + BEAM, next: now + PULSE, dealt: 0 }; g.st[t].souffles++; event(g, "souffle", { t }); }
 function breath(g, t, now) {
-  const m = g.m[t], b = m.beam; if (!b) return;
+  const m = g.m[t]; if (m.charge && m.soon === m.charge && now - m.charge >= CHARGE - 150) spit(g, t, now);
+  const b = m.beam; if (!b) return;
   while (g.phase === "duel" && m.beam && b.next <= now && b.next <= b.until) {
     const far = (b.next - b.at) / 1000 * 16, c = Math.cos(m.a), s = Math.sin(m.a), on = (x, y, w) => { const dx = x - m.x, dy = y - m.y, f = dx * c + dy * s; return f > .3 && f < far && Math.abs(dx * s - dy * c) < w; };
     g.lots.forEach((v, i) => { if (v && on(lotX(i), lotY(i), 1)) wreck(g, t, i, 9, "souffle"); }); m.rage = 0;   /* le souffle ne recharge pas la rage */
@@ -274,7 +302,7 @@ export function presence(g, i, on, now = Date.now()) {
     g.next = g.next.map(x => x + d); g.heli.forEach(h => { h.at += d; h.shot += d; });
     g.m.forEach(m => {
       m.arm = m.arm.map(x => x + d); m.last = m.last.map(x => x + d);
-      for (const k of ["jump", "stun", "safe", "down", "charge"]) if (m[k]) m[k] += d;
+      for (const k of ["jump", "stun", "safe", "down", "charge", "soon"]) if (m[k]) m[k] += d;
       if (m.air) { m.air.at += d; m.air.until += d; } if (m.beam) { m.beam.at += d; m.beam.until += d; m.beam.next += d; }
     });
   }
@@ -288,7 +316,9 @@ const r2 = x => Math.round(x * 100) / 100;
 export function view(g, i, now = Date.now()) {
   if (g.paused) now = g.paused;
   const left = x => Math.max(0, x - now), t = i - 1;
-  const v = { phase: g.phase, round: g.round, wins: g.wins, need: g.opts.wins, names: g.names, side: g.side, ready: g.ready, last: g.last, paused: !!g.paused, off: g.off, team: t };
+  const v = { phase: g.phase, round: g.round, wins: g.wins, need: g.opts.wins, names: g.names, side: g.side, look: g.look, ready: g.ready, last: g.last, paused: !!g.paused, off: g.off, team: t };
+  if (g.phase === "equipes" && t >= 0) { const a = g.atelier[t]; v.atelier = { on: !!a?.at && now - a.at < 20_000, n: ESSAIS - (a?.n || 0), r: a?.r || null }; }
+  if (g.phase === "equipes" && t < 0) v.forge = g.atelier.map((a, i) => !g.names[i] && !!a?.at && now - a.at < 20_000);
   if (g.phase === "end") return { ...v, winner: g.winner, gone: g.gone, st: g.st, fall: left(g.fall || 0), ev: t < 0 ? g.ev : [] };
   if (g.phase === "pret") { v.fall = g.fall ? left(g.fall) : 0; v.ev = t < 0 ? g.ev : []; }
   if (g.phase !== "duel") return v;

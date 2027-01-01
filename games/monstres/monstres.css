@@ -20,6 +20,23 @@ h2 small{display:block;margin-top:9px;font:500 .95rem/1.35 Rubik,sans-serif}
 .mons button[aria-checked=true]{opacity:1;border-color:#1c1a33}
 .mons button:disabled{opacity:.25;filter:grayscale(1)}
 .mons img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain}
+.mons .moi{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:4px 10px;text-align:left;font-size:1.35rem;overflow-wrap:anywhere}
+.mons .moi img{width:84px;height:84px}.mons .moi.vide{opacity:1}.mons .oeuf{width:84px;height:92px;padding:6px 0;animation:oeuf 1.6s ease-in-out infinite}
+@keyframes oeuf{0%,60%,100%{transform:none}68%,84%{transform:rotate(-7deg)}76%,92%{transform:rotate(7deg)}}
+.mons button.autre{grid-column:1/-1;min-height:0;padding:8px;background:none;color:#1c1a33;opacity:1;text-decoration:underline;font:600 1rem/1.2 Rubik,sans-serif}
+
+/* ---------- L'atelier ---------- */
+#forge form{text-align:left}#forge label{display:block;font-weight:700;margin-bottom:6px}
+#fd{width:100%;min-height:96px;resize:none;padding:12px 14px;border:3px solid #1c1a33;border-radius:16px;background:#fff;color:#1c1a33;font:500 1.15rem/1.35 Rubik,sans-serif}
+#fd:focus-visible{outline:4px solid #f0371f;outline-offset:2px}
+.idee{min-height:44px;margin:6px 0 0;padding:6px 0;background:none;box-shadow:none;color:#1c1a33;font:600 1rem/1.2 Rubik,sans-serif;text-decoration:underline}
+#cuve{position:relative;border-radius:24px;overflow:hidden;background:#1c1a33;color:#fff8e6}
+#bete{display:block;width:100%;height:clamp(200px,calc(100dvh - 420px),400px)}
+#fiche{padding:0 12px 14px;min-height:122px;text-align:center}
+#fiche.on>*{animation:fiche .4s 1.9s both}#fiche.on>:nth-child(2){animation-delay:2.15s}#fiche.on>:nth-child(3){animation-delay:2.4s}@keyframes fiche{from{opacity:0;transform:translateY(14px) scale(.8)}}
+#fnom{display:block;font:400 2rem/1.1 var(--display);color:var(--c);overflow-wrap:anywhere}#fcri{font:400 1.1rem/1.3 var(--display)}#fatt{margin-top:4px;font-size:1.05rem}
+@media (prefers-reduced-motion:reduce){.mons .oeuf,#fiche.on>*{animation:none}}
+
 #tform{flex:1;display:flex;flex-direction:column;text-align:left}
 #team:not(.hide)>#twait:not(.hide){flex:1;display:flex;flex-direction:column}
 #tform label{font-weight:700;margin-bottom:6px}#tform input{flex:none;margin-bottom:8px}
@@ -118,6 +135,7 @@ img.big{display:block;margin:0 auto 6px;width:min(220px,30vh);height:auto}img.lo
 @media (orientation:landscape) and (max-height:520px){
   .mons img{max-height:74px}.hero{display:none}#wlegs{top:max(10px,env(safe-area-inset-top))}
   #legs{padding-left:env(safe-area-inset-left)}
+  #forge:not(.hide) #cuve:not(.hide){display:grid;grid-template-columns:1fr 1fr;align-items:center}#bete{height:clamp(140px,calc(100dvh - 180px),300px)}#fd{min-height:64px}
   #count img{width:150px;height:150px}img.big{width:110px}
 }
 #setup .hero,#setup>.note{order:1}#setup .door{order:2}

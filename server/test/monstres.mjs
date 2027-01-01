@@ -34,8 +34,11 @@ await city.waitForSelector(".salon .count:text('3 téléphones sur 3')"); await 
 await Promise.all(all.map(p => until(() => g(p)?.phase === "equipes", "équipes"))); await sleep(1500); await shot(city, "03-ville"); await shot(b, "03-equipe");
 const ia = st(a).me - 1, ib = st(b).me - 1;
 await a.click("[data-w='0']"); await a.fill("#n0", "Alice"); await a.fill("#n1", "Bruno"); await a.click("#tgo"); await until(() => g(b).side[ia] === 0, "monstre pris"); assert.ok(await b.isDisabled("[data-w='0']"));
+/* l'équipe B invente le sien */
+await b.click("[data-w='moi']"); await b.waitForSelector("#fform:visible"); await shot(b, "03b-atelier"); await b.fill("#fd", "Un lapin pirate bleu avec des ailes et des gants de boxe"); await b.click("#fgo"); await b.waitForSelector("#foui:visible"); await sleep(600); await shot(b, "03c-naissance"); await sleep(3200); await shot(b, "03d-monstre");
+const beast = g(b).atelier.r; assert.ok(beast?.n && g(b).atelier.n === 7, "monstre inventé"); await b.click("#foui"); await b.waitForSelector("#mons .moi[aria-checked='true']"); await sleep(700); await shot(b, "03e-choisi"); step(`monstre inventé : ${beast.n}, ${beast.cri}, ${beast.att}`);
 await b.fill("#n0", "bruno"); await b.fill("#n1", "David"); await b.click("#tgo"); await b.waitForSelector("text=Ce prénom est déjà dans l’autre équipe"); await b.fill("#n0", "Chloé"); await b.fill("#n2", "Emma"); await b.click("#tgo");
-await until(() => g(a).phase === "pret", "prêts"); await sleep(400); await shot(b, "04-roles"); await shot(city, "04-ville"); await a.click("#rgo"); await b.click("#rgo"); await until(() => g(city).phase === "duel", "duel");
+await until(() => all.every(p => g(p).phase === "pret"), "prêts"); assert.equal(g(city).look[ib].n, beast.n); assert.equal(g(city).look[ia], 0); await sleep(900); await shot(city, "04-naissance"); await sleep(1800); await shot(b, "04-roles"); await shot(city, "04-ville"); await a.click("#rgo"); await b.click("#rgo"); await until(() => g(city).phase === "duel", "duel");
 await sleep(500); await shot(city, "05-arrivee"); await shot(a, "05-compte"); await until(() => g(city).wait === 0, "départ"); step("équipes, rôles et arrivée sur la ville");
 
 /* ---------- Gestes : plusieurs doigts, envoyés comme de vrais appuis ---------- */
@@ -83,8 +86,8 @@ async function brawl() {
   for (let k = 0; k < 400 && g(city).phase === "duel" && g(city).round === r; k++) {
     const m = mon(ia); if (m.d) { await ev(a, "#down", "pointerdown", 40 + k, .5, .5); continue; }
     if (m.rage >= 100 && !m.ch && !m.b) {
-      await goTo(a, ia, foe(ia), 3, 20); if (g(city).phase !== "duel") break; await ev(a, "#hold0", "pointerdown", 7, .5, .5); await ev(a, "#hold1", "pointerdown", 8, .5, .5); await until(() => mon(ia).ch || g(city).phase !== "duel", "charge"); await sleep(600); if (!blown) { await shot(a, "20-charge"); await shot(city, "20-charge"); }
-      await until(() => mon(ia).b || g(city).phase !== "duel", "souffle"); await sleep(450); if (!blown) { await shot(city, "21-souffle"); await shot(a, "21-souffle"); step("souffle à quatre mains"); } blown = true; await ev(a, "#hold0", "pointerup", 7, .5, .5); await ev(a, "#hold1", "pointerup", 8, .5, .5); await sleep(1300); continue;
+      await goTo(a, ia, foe(ia), 3, 20); if (g(city).phase !== "duel") break; const f0 = frames.get("Ville").length; await ev(a, "#hold0", "pointerdown", 7, .5, .5); await ev(a, "#hold1", "pointerdown", 8, .5, .5); await until(() => mon(ia).ch || g(city).phase !== "duel", "charge"); await sleep(600); if (!blown) { await shot(a, "20-charge"); await shot(city, "20-charge"); }
+      /* une capture peut durer plus longtemps que le souffle : on relit toutes les nouvelles reçues */ await until(() => frames.get("Ville").slice(f0).some(f => f.g?.m?.[ia].b) || g(city).phase !== "duel", "souffle"); await sleep(450); if (!blown) { await shot(city, "21-souffle"); await shot(a, "21-souffle"); step("souffle à quatre mains"); } blown = true; await ev(a, "#hold0", "pointerup", 7, .5, .5); await ev(a, "#hold1", "pointerup", 8, .5, .5); await sleep(1300); continue;
     }
     await goTo(a, ia, foe(ia), 1.95, 12); if (g(city).phase !== "duel") break; await Promise.all([hit(a, 0), hit(a, 1)]); await sleep(500);
   }

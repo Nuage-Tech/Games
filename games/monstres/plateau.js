@@ -46,29 +46,29 @@ const Plateau=(()=>{
     if(e.k==="coup"){
       const small=e.how==="missile";p.flash=small?.5:1;p.squash=small?.05:.22;const y=1.500,x=lerp(p.x,o.x,.32),z=lerp(p.z,o.z,.32);
       if(small){puff(p.x,1.8,p.z,.6,"#6d6a78",1);boom(p.x,1.8,p.z,5);Son("poing");return}
-      if(e.how==="souffle"){boom(p.x,1.5,p.z,10,[M_MON[1-s].b,"#ffffff"]);quake(.35);return}
+      if(e.how==="souffle"){boom(p.x,1.5,p.z,10,[mon(1-s).b,"#ffffff"]);quake(.35);return}
       const big=e.how!=="poing";stop=NG.calm()?0:big?.11:.05;punch=big?1:.45;quake(big?.6:.26);boom(e.how==="immeuble"?p.x:x,y,e.how==="immeuble"?p.z:z,big?26:12);rings.push({x,y,z,to:big?2.600:1.500,c:"#ffffff",t:0,life:.3});
-      if(e.how!=="immeuble")bam(any(big?BIG:HITS),x,z,1-s,big?"#ffd21f":"#ffffff",big);Son(big?"marteau":"poing");if(big)Son("cri"+s,900);
+      if(e.how!=="immeuble")bam(any(big?BIG:HITS),x,z,1-s,big?"#ffd21f":"#ffffff",big);Son(big?"marteau":"poing");if(big)cri(s,900);
     }
     if(e.k==="garde"){p.squash=.08;quake(.12);const x=p.x+Math.cos(p.a)*1.2,z=p.z+Math.sin(p.a)*1.2;ring(x,1.7,z,1.500,"#bfe9ff",.35);bam("BLOQUÉ",x,z,s,"#bfe9ff");Son("garde")}
     if(e.k==="casse"){fall(e.c,e.w,e.v,e.how);lots[e.c]=e.v;quake(e.w===1?.09:.3);Son(e.w===1?"ecrase":"casse",90)}
-    if(e.k==="arrache"){const x=LOTX(e.c),z=LOTZ(e.c);lots[e.c]=0;dust(x,z,12,1,1.500);for(let i=0;i<10;i++)bit(x,.4,z,2.500,4,.26,"#7a7482");p.carry=.05;p.k=e.w;p.seed=e.c;quake(.3);Son("arrache");Son("cri"+s,1500);bam("CRAAAC !",x,z,s,"#ffd21f")}
+    if(e.k==="arrache"){const x=LOTX(e.c),z=LOTZ(e.c);lots[e.c]=0;dust(x,z,12,1,1.500);for(let i=0;i<10;i++)bit(x,.4,z,2.500,4,.26,"#7a7482");p.carry=.05;p.k=e.w;p.seed=e.c;quake(.3);Son("arrache");cri(s,1500);bam("CRAAAC !",x,z,s,"#ffd21f")}
     if(e.k==="lance"){p.armT=[1,1];p.carry=0;p.k=0;Son("lance")}
     if(e.k==="impact"){const f=prj.get(e.id),y=e.hit==="monstre"?1.600:.6;prj.delete(e.id);boom(e.x,y,e.y,34);dust(e.x,e.y,20,1.300,3.200);for(let i=0;i<26;i++)bit(e.x,y+R(0,1.500),e.y,5,6.5,.42,i%3?Monde.WALL[(Monde.H(f?f.seed:1,1+(i&1))*8)|0]:"#7a7482");ring(e.x,.3,e.y,4.200,"#ffe9b0",.6);ring(e.x,.5,e.y,2.600,"#ffffff",.35);
       flash={c:"#ffffff",t:.12};stop=NG.calm()?0:.13;punch=1;quake(.95);Son("impact");bam(any(BIG),e.x,e.y,s,"#ffd21f",true)}
     if(e.k==="bond"){dust(p.x,p.z,7,.8,1.6);Son("bond")}
     if(e.k==="atterrit"){p.squash=.3;ring(p.tx,.2,p.tz,3,"#ffffff",.45);dust(p.tx,p.tz,14,1,3);quake(.55);Son("casse");crack(p.tx,p.tz,1.500)}
     if(e.k==="terre"){quake(.7);dust(p.x,p.z,12,1,2.200);crack(p.x,p.z,1.700);say(s,"À terre !","Tapez vite sur votre téléphone")}
-    if(e.k==="debout"){ring(p.x,.3,p.z,2,"#ffffff",.4);Son("cri"+s,900)}
-    if(e.k==="charge"){Son("charge");say(1-s,"Attention !",M_MON[s].n+" prend son souffle")}
-    if(e.k==="souffle"){beams[e.t]={t:0};flash={c:M_MON[s].b,t:.18};quake(.6);Son("souffle");Son("cri"+s);bam("RRRAAAAH !",p.x,p.z,s,M_MON[s].b,true)}
+    if(e.k==="debout"){ring(p.x,.3,p.z,2,"#ffffff",.4);cri(s,900)}
+    if(e.k==="charge"){Son("charge");say(1-s,"Attention !",`${esc(mon(s).n)} prépare « ${esc(mon(s).att)} »`)}
+    if(e.k==="souffle"){beams[e.t]={t:0};flash={c:mon(s).b,t:.18};quake(.6);Son("souffle");cri(s);bam(mon(s).cri,p.x,p.z,s,mon(s).b,true)}
     if(e.k==="helico"){Son("helico");if(e.o===undefined)say(s,"L’armée arrive !","Chassez l’hélicoptère sur votre téléphone",2400)}
     if(e.k==="helicofin"){const h=[...helis.values()].find(h=>h.team===e.t);if(h){boom(h.x,h.y,h.z,20);for(let i=0;i<8;i++)bit(h.x,h.y,h.z,3,3,.22,"#5e7a35");ring(h.x,h.y,h.z,2,"#ffe9b0")}Son("impact")}
     if(e.k==="missile"){const h=helis.get(e.id);if(h)shots.push({a:[h.x,h.y,h.z],team:e.t,t:0})}
     if(e.k==="subite"){Son("go");[0,1].forEach(s=>say(s,"Égalité !","Le prochain coup décide",2600))}
     if(e.k==="fin"){
       const w=e.w,l=1-w;clearBeams();if(!g.last||g.last.how!=="ko"){Son("victoire");ko={t:0,at:Date.now(),w,l,soft:true};return}
-      ko={t:0,at:Date.now(),w,l};stop=.25;flash={c:"#ffffff",t:.3};quake(1.300);boom(mo[l].x,1.500,mo[l].z,40);ring(mo[l].x,.4,mo[l].z,6,"#ffffff",.9);Son("ko");Son("cri"+sideOf(l),1);setTimeout(()=>{Son("victoire");Son("cri"+sideOf(w))},2100);
+      ko={t:0,at:Date.now(),w,l};stop=.25;flash={c:"#ffffff",t:.3};quake(1.300);boom(mo[l].x,1.500,mo[l].z,40);ring(mo[l].x,.4,mo[l].z,6,"#ffffff",.9);Son("ko");cri(sideOf(l),1);setTimeout(()=>{Son("victoire");cri(sideOf(w))},2100);
     }
   }
   const clearBeams=()=>{beams=[null,null]};
@@ -81,7 +81,7 @@ const Plateau=(()=>{
 
   /* ---------- Image par image ---------- */
   function pose(m,t,dt){
-    const x0=m.x,z0=m.z,k=1-Math.exp(-dt*11);m.x+=(m.tx-m.x)*k;m.z+=(m.tz-m.z)*k;m.a+=ang(m.a,m.ta)*(1-Math.exp(-dt*13));m.t=T+t*1.700;
+    const x0=m.x,z0=m.z,k=1-Math.exp(-dt*11);m.x+=(m.tx-m.x)*k;m.z+=(m.tz-m.z)*k;m.a+=ang(m.a,m.ta)*(1-Math.exp(-dt*13));m.t=T+t*1.700;if(m.born<1)m.born=Math.min(1,m.born+dt*.62);
     const v=dt?Math.hypot(m.x-x0,m.z-z0)/dt:0,air=m.airLeft>0;m.go+=((air||m.d?0:clamp(v/2,0,1))-m.go)*Math.min(1,dt*9);const w=m.walk;m.walk+=v*dt*2.700;
     if(m.go>.3&&Math.floor(w/PI)!==Math.floor(m.walk/PI)){const s=Math.floor(m.walk/PI)%2?1:-1,fx=m.x-Math.sin(m.a)*.55*s,fz=m.z+Math.cos(m.a)*.55*s;quake(.05);Son("pas",120);puff(fx,.1,fz,.35,"#cfc3b6",.7,.6);if(marks.length>46)marks.shift();marks.push({x:fx,z:fz,r:.34,a:m.a,k:0})}
     if(air){m.airLeft-=dt;m.h=Math.sin(PI*clamp(1-m.airLeft/.65,0,1))*2.600}else m.h=Math.max(0,m.h-dt*9);
@@ -92,6 +92,7 @@ const Plateau=(()=>{
   function camera(dt,now){
     const top={x:0,y:0,z:0,yaw:0,pitch:PI/2-.0005,dist:overhead(),roll:0},play=g.phase==="duel";let c=top,k=1-Math.exp(-dt*3.500);
     if(ko&&ko.t<(ko.soft?2.500:5.200)){const l=mo[ko.soft?ko.w:ko.l];c={x:l.x*.9,y:1,z:l.z*.9,yaw:.6+T*.35,pitch:.62,dist:9.5,roll:0};k=1-Math.exp(-dt*2.600)}
+    else if(scene&&!play){const m=mo[scene.t],s=sideOf(scene.t);c={x:m.x,y:1.450,z:m.z,yaw:(s?-.35:PI-.35)+Math.sin(T*.5)*.2,pitch:.42,dist:7.6,roll:0};k=1-Math.exp(-dt*2)}
     else if(!play){c={x:Math.sin(T*.13)*1.5,y:0,z:Math.cos(T*.11)*3,yaw:T*.12,pitch:.78+Math.sin(T*.2)*.1,dist:Math.max(21,13*H/W*.9),roll:0};k=1-Math.exp(-dt*1.600)}
     else{
       const w=(waitEnd-now)/1000,q=1-clamp((w-1.500)/3.500,0,1);
@@ -111,19 +112,19 @@ const Plateau=(()=>{
     for(let i=0;i<32;i++){wob[i]=Math.max(0,wob[i]-dt*1.600);Monde.lot(S,i,lots[i],was[i],wob[i]?Math.sin(wob[i]*26)*wob[i]:0)}
     drive(dt,play||ko);cars.forEach(c=>Monde.car(S,c,c.flat));
     for(const m of marks){if(m.k){for(let i=0;i<7;i++){const a=m.a+i*.9;S.push().move(m.x+Math.cos(a)*m.r*.5,.025,m.z+Math.sin(a)*m.r*.5).turnY(a).size(m.r*(.6+(i%3)*.2),.02,.1);S.box("#1a1a28");S.pop()}S.push().move(m.x,.02,m.z).size(m.r*.9,.02,m.r*.9);S.tube("#2a2a3a");S.pop()}else{S.push().move(m.x,.03,m.z).turnY(m.a).size(m.r*1.700,.02,m.r*1.200);S.tube("#40405a");S.pop()}}
-    const mouth=mo.map((m,t)=>Monde.monster(S,sideOf(t),m,m.seed||0));
+    const mouth=mo.map((m,t)=>scene&&!play&&t!==scene.t?[0,0,0]:Monde.monster(S,mon(sideOf(t)).look,m,m.seed||0));
     prj.forEach(f=>{f.d+=dt*9;f.x+=Math.cos(f.a)*dt*9;f.z+=Math.sin(f.a)*dt*9;const q=clamp(f.d/f.r,0,1);S.push().move(f.x,1.200+Math.sin(q*PI)*2+(1-q)*1.500,f.z).turnY(f.a).turnZ(-f.d*1.100).size(.92);Monde.tower(S,0,-1,0,f.k,f.k,f.seed,0);S.pop();if(Math.random()<dt*50)puff(f.x,2.200,f.z,.5,"#e9dccb",.5,.7)});
     /* hélicoptères */
     helis.forEach(h=>{h.in-=dt;const m=mo[h.team],a=T*.9+h.id*2.100,go=h.in>0?1-Math.exp(-dt*2.200):1-Math.exp(-dt*5);h.x+=(m.x+Math.cos(a)*1.900-h.x)*go;h.z+=(m.z+Math.sin(a)*1.900-h.z)*go;h.y+=(3.600+Math.sin(T*3+h.id)*.12-h.y)*go;const f=Math.atan2(m.z-h.z,m.x-h.x);h.a+=ang(h.a,f)*Math.min(1,dt*6);Monde.heli(S,h.x,h.y,h.z,h.a,T);S.glow(h.x,h.y-.2,h.z,.3+.1*Math.sin(T*12),"#ff3020",.8)});
     shots=shots.filter(s=>(s.t+=dt*3.200)<1);shots.forEach(s=>{const m=mo[s.team],q=s.t,x=lerp(s.a[0],m.x,q),y=lerp(s.a[1],1.6,q),z=lerp(s.a[2],m.z,q);S.push().move(x,y,z).size(.16);S.ball("#ffb01f",3);S.pop();S.glow(x,y,z,.5,"#ff8a1f");if(Math.random()<dt*60)puff(x,y,z,.2,"#ffffff",.2,.5)});
     /* souffle : il s'allonge, ondule et éclaire la ville */
     let beam=null,bc="#fff";beams.forEach((b,t)=>{if(!b)return;b.t+=dt;const m=mo[t];if(b.t>1.700||(play&&!m.b&&b.t>.4)){beams[t]=null;return}
-      const c=M_MON[g.side[t]].b,o=mouth[t],len=Math.min(24,b.t*17),w=(b.t<.12?b.t/.12:b.t>1.450?(1.700-b.t)/.25:1)*(1+Math.sin(T*60)*.1),dx=Math.cos(m.a),dz=Math.sin(m.a);beam=[o[0],o[2],m.a,len];bc=c;quake(.3);
+      const c=mon(g.side[t]).b,o=mouth[t],len=Math.min(24,b.t*17),w=(b.t<.12?b.t/.12:b.t>1.450?(1.700-b.t)/.25:1)*(1+Math.sin(T*60)*.1),dx=Math.cos(m.a),dz=Math.sin(m.a);beam=[o[0],o[2],m.a,len];bc=c;quake(.3);
       S.push().move(o[0]+dx*len/2,o[1],o[2]+dz*len/2).turnY(m.a).turnZ(-PI/2);S.push().size(.62*w,len,.62*w);S.tube("#ffffff",3);S.pop();S.pop();
       for(let i=0;i<=len*2.200;i++){const q=i/2.200;S.glow(o[0]+dx*q,o[1],o[2]+dz*q,(1.250+Math.sin(q*3-T*30)*.25)*w,c,.55)}
       for(let i=0;i<4;i++){const q=len*((T*1.600+i/4)%1);S.glow(o[0]+dx*q,o[1],o[2]+dz*q,1.500*w,"#ffffff",.5,true)}
       S.glow(o[0]+dx*len,o[1],o[2]+dz*len,3*w,c,1);S.glow(o[0],o[1],o[2],2*w,c,1);if(Math.random()<dt*60)bit(o[0]+dx*len*R(.1,1),1.2,o[2]+dz*len*R(.1,1),4,5,.2,c,{hot:1,life:.6})});
-    mo.forEach((m,t)=>{const c=M_MON[sideOf(t)].b,o=mouth[t];if(m.charge>.05){for(let i=0;i<14;i++){const a=i*2.4+T*2,q=1-(T*1.700+i/14)%1,r=q*3.200;S.glow(o[0]+Math.cos(a)*r,o[1]+Math.sin(a*1.700)*r*.4,o[2]+Math.sin(a)*r,.3*(1-q)+.12,c,m.charge)}S.glow(o[0],o[1],o[2],m.charge*(1.700+Math.sin(T*40)*.2),c,1)}
+    mo.forEach((m,t)=>{const c=mon(sideOf(t)).b,o=mouth[t];if(m.charge>.05){for(let i=0;i<14;i++){const a=i*2.4+T*2,q=1-(T*1.700+i/14)%1,r=q*3.200;S.glow(o[0]+Math.cos(a)*r,o[1]+Math.sin(a*1.700)*r*.4,o[2]+Math.sin(a)*r,.3*(1-q)+.12,c,m.charge)}S.glow(o[0],o[1],o[2],m.charge*(1.700+Math.sin(T*40)*.2),c,1)}
       else if(m.rage>=100&&play)for(let i=0;i<5;i++){const q=(T*.9+i/5)%1,a=i*2.500;S.glow(m.x+Math.cos(a)*1.100,.4+q*2.800,m.z+Math.sin(a)*1.100,.34*(1-q),c,.9)}});
     bits=bits.filter(b=>(b.t+=dt)<b.life);bits.forEach(b=>{b.vy-=15*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.a+=b.va*dt;b.b+=b.va*.7*dt;if(b.y<b.s*.4){b.y=b.s*.4;b.vy*=-.38;b.vx*=.55;b.vz*=.55;b.va*=.4;if(Math.abs(b.x)>5.300||Math.abs(b.z)>10.300)b.life=0}
       const q=Math.min(1,(b.life-b.t)*3)*b.s;S.push().move(b.x,b.y,b.z).turnY(b.a).turnZ(b.b).size(q*1.200,q*b.q,q);S.box(b.c,b.hot?3:0);S.pop();if(b.hot)S.glow(b.x,b.y,b.z,q*2.200,b.c,.7)});
@@ -138,7 +139,7 @@ const Plateau=(()=>{
     if(play){
       const left=g.paused?g.left:Math.max(0,endAt-now),s=Math.ceil(left/1000),txt=g.sudden?"!":NG.mmss(s);sides.forEach(e=>{const c=e.querySelector(".clock");if(c.textContent!==txt){c.textContent=txt;c.classList.toggle("hot",g.sudden||s<=30)}});
       const w=Math.ceil((waitEnd-now)/1000);if(w>0&&w<4&&w!==lastBip&&!g.paused){lastBip=w;Son("bip");sides.forEach((_,i)=>say(i,String(w),"",800))}
-      if(w<=0&&lastBip>0){lastBip=0;Son("go");[0,1].forEach(i=>{say(i,"À l’attaque !","",900);Son("cri"+i)});mo.forEach(m=>{m.shout=1})}
+      if(w<=0&&lastBip>0){lastBip=0;Son("go");[0,1].forEach(i=>{say(i,"À l’attaque !","",900);cri(i)});mo.forEach(m=>{m.shout=1})}
       sides.forEach((e,i)=>{const m=mo[teamOf(i)];e.hp_??=e.querySelector(".hp i");e.gh_??=e.querySelector(".hp u");e.rg_??=e.querySelector(".rg i");e.hp_.style.transform=`scaleX(${m.hp/180})`;e.gh_.style.transform=`scaleX(${m.sh/180})`;e.rg_.style.transform=`scaleX(${m.rage/100})`;e.classList.toggle("full",m.rage>=100);e.classList.toggle("low",m.hp<45)});
     }
   }
@@ -149,9 +150,10 @@ const Plateau=(()=>{
   function texts(){
     if(ko)ko.t=(Date.now()-ko.at)/1000;
     $("board").dataset.p=g.phase;
+    if(scene&&g.phase!=="duel"){[0,1].forEach(s=>put(s,""));return}
     sides.forEach((el,s)=>{
-      el.style.setProperty("--c",M_MON[s].c);el.style.setProperty("--b",M_MON[s].b);el.querySelector(".nom").textContent=M_MON[s].n;const t=teamOf(s);
-      if(g.phase==="equipes")put(s,`<b>${M_MON[s].n}</b>${t<0?"<p>Choisissez ce monstre sur votre téléphone, et installez-vous de ce côté.</p>":`<p>${g.names[t].map(esc).join(", ")}</p><span class="ok">À vos places</span>`}`);
+      el.style.setProperty("--c",mon(s).c);el.style.setProperty("--b",mon(s).b);el.querySelector(".nom").textContent=mon(s).n;const t=teamOf(s);
+      if(g.phase==="equipes")put(s,t<0?(g.forge||[]).some(Boolean)?"<b>Un monstre est en train de naître…</b>":`<b>Place libre</b><p>Choisissez ou inventez votre monstre sur votre téléphone.</p>`:`<b>${esc(mon(s).n)}</b><p>${g.names[t].map(esc).join(", ")}</p><span class="ok">Installez-vous de ce côté</span>`);
       if(g.phase==="pret"){
         if(g.fall>1500&&g.last){const w=g.last.w===t;put(s,ko&&ko.t<1.700&&!ko.soft?`<b class="ko">K.-O. !</b>`:`<b>${w?"Manche gagnée !":g.last.how==="ko"?"Au tapis…":"Manche perdue"}</b>${pips(t)}`)}
         else put(s,`<b>Manche ${g.round+1}</b>${pips(t)}<p>${rolesOf(g.names[t],g.round).map(([r,n])=>`${esc(n)} : ${M_ROLE[r].n.toLowerCase()}`).join("<br>")}</p>${g.ready[t]?'<span class="ok">Prêts</span>':"<p>Touchez « Prêts » sur votre téléphone</p>"}`);
@@ -167,6 +169,12 @@ const Plateau=(()=>{
     [0,1].forEach(t=>{const s=sideOf(t);Object.assign(mo[t],Monde.pose(),{x:0,z:s?-8.600:8.600,a:s?PI/2:-PI/2,hp:180,sh:180,rage:0,armT:[0,0],airLeft:0,gd:0,d:0,ch:0,b:0,shout:0});Object.assign(mo[t],{tx:mo[t].x,tz:mo[t].z,ta:mo[t].a})});
   }
   const fresh=()=>{const l=demo.concat(demo.slice().reverse());reset(l)};
+  /** Une équipe vient de choisir : son monstre se construit au milieu de la ville, puis pousse son cri. */
+  let vus=["",""],scene=null;   /* scene : naissance en cours, { t, fin } */
+  function naissance(first){
+    [0,1].forEach(t=>{const k=g.names[t]?JSON.stringify(g.look[t]):"",m=mo[t];if(k===vus[t])return;vus[t]=k;if(!k||first||g.phase==="duel")return;
+      if(typeof g.look[t]==="object"){m.born=0;const s=sideOf(t);scene={t,fin:Date.now()+3600};Object.assign(m,{x:0,z:s?-1.900:1.900,tx:0,tz:s?-1.900:1.900});Object.assign(cam,{x:0,y:1.300,z:m.z,yaw:s?.5:PI+.5,pitch:.5,dist:11});setTimeout(()=>{scene=null;if(on&&g&&g.phase!=="duel")texts()},3600)}clearTimeout(m.cri_);m.cri_=setTimeout(()=>{if(!on||!g||!g.names[t])return;const s=sideOf(t);m.shout=1.300;cri(s);quake(.5);ring(m.x,.3,m.z,4,mon(s).b,.7);dust(m.x,m.z,10,1,2.500);bam(mon(s).cri,m.x,m.z,s,mon(s).b,true)},typeof g.look[t]==="object"?1650:250)});
+  }
   function state(st){
     const first=!g;g=st.g;const now=Date.now();
     if(!S){try{S=Scene(cv)}catch(e){S=null}if(!S){$("board").classList.remove("hide");put(0,"<b>Oh non !</b><p>Ce téléphone ne sait pas afficher la ville en 3D. Créez la partie depuis un autre téléphone.</p>");return}}
@@ -190,9 +198,9 @@ const Plateau=(()=>{
     /* entre deux manches, la ville se reconstruit une fois la chute montrée */
     clearTimeout(later);
     if((g.phase==="pret"||g.phase==="end")&&g.last){const f=g.fall||0;later=setTimeout(()=>{if(!g)return;texts();if(g.phase==="pret")later=setTimeout(()=>{if(g&&g.phase==="pret"){g.fall=0;fresh();[0,1].forEach(t=>{const s=g.side[t];Object.assign(mo[t],{tz:s?-1.900:1.900,z:s?-1.900:1.900})});texts()}},Math.max(0,f-1750))},ko&&ko.t<1.700?1750:0)}
-    if(g.phase!=="duel")texts();
+    naissance(first);if(g.phase!=="duel")texts();
   }
-  function off(){on=false;cancelAnimationFrame(raf);clearTimeout(later);g=null;round=-1;ko=null;$("bams").innerHTML="";$("board").classList.add("hide")}
+  function off(){on=false;cancelAnimationFrame(raf);clearTimeout(later);g=null;round=-1;ko=null;vus=["",""];scene=null;$("bams").innerHTML="";$("board").classList.add("hide")}
   addEventListener("resize",()=>{if(on)resize()});
   return{state,stop:off};
 })();

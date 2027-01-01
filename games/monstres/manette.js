@@ -1,12 +1,13 @@
 /*
  * Monstres en ville, téléphone d'équipe : votre monstre vu de dos, et ses commandes. Une moitié pour les jambes, l'autre pour les bras.
- * Le décor n'est qu'un décor : ni l'adversaire ni les vraies rues. Seuls les gestes partent au serveur.
+ * Le décor n'est qu'un décor, sans les vraies rues. L'adversaire y apparaît seulement quand il est devant et tout près ; plus loin, il faut regarder la ville.
+ * Seuls les gestes partent au serveur.
  */
 const Manette=(()=>{
   const $=id=>document.getElementById(id),PI=Math.PI,cv=$("dos"),box=$("ctl"),legs=$("legs"),arms=$("arms"),ringEl=$("ring"),knob=$("knob"),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   let S,tried=false,g=null,on=false,raf=0,last=0,T=0,round=-1,seen=0,waitEnd=0,bip=0,jumpEnd=0,timer=0,quality=1,slow=16,frames=0,hintT=0;
   let stick={x:0,y:0},sent="",sentAt=0,keys={},swats=new Set(),holds=[false,false],chargeAt=0,fired=0,road=0,lean=0,shake=0,shots=[],dust=[];
-  let m=Monde.pose();Object.assign(m,{armT:[0,0],airLeft:0});let near=0,nearK=0,helis=new Map(),fly=null;
+  let m=Monde.pose();Object.assign(m,{armT:[0,0],airLeft:0});let near=0,nearK=0,helis=new Map(),fly=null,foe=null;
   const live=()=>g&&g.phase==="duel"&&!g.paused&&Date.now()>=waitEnd,send=o=>room.send({...o,r:g.round});
   const ready=()=>live()&&!g.down&&!g.beam&&!g.charge;
 
@@ -98,8 +99,9 @@ const Manette=(()=>{
     S.push().move(0,0,q);S.push().move(0,-.5,-2.500).size(10,1,25);S.box("#888888",4);S.pop();for(const s of [-1,1])for(let k=0;k<7;k++){const id=((k-row)*2+(s>0?1:0)+4000)%997,v=Monde.H(id,1)<.45?2:Monde.H(id,2)<.4?3:1;S.push().move(s*3.750-LOTX(0),0,3.750-k*2.500-LOTZ(0));if(v===1){S.push().move(LOTX(0),.4,LOTZ(0)).size(1.4,.7,1.4);S.box(Monde.WALL[id%8],1);S.pop();S.push().move(LOTX(0),1.050,LOTZ(0)).size(1.7,.6,1.7);S.pyr("#d9482f");S.pop()}else{S.push().move(LOTX(0),0,LOTZ(0));Monde.tower(S,0,0,0,v,v,id,0);S.pop()}S.pop()}S.pop();
     for(let k=0;k<7;k++)for(const s of [-1,1]){const id=((k-row)*2+(s>0?1:0)+4000)%997;if(Monde.H(id,9)<.6){S.push().move(s*1.250,.04,3.750-k*2.500+q).size(1.7,.06,1.7);S.box(Monde.H(id,10)<.7?"#86cc5c":"#d8c49a");S.pop()}}
     /* le bâtiment à portée se dresse devant le monstre */
-    nearK+=((g.near&&!g.carry?1:0)-nearK)*Math.min(1,dt*9);if(g.near)near=g.near;if(nearK>.03){S.push().move(0,(nearK-1)*3,-2.500);S.tint("#ffffff",.16+.12*Math.sin(T*9));Monde.tower(S,0,0,0,near,near,5,0);S.tint("#fff",0);S.pop()}
+    nearK+=((g.near&&!g.carry&&!(g.foe&&g.foe.r<2.6)?1:0)-nearK)*Math.min(1,dt*9);if(g.near)near=g.near;if(nearK>.03){S.push().move(0,(nearK-1)*3,-2.500);S.tint("#ffffff",.16+.12*Math.sin(T*9));Monde.tower(S,0,0,0,near,near,5,0);S.tint("#fff",0);S.pop()}
     if(fly){fly.t+=dt;if(fly.t>.8)fly=null;else{S.push().move(0,3+fly.t*5,-1-fly.t*17).turnX(-fly.t*7).size(.95);Monde.tower(S,0,-1,0,fly.k,fly.k,m.seed||5,0);S.pop()}}
+    rival(dt);
     const o=Monde.monster(S,mon(g.side[g.team]).look,m,m.seed||5),col=mon(g.side[g.team]).b;let beam=null;
     if(m.charge>.05){for(let i=0;i<14;i++){const a=i*2.400+T*2,q=1-(T*1.700+i/14)%1,r=q*3.200;S.glow(o[0]+Math.cos(a)*r,o[1]+Math.sin(a)*r,o[2],.25*(1-q)+.12,col,m.charge)}S.glow(o[0],o[1]+.2,o[2],m.charge*1.900,col)}
     if(g.beam||fired){beam=[0,o[2],m.a,18];quake(.3);S.push().move(o[0]+Math.cos(m.a)*9,o[1],o[2]+Math.sin(m.a)*9).turnY(m.a).turnZ(-PI/2).size(.6,18,.6);S.tube("#ffffff",3);S.pop();for(let i=0;i<34;i++){const q=i*.5;S.glow(o[0]+Math.cos(m.a)*q,o[1],o[2]+Math.sin(m.a)*q,1.200+Math.sin(q*3-T*30)*.2,col,.55)}}
@@ -113,6 +115,20 @@ const Manette=(()=>{
     S.end({x:cam.x+r(-sh,sh),y:cam.y+r(-sh,sh),z:cam.z,yaw:0,pitch:cam.pitch,dist:cam.dist,fov:.82,roll:-lean*.035+r(-sh,sh)*.1},{poils:quality<.8?4:6,time:T,dim:Math.max(m.charge,g.beam||fired?.9:0),beam,beamC:col,clear:[.53,.82,.94,1]});
     helis.forEach(h=>{const p=S.screen(h.x,h.y,h.z);h.sx=p[0];h.sy=p[1]});
   }
+
+  /** Le monstre adverse, devant soi : il arrive du fond de la rue et repart de même. */
+  function rival(dt){
+    const f=g.foe;if(f&&!foe)foe={k:0,r:f.r+2.5,b:f.b,a:f.a,p:Object.assign(Monde.pose(),{armT:[0,0],air:0})};if(!foe)return;
+    const q=Math.min(1,dt*11),e=Math.min(1,dt*14),p=foe.p;foe.k=clamp(foe.k+(f?dt*5:-dt*4),0,1);if(!f&&foe.k<=0){foe=null;return}
+    if(f){foe.r+=(f.r-foe.r)*q;foe.b+=(f.b-foe.b)*q;foe.a+=Math.atan2(Math.sin(f.a-foe.a),Math.cos(f.a-foe.a))*q}else foe.r+=dt*5;
+    const s=f||{},d=foe.r*1.12+.55;p.t=T+1.7;p.x=Math.sin(foe.b*.75)*d;p.z=-Math.cos(foe.b*.75)*d;p.a=-PI/2+foe.a;p.go+=((s.w?1:0)-p.go)*e;p.walk+=p.go*dt*7;
+    for(const i of [0,1]){p.armT[i]=Math.max(0,p.armT[i]-dt*3.600);const u=1-p.armT[i];p.arm[i]=p.armT[i]?u<.25?u*4:1-(u-.25)/.75:0}
+    if(s.air&&!p.saut)p.air=.65;p.saut=s.air;if(p.air>0){p.air-=dt;p.h=Math.sin(PI*clamp(1-p.air/.65,0,1))*2.200;if(p.air<=0){p.air=0;p.h=0;p.squash=.3;quake(.35)}}
+    p.k=s.c||p.k;p.carry+=((s.c?1:0)-p.carry)*e;p.guard+=((s.g?1:0)-p.guard)*e;p.down+=((s.d?1:0)-p.down)*Math.min(1,dt*7);p.charge+=((s.ch?1:0)-p.charge)*Math.min(1,dt*3);p.mouth+=((s.f?1:s.ch?.5:0)-p.mouth)*e;p.flash=Math.max(0,p.flash-dt*4);p.squash=Math.max(0,p.squash-dt*1.300);
+    const w=mon(g.side[1-g.team]);S.push().move(p.x,0,p.z).size(Math.max(.02,foe.k)).move(-p.x,0,-p.z);const o=Monde.monster(S,w.look,p,7);S.pop();
+    if(p.charge>.05)S.glow(o[0],o[1]+.2,o[2],p.charge*1.900,w.b);
+    if(s.f){quake(.3);for(let i=0;i<30;i++){const u=i*.4;S.glow(o[0]+Math.cos(p.a)*u,o[1],o[2]+Math.sin(p.a)*u,1.100+Math.sin(u*3-T*30)*.2,w.b,.5)}}
+      }
 
   const SAY={debout:"Debout !",garde:"Bloqué !",helico:"L’hélicoptère est sur vous !",helicofin:"Hélicoptère abattu !"};
   function state(st){
@@ -128,6 +144,7 @@ const Manette=(()=>{
   }
   /** Ce que l'on ressent dans les mains. */
   function feel(e){
+    if(foe&&!e.me){const p=foe.p;if(e.k==="coup"){p.flash=e.how==="missile"?.5:1;p.squash=.25;if(e.how!=="missile")for(let i=0;i<9;i++)dust.push({x:p.x+(Math.random()-.5)*1.5,z:p.z+.8,s:.7,t:0})}if(e.k==="garde")p.squash=.12;if(e.k==="poing"){e.arm===2?p.armT=[1,1]:p.armT[e.arm]=1}}
     if(e.me&&e.k==="coup"){if(e.how==="missile"){m.flash=.6;quake(.25);NG.tap(40);Son("missile");const h=[...helis.values()][0];if(h)shots.push({x:h.x||0,t:0});return}m.flash=1;m.squash=.25;quake(e.how==="poing"?.55:1);NG.tap(e.how==="poing"?70:180);Son(e.how==="poing"?"poing":"impact");veil("#ff2a1a")}
     if(!e.me&&e.k==="coup"&&e.how!=="missile"){NG.tap(e.how==="poing"?25:90);if(e.how!=="poing"&&e.how!=="souffle")hint("En plein dedans !")}
     if(e.me&&e.k==="garde"){NG.tap(30);quake(.25);Son("garde")}
@@ -139,7 +156,7 @@ const Manette=(()=>{
     if(e.me&&SAY[e.k])hint(SAY[e.k]);if(e.k==="subite")hint("Égalité ! Le prochain coup décide");
   }
   function veil(c){if(NG.calm())return;const f=$("veil");f.style.background=`radial-gradient(circle,transparent 30%,${c})`;f.animate([{opacity:.85},{opacity:0}],{duration:380,easing:"ease-out"})}
-  function reset(){clearTimeout(hintT);$("ahint").hold=false;stick={x:0,y:0};knob.style.transform="";ringEl.classList.remove("go");lp=null;sent="0,0";keys={};fingers.forEach(f=>clearTimeout(f.hold));fingers.clear();guard=false;holds=[false,false];pads.forEach(p=>p.classList.remove("in"));chargeAt=0;fired=0;helis.clear();swats.clear();shots=[];dust=[];fly=null;bip=0;near=0;nearK=0;Object.assign(m,Monde.pose(),{armT:[0,0],airLeft:0})}
+  function reset(){clearTimeout(hintT);$("ahint").hold=false;stick={x:0,y:0};knob.style.transform="";ringEl.classList.remove("go");lp=null;sent="0,0";keys={};fingers.forEach(f=>clearTimeout(f.hold));fingers.clear();guard=false;holds=[false,false];pads.forEach(p=>p.classList.remove("in"));chargeAt=0;fired=0;helis.clear();swats.clear();shots=[];dust=[];fly=null;foe=null;bip=0;near=0;nearK=0;Object.assign(m,Monde.pose(),{armT:[0,0],airLeft:0})}
   function stop(){if(!on)return;on=false;clearInterval(timer);cancelAnimationFrame(raf);reset();round=-1;g=null;box.classList.add("hide");$("count").className="hide";$("down").classList.add("hide")}
   addEventListener("resize",()=>{if(on)size()});
   return{state,stop,hint:t=>on&&hint(t)};

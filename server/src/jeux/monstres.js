@@ -120,8 +120,10 @@ function gesture(g, t, m, now) {
     me.carry = 0; me.charge = now; me.guard = false; event(g, "charge", { t }); return true;
   }
   if (m.t === "beam") {
-    if (!me.charge || now - me.charge < CHARGE - 150 || me.rage < RAGE) return false;
-    me.charge = 0; me.rage = 0; me.beam = { at: now, until: now + BEAM, next: now + PULSE, dealt: 0 }; g.st[t].souffles++; event(g, "souffle", { t }); return true;
+    if (!me.charge || me.rage < RAGE) return false;
+    /* le réseau a retardé le début de la charge : le souffle partira dès qu'elle sera complète */
+    if (now - me.charge < CHARGE - 150) { if (now - me.charge < CHARGE / 2) return false; me.soon = me.charge; return "muet"; }
+    spit(g, t, now); return true;
   }
   if (m.t === "swat") {
     const h = g.heli.find(h => h.id === m.id && h.t === t && now >= h.at); if (!h) return false;
@@ -248,8 +250,10 @@ function fly(g, dt, now) {
     if (hit) { event(g, "impact", { t: p.t, id: p.id, x: r2(p.x), y: r2(p.y), hit, w: p.k }); g.prj.splice(g.prj.indexOf(p), 1); if (g.phase !== "duel") return; }
   }
 }
+function spit(g, t, now) { const m = g.m[t]; m.charge = m.soon = 0; m.rage = 0; m.beam = { at: now, until: now + BEAM, next: now + PULSE, dealt: 0 }; g.st[t].souffles++; event(g, "souffle", { t }); }
 function breath(g, t, now) {
-  const m = g.m[t], b = m.beam; if (!b) return;
+  const m = g.m[t]; if (m.charge && m.soon === m.charge && now - m.charge >= CHARGE - 150) spit(g, t, now);
+  const b = m.beam; if (!b) return;
   while (g.phase === "duel" && m.beam && b.next <= now && b.next <= b.until) {
     const far = (b.next - b.at) / 1000 * 16, c = Math.cos(m.a), s = Math.sin(m.a), on = (x, y, w) => { const dx = x - m.x, dy = y - m.y, f = dx * c + dy * s; return f > .3 && f < far && Math.abs(dx * s - dy * c) < w; };
     g.lots.forEach((v, i) => { if (v && on(lotX(i), lotY(i), 1)) wreck(g, t, i, 9, "souffle"); }); m.rage = 0;   /* le souffle ne recharge pas la rage */
@@ -298,7 +302,7 @@ export function presence(g, i, on, now = Date.now()) {
     g.next = g.next.map(x => x + d); g.heli.forEach(h => { h.at += d; h.shot += d; });
     g.m.forEach(m => {
       m.arm = m.arm.map(x => x + d); m.last = m.last.map(x => x + d);
-      for (const k of ["jump", "stun", "safe", "down", "charge"]) if (m[k]) m[k] += d;
+      for (const k of ["jump", "stun", "safe", "down", "charge", "soon"]) if (m[k]) m[k] += d;
       if (m.air) { m.air.at += d; m.air.until += d; } if (m.beam) { m.beam.at += d; m.beam.until += d; m.beam.next += d; }
     });
   }

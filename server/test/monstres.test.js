@@ -150,3 +150,8 @@ test("équipes avec un monstre inventé : côtés différents, couleurs différe
   g = jeu.start(3, jeu.options()); for (const look of [2, "moi", { n: "x" }, null]) assert.ok(!jeu.act(g, 1, { t: "team", names: ["A", "B"], look }, T));
   assert.ok(jeu.act(g, 1, { t: "team", names: ["A", "B"], look: 1 }, T)); assert.ok(!jeu.act(g, 2, { t: "team", names: ["C", "D"], look: 1 }, T), "monstre pris");
 });
+
+test("souffle demandé trop tôt à cause du réseau : il part quand la charge est complète", () => {
+  const g = duel(6), t = g.t0; g.m[0].rage = 100; A(g, 1, { t: "charge", on: true }, t); assert.equal(A(g, 1, { t: "beam" }, t + 600), "muet"); run(g, t, 800); assert.equal(g.m[0].beam, null); run(g, t + 800, 200); assert.ok(g.m[0].beam); assert.equal(g.st[0].souffles, 1);
+  const h = duel(6); h.m[0].rage = 100; A(h, 1, { t: "charge", on: true }, t); A(h, 1, { t: "beam" }, t + 600); A(h, 1, { t: "charge", on: false }, t + 700); run(h, t + 700, 1500); assert.equal(h.m[0].beam, null, "doigt levé avant la fin");
+});

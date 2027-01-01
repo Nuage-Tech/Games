@@ -85,6 +85,7 @@ async function brawl() {
   const r = g(city).round;
   for (let k = 0; k < 400 && g(city).phase === "duel" && g(city).round === r; k++) {
     const m = mon(ia); if (m.d) { await ev(a, "#down", "pointerdown", 40 + k, .5, .5); continue; }
+    if (g(city).heli.some(h => h.t === ia && h.in === 0)) await a.keyboard.press("h");   /* sinon les missiles finissent par lui coûter la manche */
     if (m.rage >= 100 && !m.ch && !m.b) {
       await goTo(a, ia, foe(ia), 3, 20); if (g(city).phase !== "duel") break; const f0 = frames.get("Ville").length; await ev(a, "#hold0", "pointerdown", 7, .5, .5); await ev(a, "#hold1", "pointerdown", 8, .5, .5); await until(() => mon(ia).ch || g(city).phase !== "duel", "charge"); await sleep(600); if (!blown) { await shot(a, "20-charge"); await shot(city, "20-charge"); }
       /* une capture peut durer plus longtemps que le souffle : on relit toutes les nouvelles reçues */ await until(() => frames.get("Ville").slice(f0).some(f => f.g?.m?.[ia].b) || g(city).phase !== "duel", "souffle"); await sleep(450); if (!blown) { await shot(city, "21-souffle"); await shot(a, "21-souffle"); step("souffle à quatre mains"); } blown = true; await ev(a, "#hold0", "pointerup", 7, .5, .5); await ev(a, "#hold1", "pointerup", 8, .5, .5); await sleep(1300); continue;

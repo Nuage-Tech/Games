@@ -34,10 +34,12 @@ await a.click("[data-w='0']"); await a.fill("#n0", "Alice"); await a.fill("#n1",
 await b.fill("#n0", "bruno"); await b.fill("#n1", "David"); await b.click("#tgo"); await b.waitForSelector("text=Ce prénom est déjà dans l’autre équipe"); await b.fill("#n0", "Chloé"); await b.fill("#n2", "Emma"); await b.click("#tgo"); await until(() => g(a).phase === "pret", "prêts");
 
 const pick = async (p, w) => { await p.waitForSelector(`#rwho [data-w="${w}"]:not(:disabled)`, { timeout: 20000 }); await p.click(`#rwho [data-w="${w}"]`); };
-const turn = () => until(() => g(board).phase === "ordres" || g(board).phase === "pret" || g(board).phase === "end", "tour suivant", 700);
+/** Attend un tour nouveau, reçu par les trois téléphones : en ligne, la réponse à « Prêts ! » et l'état des carnets peuvent tarder. */
+let seen = "0.0"; const mark = p => `${g(p).round}.${g(p).n}`;
+const turn = async () => { await until(() => ["ordres", "pret", "end"].includes(g(board).phase) && mark(board) !== seen && all.every(p => g(p).phase === g(board).phase && mark(p) === mark(board)), "tour suivant", 700); seen = mark(board); };
 const select = (p, i) => p.click(`[data-a="${i}"]`), walk = async (p, i, x, y) => { await select(p, i); await p.click(`.to[data-x="${x}"][data-y="${y}"]`); }, up = p => p.click("#bgo");
 const swap = async (p, i, w, real) => { await select(p, i); await p.click(`#panel [data-w="${w}"]`); await p.click(`#panel [data-real="${real ? 1 : 0}"]`); };
-await pick(a, 1); await pick(b, 0); await shot(a, "04-porteur"); await shot(b, "04-porteur-trois"); await shot(board, "04-gare"); await a.click("#rgo"); await b.click("#rgo"); await until(() => g(board).phase === "ordres", "premier tour"); await sleep(400);
+await pick(a, 1); await pick(b, 0); await shot(a, "04-porteur"); await shot(b, "04-porteur-trois"); await shot(board, "04-gare"); await a.click("#rgo"); await b.click("#rgo"); await until(() => all.every(p => g(p).phase === "ordres"), "premier tour"); await sleep(400);
 
 /* tour 1 : on touche l'agent puis la case ; un agent de trop sur une case est refusé */
 await shot(a, "05-carnet"); await shot(b, "05-carnet"); await shot(board, "05-gare"); await select(a, 1); await shot(a, "06-choix"); await a.click('.to[data-x="1"][data-y="3"]'); await walk(a, 0, 0, 3); await walk(a, 2, 3, 3); await walk(a, 3, 4, 3); await shot(a, "07-ordres"); assert.equal(await a.locator("#panel small:text('marche')").count(), 4);
@@ -61,7 +63,7 @@ await walk(b, 3, 4, 1); await sleep(200); await walk(a, 1, 1, 1); await up(a); c
 await walk(a, 1, 1, 0); await up(a); await up(b); await until(() => g(board).phase === "revel", "dernier tour"); await sleep(2600); await shot(board, "16-livraison"); await until(() => g(board).last, "fin de manche"); assert.deepEqual(g(board).pts, [2, 1]); assert.deepEqual(g(board).last.how, ["livraison", ""]); await sleep(4300); await shot(board, "17-trajet"); await shot(a, "17-attente"); step("mallette livrée, vrai trajet rejoué");
 for (const p of [a, b]) for (const s of frames.get(p.who)) assert.ok(!/"log"|"token"/.test(JSON.stringify(s)), "secret"); for (const s of frames.get("Gare")) if (["ordres", "revel"].includes(s.g?.phase) && !s.g.turn?.over) assert.ok(!/"who"|"plan"|"real"/.test(JSON.stringify(s.g)), "secret de la gare");
 if (!one) for (const r of [1, 2]) {
-  await pick(a, 2); await pick(b, 2); if (r === 1) { await shot(a, "20-manche2"); await shot(board, "20-manche2"); } await a.click("#rgo"); await b.click("#rgo"); await until(() => g(board).phase === "ordres" && g(board).round === r, "manche");
+  await pick(a, 2); await pick(b, 2); if (r === 1) { await shot(a, "20-manche2"); await shot(board, "20-manche2"); } await a.click("#rgo"); await b.click("#rgo"); await until(() => all.every(p => g(p).phase === "ordres" && g(p).round === r), "manche"); seen = mark(board);
   await walk(a, 2, 3, 3); await up(a); await walk(b, 2, 3, 1); await up(b); await turn(); await walk(a, 2, 3, 2); await up(a); await up(b); await turn(); await select(b, 2); await b.click('#panel [data-s="2"]'); await up(b); await up(a); await until(() => g(board).phase === "revel", "fouille"); if (r === 1) { await sleep(2150); await shot(board, "21-trouve"); } await until(() => g(board).round > r, "manche finie", 400);
 }
 await sleep(one ? 2600 : 5400); assert.equal(g(board).phase, "end"); assert.deepEqual(g(board).pts, one ? [2, 1] : [2, 5]); await board.waitForSelector("#again", { timeout: 20000 }); await sleep(2300); for (const [p, n] of [[board, "gare"], [a, "a"], [b, "b"]]) await shot(p, "30-fin-" + n); step(`fin : ${g(board).pts.join(" à ")}`);

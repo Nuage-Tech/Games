@@ -153,7 +153,7 @@ const Atelier=(()=>{
       S.pop()}
     /* visage */
     const g=o.visage,ex=(ped?x+.2:fx)+er*.42,ey=ped?y+r+.34:y+r*.34;
-    if(g==="lunettes"||g==="lunettes_soleil"){const sun=g==="lunettes_soleil",w=er+.16;for(const [u,v,z] of eyes){const ex=u+er*.42,ey=v;if(sun){S.push().move(ex+.1,ey+.02,z).size(.12,w*.8,w);S.ball(NUIT,2);S.pop()}else for(let i=0;i<18;i++){const q=i/18*TAU;B(S,ex+.04,ey+cos(q)*w*.5,z+sin(q)*w*.5,.1,.13,.13,NUIT)}}for(const s of [-1,1]){S.push().move(ex-.4,ey+.06,s*(n===1?.55:.64)).size(.84,.07,.07);S.box(NUIT);S.pop()}}
+    if(g==="lunettes"||g==="lunettes_soleil"){const sun=g==="lunettes_soleil",many=n>3,w=many?.5:er+.16,low=Math.min(...eyes.map(q=>q[1]));for(const [u,v,z] of many?[-1,1].map(q=>[max(...eyes.map(q=>q[0]))+.06,low+.12,q*.29]):eyes){const ex=u+er*.42,ey=v;if(sun){S.push().move(ex+.1,ey+.02,z).size(.12,w*.8,w);S.ball(NUIT,2);S.pop()}else for(let i=0;i<18;i++){const q=i/18*TAU;B(S,ex+.04,ey+cos(q)*w*.5,z+sin(q)*w*.5,.1,.13,.13,NUIT)}}if(!many)for(const s of [-1,1]){S.push().move(ex-.4,ey+.06,s*(n===1?.55:.64)).size(.84,.07,.07);S.box(NUIT);S.pop()}}
     if(g==="moustache")for(const s of [-1,1])for(let i=0;i<5;i++)B(S,mx+.3-i*.05,my+.24+(i>2?(i-2)*.09:-i*.02),s*(.1+i*.14),.24,.24-i*.028,.24,NUIT);
     if(g==="nez_rouge")B(S,mx+.28,my+.34,0,.42,.42,.42,"#ff2a2a");
     if(g==="cache_oeil"&&n>1){const [u,v,z]=eyes[n-1],w=er+.14,cx=u+er*.36;S.push().move(cx,v+.02,z).turnZ(.3).size(.24,w,w);S.ball(NUIT,2);S.pop();if(!ped)for(let i=-6;i<7;i++){const q=z+i*.11;if(abs(i)>1)B(S,cx-.06-q*q*.75,v+.06-i*.05,q,.09,.09,.14,NUIT)}}

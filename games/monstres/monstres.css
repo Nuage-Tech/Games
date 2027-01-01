@@ -20,8 +20,8 @@ h2 small{display:block;margin-top:9px;font:500 .95rem/1.35 Rubik,sans-serif}
 .mons button[aria-checked=true]{opacity:1;border-color:#1c1a33}
 .mons button:disabled{opacity:.25;filter:grayscale(1)}
 .mons img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain}
-.mons .moi{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px;padding:4px 16px 4px 12px;text-align:left;font-size:1.35rem;overflow-wrap:anywhere}
-.mons .moi img{width:104px;height:104px}.mons .moi.vide{opacity:1}.mons .oeuf{width:84px;height:92px;padding:6px 0;animation:oeuf 1.6s ease-in-out infinite}
+.mons .moi{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:4px 10px;text-align:left;font-size:1.35rem;overflow-wrap:anywhere}
+.mons .moi img{width:84px;height:84px}.mons .moi.vide{opacity:1}.mons .oeuf{width:84px;height:92px;padding:6px 0;animation:oeuf 1.6s ease-in-out infinite}
 @keyframes oeuf{0%,60%,100%{transform:none}68%,84%{transform:rotate(-7deg)}76%,92%{transform:rotate(7deg)}}
 .mons button.autre{grid-column:1/-1;min-height:0;padding:8px;background:none;color:#1c1a33;opacity:1;text-decoration:underline;font:600 1rem/1.2 Rubik,sans-serif}
 

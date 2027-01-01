@@ -28,7 +28,7 @@ function team(fresh){
   if(me)$("twtext").innerHTML=`${monImg(g.side[g.team],"big")}<b>${mon(g.side[g.team]).n} : ${me.map(esc).join(", ")}</b><br>On attend l’autre équipe. Installez-vous du côté de votre monstre.`;
   const m=moi&&monDe(moi);
   $("mons").innerHTML=M_MON.map((t,i)=>`<button type="button" role="radio" aria-checked="${look===i}" data-w="${i}" style="--c:${t.c};--d:${t.d}" ${libre(i)?"":"disabled"}>${monImg(t)}<span>${t.n}</span></button>`).join("")
-    +`<button type="button" ${m?`role="radio" aria-checked="${look==="moi"}"`:""} data-w="moi" class="moi${m?"":" vide"}" style="--c:${m?m.c:"#ff4fa3"};--d:${m?m.d:"#6a2fd0"}">${m?monImg(m):M_OEUF}<span${m?` style="font-size:${Math.min(1.35,12.5/m.n.length).toFixed(2)}rem"`:""}>${m?m.n:"Inventez le vôtre !"}</span></button>${m?'<button type="button" id="autre" class="autre">Inventer un autre monstre</button>':""}`;
+    +`<button type="button" ${m?`role="radio" aria-checked="${look==="moi"}"`:""} data-w="moi" class="moi${m?"":" vide"}" style="--c:${m?m.c:"#ff4fa3"};--d:${m?m.d:"#6a2fd0"}">${m?monImg(m):M_OEUF}<span${m?` style="font-size:${Math.min(1.35,12/m.n.length).toFixed(2)}rem"`:""}>${m?m.n:"Inventez le vôtre !"}</span></button>${m?'<button type="button" id="autre" class="autre">Inventer un autre monstre</button>':""}`;
   $("tgo").textContent="C’est nous !";show("team");
 }
 $("mons").onclick=e=>{

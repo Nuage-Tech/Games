@@ -282,9 +282,16 @@ export function tick(g, now = Date.now()) {
     if (!g.sudden && n >= g.until) { const [a, b] = g.m; if (Math.ceil(a.hp) !== Math.ceil(b.hp)) finish(g, a.hp > b.hp ? 0 : 1, n); else { g.sudden = true; event(g, "subite"); } }
   }
   if (g.phase !== "duel") return true;
-  const sig = JSON.stringify([g.seq, g.m.map((m, t) => [m.rage >= RAGE, Math.floor(m.rage / 5), m.carry, !!m.down, !!m.beam, !!m.air, near(g, t)])]);
+  const sig = JSON.stringify([g.seq, g.m.map((m, t) => [m.rage >= RAGE, Math.floor(m.rage / 5), m.carry, !!m.down, !!m.beam, !!m.air, near(g, t), glimpse(g, t, now, .2)])]);
   if (sig === g.sig) return "plateau";
   g.sig = sig; return true;
+}
+const SIGHT = 4.6;
+/** L'adversaire vu du monstre t : distance, direction et orientation depuis son regard. null s'il est loin ou derrière : il faut alors regarder la ville. */
+function glimpse(g, t, now, q = .01) {
+  const m = g.m[t], o = g.m[1 - t], d = reach(m, o.x, o.y), b = d ? turn(m.a, Math.atan2(o.y - m.y, o.x - m.x)) : 0, r = v => Math.round(v / q) * q;
+  if (d > SIGHT || Math.abs(b) > 1.2) return null;
+  return { r: +r(d).toFixed(2), b: +r(b).toFixed(2), a: +r(turn(m.a, o.a)).toFixed(2), w: +!!(!busy(o, now) && (o.dx || o.dy)), c: o.carry, g: +o.guard, d: +!!o.down, air: +!!o.air, ch: +!!o.charge, f: +!!o.beam };
 }
 export const live = g => g.phase === "duel";
 const near = (g, t) => { const i = g.m[t].carry ? -1 : ahead(g, t, 2.3, 1.5); return i < 0 ? 0 : g.lots[i]; };
@@ -312,7 +319,7 @@ export const waitsFor = () => false;
 export function drop(g) { if (g.phase !== "end") { g.phase = "end"; g.gone = true; g.winner = -1; g.paused = 0; g.prj = []; g.heli = []; } }
 
 const r2 = x => Math.round(x * 100) / 100;
-/** La ville voit tout. Un téléphone d'équipe ne reçoit ni les positions ni l'énergie des monstres : il faut regarder la ville. */
+/** La ville voit tout. Un téléphone d'équipe ne reçoit ni l'énergie ni la place des monstres sur la ville, sauf l'adversaire quand il est devant et tout près. */
 export function view(g, i, now = Date.now()) {
   if (g.paused) now = g.paused;
   const left = x => Math.max(0, x - now), t = i - 1;
@@ -326,8 +333,8 @@ export function view(g, i, now = Date.now()) {
   if (t < 0) return { ...v, lots: g.lots.join(""), ev: g.ev,
     m: g.m.map(m => ({ x: r2(m.x), y: r2(m.y), a: r2(m.a), hp: Math.ceil(m.hp), rage: Math.floor(m.rage), c: m.carry, g: +m.guard, d: m.down ? 1 : 0, air: m.air ? left(m.air.until) : 0, ch: m.charge ? now - m.charge : 0, b: m.beam ? left(m.beam.until) : 0, st: +(now < m.stun), sf: +(now < m.safe) })),
     prj: g.prj.map(p => ({ id: p.id, k: p.k, x: r2(p.x), y: r2(p.y), a: r2(p.a), d: r2(p.d), r: r2(p.range) })), heli: g.heli.map(h => ({ id: h.id, t: h.t, in: left(h.at) })) };
-  const m = g.m[t];
-  return { ...v, arm: m.arm.map(left), jump: left(m.jump), rage: Math.floor(m.rage / 5) * 5, carry: m.carry, near: near(g, t), down: m.down ? Math.max(1, m.taps) : 0, charge: !!m.charge, beam: m.beam ? left(m.beam.until) : 0, stun: left(m.stun),
+  const m = g.m[t], foe = glimpse(g, t, now);
+  return { ...v, foe, arm: m.arm.map(left), jump: left(m.jump), rage: Math.floor(m.rage / 5) * 5, carry: m.carry, near: near(g, t), down: m.down ? Math.max(1, m.taps) : 0, charge: !!m.charge, beam: m.beam ? left(m.beam.until) : 0, stun: left(m.stun),
     heli: g.heli.filter(h => h.t === t).map(h => ({ id: h.id, in: left(h.at) })),
-    ev: g.ev.filter(e => (e.t === t && !["poing", "impact", "atterrit"].includes(e.k)) || (e.t === 1 - t && (e.k === "coup" || e.k === "garde")) || e.k === "subite").map(({ s, k, t: q, how }) => ({ s, k, me: q === t, how })) };
+    ev: g.ev.filter(e => (e.t === t && !["poing", "impact", "atterrit"].includes(e.k)) || (e.t === 1 - t && (e.k === "coup" || e.k === "garde" || (foe && e.k === "poing"))) || e.k === "subite").map(({ s, k, t: q, how, arm }) => ({ s, k, me: q === t, how, arm })) };
 }

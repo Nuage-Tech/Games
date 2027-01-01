@@ -95,9 +95,9 @@ test("pause : un téléphone absent arrête tout, et rien n'est perdu au retour"
   jeu.drop(g, 1); assert.equal(g.phase, "end"); assert.ok(jeu.view(g, 2, t).gone);
 });
 
-test("secret : un téléphone d'équipe ne reçoit ni positions, ni énergie, ni gestes adverses", () => {
+test("secret : un téléphone d'équipe ne reçoit ni positions, ni énergie, ni gestes adverses de loin", () => {
   const g = duel(), t = g.t0; A(g, 2, { t: "hit", k: 0 }, t); A(g, 2, { t: "guard", on: true }, t + 600); g.m[1].rage = 100; A(g, 2, { t: "guard", on: false }, t + 700); A(g, 2, { t: "charge", on: true }, t + 700);
-  const v = jeu.view(g, 1, t + 700); for (const k of ["m", "lots", "prj"]) assert.ok(!(k in v), k); assert.ok(!/"hp"|"x":/.test(JSON.stringify(v))); assert.ok(!v.ev.some(e => e.k === "charge" || e.k === "poing")); assert.equal(jeu.view(g, 0, t).m.length, 2);
+  const v = jeu.view(g, 1, t + 700); for (const k of ["m", "lots", "prj"]) assert.ok(!(k in v), k); assert.ok(!/"hp"|"x":/.test(JSON.stringify(v))); g.m[1].y = -8; const w = jeu.view(g, 1, t + 700); assert.equal(w.foe, null); assert.ok(!w.ev.some(e => e.k === "charge" || e.k === "poing")); assert.equal(jeu.view(g, 0, t).m.length, 2);
 });
 
 test("réseau : les téléphones d'équipe ne sont prévenus que si quelque chose change pour eux", () => {
@@ -154,4 +154,13 @@ test("équipes avec un monstre inventé : côtés différents, couleurs différe
 test("souffle demandé trop tôt à cause du réseau : il part quand la charge est complète", () => {
   const g = duel(6), t = g.t0; g.m[0].rage = 100; A(g, 1, { t: "charge", on: true }, t); assert.equal(A(g, 1, { t: "beam" }, t + 600), "muet"); run(g, t, 800); assert.equal(g.m[0].beam, null); run(g, t + 800, 200); assert.ok(g.m[0].beam); assert.equal(g.st[0].souffles, 1);
   const h = duel(6); h.m[0].rage = 100; A(h, 1, { t: "charge", on: true }, t); A(h, 1, { t: "beam" }, t + 600); A(h, 1, { t: "charge", on: false }, t + 700); run(h, t + 700, 1500); assert.equal(h.m[0].beam, null, "doigt levé avant la fin");
+});
+
+test("adversaire vu de face : seulement devant soi et tout près", () => {
+  const g = duel(3), t = g.t0, f = i => jeu.view(g, i, t).foe; for (const i of [1, 2]) { assert.equal(f(i).r, 3); assert.equal(f(i).b, 0); assert.ok(Math.abs(Math.abs(f(i).a) - Math.PI) < .02, "ils se regardent"); }
+  assert.ok(!("foe" in jeu.view(g, 0, t)), "la ville a déjà tout"); g.m[0].a = Math.PI / 2; assert.equal(f(1), null, "dans le dos"); assert.ok(f(2)); assert.ok(Math.abs(f(2).a) < .02, "vu de dos");
+  g.m[0].a = 0; assert.equal(f(1), null, "de côté"); g.m[0].a = -Math.PI / 2; g.m[1].y = -6; assert.equal(f(1), null, "loin"); g.m[1].y = -1.5;
+  A(g, 2, { t: "guard", on: true }, t); assert.equal(f(1).g, 1); A(g, 2, { t: "guard", on: false }, t); A(g, 2, { t: "hit", k: 1 }, t); assert.ok(jeu.view(g, 1, t).ev.some(e => e.k === "poing" && !e.me && e.arm === 1)); g.m[1].y = -6; assert.ok(!jeu.view(g, 1, t).ev.some(e => e.k === "poing"), "loin, on ne le voit pas frapper");
+  /* il bouge : les téléphones d'équipe sont prévenus, mais pas s'il est loin */
+  g.m[1].y = -1.5; run(g, t, 200); g.m[1].x = 1; assert.equal(jeu.tick(g, t + 400), true); g.m[1].y = -8; jeu.tick(g, t + 600); g.m[1].x = -1; assert.equal(jeu.tick(g, t + 800), "plateau");
 });

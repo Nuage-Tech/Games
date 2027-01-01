@@ -96,7 +96,7 @@ function ready(fresh){
   $("rlast").innerHTML=l?`<p class="last" style="--c:${mon(g.side[l.w]).c}">${l.w===t?"Manche gagnée !":l.how==="ko"?"Votre monstre est au tapis.":"Manche perdue."} ${l.how==="temps"?`Énergie : ${l.hp[t]} contre ${l.hp[1-t]}.`:l.how==="subite"?"Le dernier coup a décidé.":""}</p>`:"";
   $("rtitle").innerHTML=`Manche ${g.round+1} <small>${g.need>1?`${c.n} : ${g.wins[t]}, ${mon(g.side[1-t]).n} : ${g.wins[1-t]}`:c.n}</small>`;
   $("rroles").innerHTML=rolesOf(g.names[t],g.round).map(([r,n])=>`<div>${svg(M_ICO[M_ROLE[r].i])}<b>${esc(n)}</b><span><strong>${M_ROLE[r].n}</strong> : ${M_ROLE[r].t}.</span></div>`).join("");
-  $("rnote").textContent="L’adversaire ne se voit que sur la ville.";
+  $("rnote").textContent="De loin, l’adversaire ne se voit que sur la ville.";
   const b=$("rgo"),set=()=>{const w=g.ready[t];b.disabled=w||g.fall>1500;b.textContent=w?"On attend l’autre équipe":"Prêts !"};set();
   clearTimeout(fallT);if(g.fall>1500)fallT=setTimeout(()=>{if(g&&g.phase==="pret"){g.fall=0;set()}},g.fall-1400);
   show("ready");

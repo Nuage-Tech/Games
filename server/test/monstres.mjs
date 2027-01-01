@@ -34,8 +34,11 @@ await city.waitForSelector(".salon .count:text('3 téléphones sur 3')"); await 
 await Promise.all(all.map(p => until(() => g(p)?.phase === "equipes", "équipes"))); await sleep(1500); await shot(city, "03-ville"); await shot(b, "03-equipe");
 const ia = st(a).me - 1, ib = st(b).me - 1;
 await a.click("[data-w='0']"); await a.fill("#n0", "Alice"); await a.fill("#n1", "Bruno"); await a.click("#tgo"); await until(() => g(b).side[ia] === 0, "monstre pris"); assert.ok(await b.isDisabled("[data-w='0']"));
+/* l'équipe B invente le sien */
+await b.click("[data-w='moi']"); await b.waitForSelector("#fform:visible"); await shot(b, "03b-atelier"); await b.fill("#fd", "Un lapin pirate bleu avec des ailes et des gants de boxe"); await b.click("#fgo"); await b.waitForSelector("#foui:visible"); await sleep(600); await shot(b, "03c-naissance"); await sleep(3200); await shot(b, "03d-monstre");
+const beast = g(b).atelier.r; assert.ok(beast?.n && g(b).atelier.n === 7, "monstre inventé"); await b.click("#foui"); await b.waitForSelector("#mons .moi[aria-checked='true']"); await sleep(700); await shot(b, "03e-choisi"); step(`monstre inventé : ${beast.n}, ${beast.cri}, ${beast.att}`);
 await b.fill("#n0", "bruno"); await b.fill("#n1", "David"); await b.click("#tgo"); await b.waitForSelector("text=Ce prénom est déjà dans l’autre équipe"); await b.fill("#n0", "Chloé"); await b.fill("#n2", "Emma"); await b.click("#tgo");
-await until(() => g(a).phase === "pret", "prêts"); await sleep(400); await shot(b, "04-roles"); await shot(city, "04-ville"); await a.click("#rgo"); await b.click("#rgo"); await until(() => g(city).phase === "duel", "duel");
+await until(() => all.every(p => g(p).phase === "pret"), "prêts"); assert.equal(g(city).look[ib].n, beast.n); assert.equal(g(city).look[ia], 0); await sleep(900); await shot(city, "04-naissance"); await sleep(1800); await shot(b, "04-roles"); await shot(city, "04-ville"); await a.click("#rgo"); await b.click("#rgo"); await until(() => g(city).phase === "duel", "duel");
 await sleep(500); await shot(city, "05-arrivee"); await shot(a, "05-compte"); await until(() => g(city).wait === 0, "départ"); step("équipes, rôles et arrivée sur la ville");
 
 /* ---------- Gestes : plusieurs doigts, envoyés comme de vrais appuis ---------- */

@@ -58,13 +58,13 @@ const Monde=(()=>{
     return[1.150,1.200];
   }
   const KIND=[croque,barba];
-  /** Dessine le monstre s dans sa pose, avec ce qu'il porte. */
+  /** Dessine le monstre s (0, 1, ou la recette d'un monstre inventé) dans sa pose, avec ce qu'il porte. */
   function monster(S,s,p,seed=0){
     S.push().move(p.x,p.h,p.z).turnY(p.a);
     if(p.down){S.move(-.6*p.down,.62*p.down,0).turnZ(p.down*1.350)}
     const q=p.squash+p.charge*.06*sin(p.t*40),b=1.1+p.charge*.12;S.size(b*(1+q*.5),b*(1-q),b*(1+q*.5));
     if(p.flash>0)S.tint("#ffffff",min(1,p.flash)*.8);
-    const mo=KIND[s](S,p);S.tint("#ffffff",0);
+    const mo=typeof s==="object"?Atelier.monstre(S,p,s,hand):KIND[s](S,p);S.tint("#ffffff",0);
     if(p.k&&p.carry>.05){S.push().move(.35,2.950,0).turnZ(sin(p.t*7)*.04).size(p.carry);tower(S,0,0,0,p.k,p.k,seed,0);S.pop()}
     S.move(mo[0],mo[1],0);const o=S.at();S.pop();
     if(p.down>.7)for(let i=0;i<4;i++){const a=p.t*4+i*PI/2,u=p.x+cos(a)*.75+cos(p.a)*.4,w=p.z+sin(a)*.75+sin(p.a)*.4;S.glow(u,2.600,w,.36,"#ffd83a",1);S.push().move(u,2.600,w).turnY(-a*2).size(.2,.12,.2);S.pyr("#ffd83a",3);S.pop()}

@@ -86,7 +86,7 @@ function Scene(canvas){
 
   /* ---------- Placement : trois axes et une position ---------- */
   let m=[1,0,0,0,1,0,0,0,1,0,0,0];const stack=[];
-  const hex={},rgb=c=>typeof c!=="string"?c:hex[c]||(hex[c]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));
+  const hex={},rgb=c=>typeof c!=="string"?c:hex[c]||(hex[c]=[1,3,5].map((i,k)=>parseInt(c.length<7?c[k+1]+c[k+1]:c.slice(i,i+2),16)/255));
   function rot(i,j,a){const c=Math.cos(a),s=Math.sin(a);for(let k=0;k<3;k++){const u=m[i+k],v=m[j+k];m[i+k]=u*c+v*s;m[j+k]=v*c-u*s}}
   let tint=null,tk=0;
   const put=name=>(c,mat=0)=>{const g=mesh[name];if(g.n>=CAP)return;const o=g.n++*16,d=g.data,q=rgb(c);for(let i=0;i<12;i++)d[o+i]=m[i];for(let i=0;i<3;i++)d[o+12+i]=tk?q[i]+(tint[i]-q[i])*tk:q[i];d[o+15]=mat};

@@ -71,14 +71,14 @@ const Manette=(()=>{
   function draw(){
     if(!g||g.phase!=="duel")return;const full=g.rage>=100&&!g.beam&&!g.down;
     box.classList.toggle("full",full);box.classList.toggle("charge",!!chargeAt);$("rage").style.transform=`scaleX(${g.rage/100})`;$("down").classList.toggle("hide",!g.down);if(g.down)$("dn").textContent=g.down;
-    if(!$("ahint").hold)$("ahint").textContent=chargeAt||g.beam?"Visez avec les jambes !":g.rage>=100?"Rage pleine ! Tenez les deux boutons ensemble":[...helis.values()].some(h=>h.in<=0&&h.gone===undefined)?"Un hélicoptère ! Balayez-le":g.carry?"Visez avec les jambes, puis balayez vers le haut":g.near?`${g.near>2?"Tour":"Immeuble"} à portée : balayez vers le bas pour l’arracher`:"Touchez pour frapper, tenez pour bloquer";
+    if(!$("ahint").hold)$("ahint").textContent=chargeAt||g.beam?"Visez avec les jambes !":g.rage>=100?`Rage pleine ! Tenez les deux boutons ensemble : « ${mon(g.side[g.team]).att} »`:[...helis.values()].some(h=>h.in<=0&&h.gone===undefined)?"Un hélicoptère ! Balayez-le":g.carry?"Visez avec les jambes, puis balayez vers le haut":g.near?`${g.near>2?"Tour":"Immeuble"} à portée : balayez vers le bas pour l’arracher`:"Touchez pour frapper, tenez pour bloquer";
     $("ahint").classList.toggle("hot",!!(g.near&&!g.carry));
   }
   function clock(){
     if(!g||g.phase!=="duel")return;const n=Date.now(),l=jumpEnd-n;push();$("jump").firstElementChild.style.transform=`scaleY(${clamp(l/5000,0,1)})`;
     const w=Math.ceil((waitEnd-n)/1000),c=$("count");if(w>0&&!g.paused){c.className=w>3?"wait":"";if(w!==bip)c.innerHTML=w>3?`<div>${monImg(g.side[g.team])}<p>Regardez la ville</p></div>`:"";if(w<4&&w!==bip){Son("bip");NG.tap(20)}if(w<4)NG.text(c,w);bip=w}
     else if(bip){bip=0;c.className="go";c.textContent="GO !";Son("go");setTimeout(()=>{c.className="hide"},600);if(stick.x||stick.y){sent="";push()}}
-    if(chargeAt&&!fired){const q=clamp((n-chargeAt)/1000,0,1);pads.forEach(p=>p.style.setProperty("--q",q));if(q>=1){fired=n;send({t:"beam"});Son("souffle");Son("cri"+g.side[g.team]);NG.tap(400);shake=1}}else pads.forEach(p=>p.style.setProperty("--q",0));
+    if(chargeAt&&!fired){const q=clamp((n-chargeAt)/1000,0,1);pads.forEach(p=>p.style.setProperty("--q",q));if(q>=1){fired=n;send({t:"beam"});Son("souffle");cri(g.side[g.team]);NG.tap(400);shake=1}}else pads.forEach(p=>p.style.setProperty("--q",0));
     if(fired&&n-fired>1500){fired=0;chargeAt=0}
   }
 
@@ -100,7 +100,7 @@ const Manette=(()=>{
     /* le bâtiment à portée se dresse devant le monstre */
     nearK+=((g.near&&!g.carry?1:0)-nearK)*Math.min(1,dt*9);if(g.near)near=g.near;if(nearK>.03){S.push().move(0,(nearK-1)*3,-2.500);S.tint("#ffffff",.16+.12*Math.sin(T*9));Monde.tower(S,0,0,0,near,near,5,0);S.tint("#fff",0);S.pop()}
     if(fly){fly.t+=dt;if(fly.t>.8)fly=null;else{S.push().move(0,3+fly.t*5,-1-fly.t*17).turnX(-fly.t*7).size(.95);Monde.tower(S,0,-1,0,fly.k,fly.k,m.seed||5,0);S.pop()}}
-    const o=Monde.monster(S,g.side[g.team],m,m.seed||5),col=M_MON[g.side[g.team]].b;let beam=null;
+    const o=Monde.monster(S,mon(g.side[g.team]).look,m,m.seed||5),col=mon(g.side[g.team]).b;let beam=null;
     if(m.charge>.05){for(let i=0;i<14;i++){const a=i*2.400+T*2,q=1-(T*1.700+i/14)%1,r=q*3.200;S.glow(o[0]+Math.cos(a)*r,o[1]+Math.sin(a)*r,o[2],.25*(1-q)+.12,col,m.charge)}S.glow(o[0],o[1]+.2,o[2],m.charge*1.900,col)}
     if(g.beam||fired){beam=[0,o[2],m.a,18];quake(.3);S.push().move(o[0]+Math.cos(m.a)*9,o[1],o[2]+Math.sin(m.a)*9).turnY(m.a).turnZ(-PI/2).size(.6,18,.6);S.tube("#ffffff",3);S.pop();for(let i=0;i<34;i++){const q=i*.5;S.glow(o[0]+Math.cos(m.a)*q,o[1],o[2]+Math.sin(m.a)*q,1.200+Math.sin(q*3-T*30)*.2,col,.55)}}
     else if(g.rage>=100)for(let i=0;i<6;i++){const q=(T*.9+i/6)%1,a=i*2.500;S.glow(Math.cos(a)*1.200,.3+q*3,Math.sin(a)*1.200,.32*(1-q),col,.9)}
@@ -118,7 +118,7 @@ const Manette=(()=>{
   function state(st){
     const first=!g;g=st.g;const now=Date.now(),t=g.team;
     if(!on){on=true;box.classList.remove("hide");if(!tried){tried=true;try{S=Scene(cv)}catch(e){S=null}}box.classList.toggle("flat2d",!S);size();timer=setInterval(clock,50);last=0;raf=requestAnimationFrame(frame)}
-    box.style.setProperty("--c",M_MON[g.side[t]].c);box.style.setProperty("--b",M_MON[g.side[t]].b);
+    box.style.setProperty("--c",mon(g.side[t]).c);box.style.setProperty("--b",mon(g.side[t]).b);
     if(round!==g.round||first){round=g.round;reset();seen=g.ev.length?g.ev.at(-1).s:0;const l=rolesOf(g.names[t],g.round),who=r=>l.filter(x=>x[0]===r).map(x=>esc(x[1])).join("");$("wlegs").innerHTML=svg(M_ICO.pied)+who(0);$("warms").innerHTML=svg(M_ICO.poing)+who(1)+(l.length>2?` <span>${svg(M_ICO.oeil)}${who(2)}</span>`:"")}
     waitEnd=now+g.wait;jumpEnd=now+g.jump;if(!g.charge&&chargeAt&&!fired&&now-chargeAt>900)chargeAt=0;if(g.down||g.beam){if(chargeAt&&!fired)chargeAt=0}
     if(guard&&(g.down||g.carry))guard=false;
@@ -134,7 +134,7 @@ const Manette=(()=>{
     if(!e.me&&e.k==="garde")hint("L’adversaire a bloqué");
     if(e.me&&e.k==="arrache"){Son("arrache");NG.tap(120);quake(.6);m.seed=(Math.random()*30)|0;m.carry=.05}
     if(e.me&&e.k==="casse")NG.tap(e.how==="pied"?35:60);
-    if(e.me&&e.k==="terre"){fingers.forEach(f=>{f.done=true});guard=false;Son("cri"+g.side[g.team])}
+    if(e.me&&e.k==="terre"){fingers.forEach(f=>{f.done=true});guard=false;cri(g.side[g.team])}
     if(e.me&&e.k==="helico")Son("helico");
     if(e.me&&SAY[e.k])hint(SAY[e.k]);if(e.k==="subite")hint("Égalité ! Le prochain coup décide");
   }

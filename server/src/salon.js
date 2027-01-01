@@ -28,6 +28,7 @@ import * as mallette from "./jeux/mallette.js";
  * Un jeu en temps réel ajoute { tick, due, live, presence }, voir jeux/equipage.js.
  * Un jeu où les téléphones ne sont pas des joueurs (un plateau, des équipes) ajoute { names }, le nom de chaque place, voir jeux/sorciers.js.
  * Un jeu qui bouge sans arrêt peut répondre "plateau" à tick (seule la place 0 est prévenue) et "muet" à act (personne ne l'est), voir jeux/monstres.js.
+ * Un jeu qui demande un travail long (une IA) répond { later } à act, puis fournit { later, done } : voir jeux/monstres.js.
  * Un jeu qui échange des fichiers (dessins) ajoute heavy, la taille maximale d'un message, voir jeux/telephone.js.
  */
 export const GAMES = { menteurs, equipage, telephone, baratin, intrus, nuit, enquete, marche, casse, nuages, quizeclair, quatrequarts, echo, coupecircuit, bal, motsenlair, allumeciel, mousses, sorciers, abordage, monstres, mallette };
@@ -66,6 +67,13 @@ export class Salon extends DurableObject {
     const q = await this.ctx.storage.get("avis") || {}, ok = compter(q, qui, Date.now());
     await this.ctx.storage.put("avis", q);
     return ok;
+  }
+
+  /** Appels à l'IA : un seul objet, nommé « atelier », les compte tous. Ce n'est jamais un salon. Renvoie false si la limite du jour est atteinte. */
+  async quota(n, max) {
+    const jour = Math.floor(Date.now() / 864e5), q = await this.ctx.storage.get("ia"), fait = q?.jour === jour ? q.n : 0;
+    if (fait + n > max) return false;
+    await this.ctx.storage.put("ia", { jour, n: fait + n }); return true;
   }
 
   async fetch() {
@@ -154,7 +162,13 @@ export class Salon extends DurableObject {
       }
       if (typeof ok === "object") {
         /* { say } : réponse à ce seul téléphone ; { give, id } : fichier demandé ; { keep } : fichiers à ranger avec le nouvel état */
-        const { say, give, id: file, keep } = ok;
+        const { say, give, id: file, keep, later } = ok;
+        if (later) {   /* les autres messages continuent d'arriver pendant l'attente ; la partie peut avoir changé au retour */
+          const g = s.g; s.last = Date.now(); await this.commit(true);
+          const r = await game.later(this.env, later, (n, max) => this.env.SALON.get(this.env.SALON.idFromName("atelier")).quota(n, max));
+          if (this.s?.g === g && game.done(g, later, r)) await this.commit(true);
+          return;
+        }
         if (keep) { this.ctx.storage.put(keep); ok = true; }
         else {
           const d = give && await this.ctx.storage.get(give);

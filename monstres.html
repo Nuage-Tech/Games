@@ -33,6 +33,20 @@
     <div id="twait" class="hide"><p class="note" id="twtext"></p><div class="actions"><button type="button" class="alt" id="tundo">Modifier</button></div></div>
   </section>
 
+  <section id="forge" class="card hide">
+    <h2>Inventez votre monstre</h2>
+    <div id="cuve" class="hide"><canvas id="bete" aria-hidden="true"></canvas><div id="fiche"><b id="fnom"></b><p id="fcri"></p><p id="fatt"></p></div></div>
+    <form id="fform">
+      <label for="fd">À quoi ressemble-t-il ?</label>
+      <textarea id="fd" maxlength="140" rows="3" placeholder="Une pieuvre en colère avec des cornes et un chapeau"></textarea>
+      <button type="button" class="idee" id="fidee">Donnez-moi une idée</button>
+      <p class="serr" id="ferr" role="status"></p>
+      <div class="actions"><button type="submit" class="big-btn" id="fgo">Créer le monstre</button></div>
+    </form>
+    <div class="actions duo" id="fok"><button type="button" class="big-btn" id="foui">C’est lui !</button><button type="button" class="alt" id="fnon">Changer</button></div>
+    <div class="actions" id="fback"><button type="button" class="alt" id="fretour">Retour</button></div>
+  </section>
+
   <section id="ready" class="card hide">
     <div id="rlast"></div>
     <h2 id="rtitle"></h2>
@@ -71,8 +85,10 @@
 <script src="shared/js/mesures.js"></script>
 <script src="shared/js/avis.js"></script>
 <script src="shared/js/salon.js"></script>
+<script src="games/monstres/pieces.js"></script>
 <script src="games/monstres/scene.js"></script>
 <script src="games/monstres/monde.js"></script>
+<script src="games/monstres/atelier.js"></script>
 <script src="games/monstres/dessins.js"></script>
 <script src="games/monstres/plateau.js"></script>
 <script src="games/monstres/manette.js"></script>

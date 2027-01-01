@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as jeu from "../src/jeux/monstres.js";
+import * as inv from "../src/jeux/monstres-inventeur.js";
 
 const T = 1e6;
 function game(opts = {}) {
@@ -102,4 +103,50 @@ test("secret : un téléphone d'équipe ne reçoit ni positions, ni énergie, ni
 test("réseau : les téléphones d'équipe ne sont prévenus que si quelque chose change pour eux", () => {
   const g = duel(12), t = g.t0; jeu.tick(g, t + 80); A(g, 1, { t: "go", x: 1, y: 0 }, t + 90); let n = 0; for (let k = 2; k < 40; k++) if (jeu.tick(g, t + 80 * k) === true) n++; assert.equal(n, 0);
   g.lots.fill(1); g.m[1].rage = 50; assert.ok(JSON.stringify(jeu.view(g, 0, t + 5000)).length < 1500);
+});
+
+/* ---------- Monstres inventés ---------- */
+const { PIECES, CLES, lire, coder, verifier, distinguer, propre } = globalThis.Pieces;
+const IA = { nom: "Poulpazor", cri: "Blouuub", attaque: "Encre qui pique", corps: "poire", couleur: "violet", couleur2: "rose", couleur3: "jaune", motif: "pois", nbyeux: "3", yeux: "feroces", bouche: "tentacules", tete: "cornes", coiffe: "haut_de_forme", visage: "rien", bras: "tentacules", jambes: "tentacules", dos: "rien", queue: "rien", souffle: "bulles", voix: "glougloute" };
+const oui = async () => true;
+
+test("recettes : aller et retour, et rien d'autre que les listes", () => {
+  for (const k of CLES) { assert.ok(PIECES[k].length <= 36); assert.equal(new Set(PIECES[k]).size, PIECES[k].length); }
+  const r = verifier({ n: "Poulpazor", cri: "BLOUB !", att: "Encre", p: coder(IA) }); assert.equal(lire(r.p).coiffe, "haut_de_forme");
+  for (const x of [null, "x", {}, { ...r, p: "" }, { ...r, p: r.p + "0" }, { ...r, p: "z" + r.p.slice(1) }, { ...r, p: "-" + r.p.slice(1) }, { ...r, n: "<>" }, { ...r, n: 3 }]) assert.equal(verifier(x), null);
+  assert.ok(!/[<>&"]/.test(propre('<img src=x onerror="a()">', 22))); assert.ok(propre("Éternuement de la mort absolue", 22).length <= 22);
+  assert.notEqual(lire(distinguer(r, "violet").p).couleur, "violet"); assert.equal(distinguer(r, "bleu"), r);
+});
+
+test("sans IA : les mots de la phrase comptent, et il y a toujours un monstre", () => {
+  const m = inv.mots("Une pieuvre verte en colère avec des cornes et un chapeau"); assert.equal(m.bras, "tentacules"); assert.equal(m.couleur, "vert"); assert.equal(m.yeux, "feroces"); assert.equal(m.tete, "cornes"); assert.equal(m.coiffe, "haut_de_forme");
+  assert.equal(inv.mots("un dragon sans ailes").dos, "rien"); assert.equal(inv.mots("un robot à trois yeux").nbyeux, "3");
+  for (const t of ["Un poulet", "???", "🦄🦄🦄", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "<script>alert(1)</script>", "œœœ", "ééé"]) for (let k = 0; k < 40; k++) { const r = inv.deviner(t); assert.ok(verifier(r), t + JSON.stringify(r)); }
+});
+
+test("IA : toutes les formes de réponse, pièces fausses réparées, pannes et limite", async () => {
+  const s = JSON.stringify(IA), ok = r => { assert.equal(r.n, "Poulpazor"); assert.equal(r.cri, "BLOUUUB !"); assert.equal(lire(r.p).bras, "tentacules"); };
+  for (const rep of [{ response: IA }, { response: s }, { choices: [{ message: { content: "Voici :\n```json\n" + s + "\n```" } }] }]) ok(inv.comprendre(rep, "une pieuvre"));
+  const faux = inv.comprendre({ response: { ...IA, corps: "baleine", coiffe: "Haut de forme" } }, "un robot"); assert.equal(lire(faux.p).corps, "robot"); assert.equal(lire(faux.p).coiffe, "haut_de_forme");
+  for (const rep of [null, {}, { response: "désolé" }, { response: "{" }, { response: {} }, { response: { corps: "boule" } }]) assert.equal(inv.comprendre(rep, "x"), null);
+  let n = 0; const env = f => ({ AI: { run: async (...a) => { n++; return f(...a); } } });
+  let r = await inv.inventer(env(() => ({ response: IA })), "une pieuvre", oui); ok(r); assert.equal(r.ia, 1); assert.equal(n, 1);
+  r = await inv.inventer(env(m => { if (/gemma/.test(m)) throw new Error("panne"); return { response: IA }; }), "une pieuvre", oui); ok(r); assert.equal(n, 3);
+  r = await inv.inventer(env(() => { throw new Error("quota"); }), "une pieuvre", oui); assert.equal(r.ia, 0); assert.ok(verifier(r));
+  n = 0; r = await inv.inventer(env(() => ({ response: IA })), "une pieuvre", async () => false); assert.equal(n, 0); assert.ok(verifier(r)); assert.ok(verifier(await inv.inventer({}, "une pieuvre", oui)));
+});
+
+test("atelier : huit essais, un à la fois, et une réponse en retard ne compte pas", () => {
+  const g = jeu.start(3, jeu.options()), d = (d, now = T, i = 1) => jeu.act(g, i, { t: "invente", d }, now), r = inv.deviner("un chat");
+  assert.ok(!d("une vache", T, 0), "la ville n'invente rien"); assert.ok(!d("  a ")); assert.ok(!d(null)); let j = d("une vache").later; assert.equal(j.d, "une vache"); assert.ok(!d("un chat"), "déjà en cours"); assert.ok(jeu.view(g, 1, T).atelier.on); assert.ok(!jeu.view(g, 2, T).atelier.on); assert.deepEqual(jeu.view(g, 0, T).forge, [true, false]);
+  const k = d("un chat", T + 25_000).later; assert.ok(k, "une réponse perdue ne bloque pas"); assert.ok(!jeu.done(g, j, r)); assert.ok(jeu.done(g, k, r)); assert.equal(jeu.view(g, 1, T + 25_000).atelier.r.n, r.n);
+  for (let i = 0; i < 6; i++) { j = d("un chien", T + 30_000).later; assert.ok(jeu.done(g, j, r)); } assert.ok(!d("un de trop", T + 99_000)); assert.ok(d("un chien", T, 2).later);
+});
+
+test("équipes avec un monstre inventé : côtés différents, couleurs différentes, même force", () => {
+  const moi = { n: "Poulpazor", cri: "BLOUB !", att: "Encre", p: coder(IA) }, go = (a, b) => { const g = jeu.start(3, jeu.options()); assert.ok(jeu.act(g, 1, { t: "team", names: ["A", "B"], look: a }, T)); assert.ok(jeu.act(g, 2, { t: "team", names: ["C", "D"], look: b }, T)); assert.equal(g.side[0] + g.side[1], 1); return g; };
+  let g = go(moi, moi); assert.notEqual(lire(g.look[0].p).couleur, lire(g.look[1].p).couleur); g = go(moi, 0); assert.equal(g.look[1], 0); g = go(1, moi); assert.deepEqual(g.side, [1, 0]);
+  g = go(0, { ...moi, p: coder({ ...IA, couleur: "rouge" }) }); assert.notEqual(lire(g.look[1].p).couleur, "rouge"); round(g, T); assert.equal(g.m[0].hp, g.m[1].hp); assert.equal(jeu.view(g, 0, T).look[1].n, "Poulpazor");
+  g = jeu.start(3, jeu.options()); for (const look of [2, "moi", { n: "x" }, null]) assert.ok(!jeu.act(g, 1, { t: "team", names: ["A", "B"], look }, T));
+  assert.ok(jeu.act(g, 1, { t: "team", names: ["A", "B"], look: 1 }, T)); assert.ok(!jeu.act(g, 2, { t: "team", names: ["C", "D"], look: 1 }, T), "monstre pris");
 });

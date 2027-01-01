@@ -131,7 +131,7 @@ const Plateau=(()=>{
     puffs=puffs.filter(p=>(p.t+=dt)<p.life);puffs.forEach(p=>{const q=p.t/p.life,s=p.s*(q<.2?q*5:1-(q-.2)/.8);p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-2*dt;p.vz*=1-2*dt;if(s>.02){S.push().move(p.x,p.y,p.z).size(s);S.ball(p.c);S.pop()}});
     rings=rings.filter(r=>(r.t+=dt)<r.life);rings.forEach(r=>{const q=r.t/r.life;S.glow(r.x,r.y,r.z,.3+(r.to-.3)*(1-(1-q)*(1-q)),r.c,(1-q)*.95,true)});
     punch=Math.max(0,punch-raw*4);shake=Math.max(0,shake-raw*(shake>.6?2.200:1.300));const c=camera(raw,now),sh=NG.calm()?0:shake*shake*.9+shake*.12;
-    S.end({x:c.x+R(-sh,sh),y:c.y,z:c.z+R(-sh,sh),yaw:c.yaw,pitch:c.pitch,dist:c.dist*(1-punch*.045),fov:c.fov,roll:R(-sh,sh)*.05},{dim,time:T,beam,beamC:bc});
+    S.end({x:c.x+R(-sh,sh),y:c.y,z:c.z+R(-sh,sh),yaw:c.yaw,pitch:c.pitch,dist:c.dist*(1-punch*.045),fov:c.fov,roll:R(-sh,sh)*.05},{dim,time:T,beam,beamC:bc,poils:4});
     const f=$("flash");if(flash){flash.t-=raw;if(flash.t<=0||NG.calm()){flash=null;f.style.opacity=0}else{f.style.background=flash.c;f.style.opacity=Math.min(.75,flash.t*5)}}
     hud(play,now);
   }

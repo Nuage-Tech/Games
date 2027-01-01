@@ -110,7 +110,7 @@ const Manette=(()=>{
     dust=dust.filter(p=>(p.t+=dt*1.300)<1);dust.forEach(p=>{S.push().move(p.x*(1+p.t),.2+p.t*.6,p.z+p.t*.6).size(p.s*(1-p.t));S.ball("#e0d3c2");S.pop()});
     /* le monstre se tient au milieu de la moitié « bras » */
     const land=box.clientWidth>box.clientHeight,sh=NG.calm()?0:shake*.16,A=box.clientWidth/box.clientHeight,r=(a,b)=>a+Math.random()*(b-a),cam=land?{x:-2.300*Math.min(1.200,A/2),y:1.500,z:-.6,dist:7.600,pitch:.5}:{x:0,y:.35,z:-.3,dist:Math.max(9.600,6.200/A),pitch:.62};
-    S.end({x:cam.x+r(-sh,sh),y:cam.y+r(-sh,sh),z:cam.z,yaw:0,pitch:cam.pitch,dist:cam.dist,fov:.82,roll:-lean*.035+r(-sh,sh)*.1},{time:T,dim:Math.max(m.charge,g.beam||fired?.9:0),beam,beamC:col,clear:[.53,.82,.94,1]});
+    S.end({x:cam.x+r(-sh,sh),y:cam.y+r(-sh,sh),z:cam.z,yaw:0,pitch:cam.pitch,dist:cam.dist,fov:.82,roll:-lean*.035+r(-sh,sh)*.1},{poils:quality<.8?4:6,time:T,dim:Math.max(m.charge,g.beam||fired?.9:0),beam,beamC:col,clear:[.53,.82,.94,1]});
     helis.forEach(h=>{const p=S.screen(h.x,h.y,h.z);h.sx=p[0];h.sy=p[1]});
   }
 
